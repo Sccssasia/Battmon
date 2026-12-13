@@ -61,7 +61,7 @@ jobs:
               compileSdk 34
 
               defaultConfig {
-                  applicationId 'com.example.battmon'
+                  applicationId 'com.battmon.sccss'
                   minSdk 26
                   targetSdk 34
                   versionCode 3
@@ -174,6 +174,14 @@ jobs:
                   android:text="@string/app_name"
                   android:textAppearance="?attr/textAppearanceHeadlineMedium"
                   android:textColor="?attr/colorOnSurface" />
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:paddingStart="20dp"
+                  android:text="by Danidu"
+                  android:textAppearance="?attr/textAppearanceLabelLarge"
+                  android:textColor="?attr/colorPrimary" />
 
               <TextView
                   android:id="@+id/tvTime"
@@ -676,10 +684,53 @@ jobs:
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="About"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="4dp"
+                                      android:text="OPPO Battmon v3.0
+                                  Developed by Danidu"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
                       </LinearLayout>
                   </ScrollView>
 
               </FrameLayout>
+
+              <TextView
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:fontFamily="@font/armelie_regular"
+                  android:gravity="center"
+                  android:letterSpacing="0.03"
+                  android:padding="12dp"
+                  android:text="Developed with GitHub by Danidu"
+                  android:textColor="?attr/colorPrimary"
+                  android:textSize="20sp" />
           </LinearLayout>
           EOF
 
@@ -844,6 +895,7 @@ jobs:
           import android.widget.Toast;
 
           import androidx.appcompat.app.AppCompatActivity;
+          import androidx.appcompat.app.AppCompatDelegate;
 
           import com.google.android.material.button.MaterialButton;
           import com.google.android.material.chip.ChipGroup;
@@ -906,6 +958,7 @@ jobs:
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
+                  AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
                   DynamicColors.applyToActivityIfAvailable(this);
                   super.onCreate(savedInstanceState);
                   setContentView(R.layout.activity_main);
@@ -1313,6 +1366,17 @@ jobs:
               }
           }
           EOF
+
+      - name: Add custom font
+        run: |
+          mkdir -p app/src/main/res/font
+          f=$(ls *.otf *.OTF *.ttf *.TTF 2>/dev/null | head -1)
+          if [ -z "$f" ]; then
+            echo "ERROR: upload the font file (Armelie-Regular.otf) to the repository root"
+            exit 1
+          fi
+          ext=$(echo "${f##*.}" | tr 'A-Z' 'a-z')
+          cp "$f" "app/src/main/res/font/armelie_regular.$ext"
 
       - uses: actions/setup-java@v4
         with:
