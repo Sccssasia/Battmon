@@ -3,6 +3,7 @@
 A small, offline battery and charging monitor for OPPO (ColorOS / OPLUS) phones, built with Material 3.
 It shows live charging power in watts, battery level, temperature, thermal status, current and voltage, and draws a live chart of them.
 
+Developed with GitHub by Danidu.
 
 - Application ID: `com.battmon.sccss`
 - Minimum Android: 8.0 (API 26)
@@ -28,6 +29,34 @@ The app has two data paths and picks the best one automatically.
 | **Android API** | `BatteryManager` current and voltage. | Approximate. On dual-cell (SuperVOOC) batteries the reading can be about half of the real power. |
 
 **Dual-cell auto detection.** When Shizuku is available, the app compares the OPPO charger voltage with the normal battery voltage. A ratio above 1.6 means a dual-cell (2S) battery. The result is saved, and used to correct the watts when Shizuku is not running later. Until it has been detected once, the Settings tab shows "Unknown".
+
+## Temperature and thermal status explained
+
+The Live tab shows two different heat-related values.
+
+**Temperature** is the battery temperature in degrees Celsius, reported by Android. As a rough guide while charging:
+
+| Battery temperature | Meaning |
+| --- | --- |
+| Below about 38 C | Normal |
+| About 38 to 42 C | Warm. Charging may start to slow down |
+| Above about 42 C | Hot. Let the phone cool down, take off the case, avoid gaming while charging |
+
+These ranges are only a rule of thumb. The exact limits depend on the phone.
+
+**Thermal** is the thermal status level of the whole device, read from Android's `PowerManager.getCurrentThermalStatus()`. The system decides it from several heat sensors (battery, chip, skin) and uses it to throttle performance and charging on purpose, so the phone does not overheat. It needs Android 10 or newer; on older versions the app shows "n/a".
+
+| Level | Name | What it means |
+| --- | --- | --- |
+| 0 | None | Normal. No throttling |
+| 1 | Light | A little warm. Light throttling that you normally will not notice |
+| 2 | Moderate | Throttling is active. The phone can feel slower and charging may slow down |
+| 3 | Severe | Heavy throttling. Performance is clearly reduced, charging is usually slowed, and some features can be limited |
+| 4 | Critical | The system has done everything it can to reduce heat and power use |
+| 5 | Emergency | Important components are being shut down to protect the device |
+| 6 | Shutdown | The phone is about to power off |
+
+**How they relate:** a high battery temperature often goes together with a higher thermal level, but they are not the same number. The thermal level can rise because the processor is hot even when the battery is not. If Thermal shows 2 or higher while charging, the phone is deliberately limiting speed. Stop heavy use, remove the case, and let it cool.
 
 ## Setup
 
