@@ -3,7 +3,7 @@
 A small, offline battery and charging monitor for OPPO (ColorOS / OPLUS) phones, built with Material 3.
 It shows live charging power in watts, battery level, temperature, thermal status, current and voltage, and draws a live chart of them.
 
-Developed with GitHub by Danidu.
+
 
 - Application ID: `com.battmon.sccss`
 - Minimum Android: 8.0 (API 26)
