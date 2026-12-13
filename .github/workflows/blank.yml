@@ -724,13 +724,14 @@ jobs:
               <TextView
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:fontFamily="@font/armelie_regular"
+                  android:fontFamily="cursive"
                   android:gravity="center"
                   android:letterSpacing="0.03"
-                  android:padding="12dp"
+                  android:padding="10dp"
                   android:text="Developed with GitHub by Danidu"
                   android:textColor="?attr/colorPrimary"
-                  android:textSize="20sp" />
+                  android:textSize="8sp"
+                  android:textStyle="italic" />
           </LinearLayout>
           EOF
 
@@ -1366,17 +1367,6 @@ jobs:
               }
           }
           EOF
-
-      - name: Add custom font
-        run: |
-          mkdir -p app/src/main/res/font
-          f=$(ls *.otf *.OTF *.ttf *.TTF 2>/dev/null | head -1)
-          if [ -z "$f" ]; then
-            echo "ERROR: upload the font file (Armelie-Regular.otf) to the repository root"
-            exit 1
-          fi
-          ext=$(echo "${f##*.}" | tr 'A-Z' 'a-z')
-          cp "$f" "app/src/main/res/font/armelie_regular.$ext"
 
       - uses: actions/setup-java@v4
         with:
