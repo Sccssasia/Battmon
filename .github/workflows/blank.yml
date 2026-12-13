@@ -64,8 +64,8 @@ jobs:
                   applicationId 'com.battmon.sccss'
                   minSdk 26
                   targetSdk 34
-                  versionCode 3
-                  versionName '3.0'
+                  versionCode 4
+                  versionName '3.1'
               }
 
               compileOptions {
@@ -403,7 +403,7 @@ jobs:
                                       <TextView
                                           android:layout_width="wrap_content"
                                           android:layout_height="wrap_content"
-                                          android:text="Voltage"
+                                          android:text="Battery voltage"
                                           android:textAppearance="?attr/textAppearanceLabelMedium"
                                           android:textColor="?attr/colorOnSurfaceVariant" />
 
@@ -417,6 +417,36 @@ jobs:
                               </com.google.android.material.card.MaterialCardView>
 
                           </LinearLayout>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Charger voltage"
+                                      android:textAppearance="?attr/textAppearanceLabelMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <TextView
+                                      android:id="@+id/tvCharger"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
 
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
@@ -681,6 +711,37 @@ jobs:
                                       android:paddingTop="4dp"
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.chip.ChipGroup
+                                      android:id="@+id/chipCells"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      app:selectionRequired="true"
+                                      app:singleSelection="true">
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipCellAuto"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:checked="true"
+                                          android:text="Auto" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipCell1"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="1 cell" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipCell2"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="2 cells (2S)" />
+                                  </com.google.android.material.chip.ChipGroup>
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
@@ -709,7 +770,7 @@ jobs:
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
                                       android:paddingTop="4dp"
-                                      android:text="OPPO Battmon v3.0
+                                      android:text="OPPO Battmon v3.1
                                   Developed by Danidu"
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
@@ -926,7 +987,8 @@ jobs:
               private static class Sample {
                   double watts;
                   double ma;
-                  double mv;
+                  double packMv;
+                  double chargerMv = Double.NaN;
                   double tempC;
                   int pct;
                   String state = "";
@@ -949,13 +1011,16 @@ jobs:
               private final ArrayList<Float> sLevel = new ArrayList<>();
 
               private TextView tvTime, tvStatus, tvWatts, tvLevel, tvTemp, tvThermal;
-              private TextView tvCurrent, tvVoltage, tvSource, tvVia;
+              private TextView tvCurrent, tvVoltage, tvCharger, tvSource, tvVia;
               private TextView tvChartInfo, tvInterval, tvShizuku, tvCell;
               private LinearProgressIndicator progress;
               private ChartView chart;
-              private ChipGroup chipGroup;
+              private ChipGroup chipGroup, chipCells;
               private Slider slider;
               private View pageLive, pageChart, pageSettings;
+
+              private final Shizuku.OnRequestPermissionResultListener permListener =
+                      (requestCode, grantResult) -> runOnUiThread(() -> tvShizuku.setText(shizukuStatus()));
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -966,7 +1031,7 @@ jobs:
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
                   prefs = getSharedPreferences("battmon", MODE_PRIVATE);
-                  intervalSec = prefs.getInt("interval", 2);
+                  intervalSec = Math.max(1, Math.min(30, prefs.getInt("interval", 2)));
 
                   tvTime = findViewById(R.id.tvTime);
                   tvStatus = findViewById(R.id.tvStatus);
@@ -976,6 +1041,7 @@ jobs:
                   tvThermal = findViewById(R.id.tvThermal);
                   tvCurrent = findViewById(R.id.tvCurrent);
                   tvVoltage = findViewById(R.id.tvVoltage);
+                  tvCharger = findViewById(R.id.tvCharger);
                   tvSource = findViewById(R.id.tvSource);
                   tvVia = findViewById(R.id.tvVia);
                   tvChartInfo = findViewById(R.id.tvChartInfo);
@@ -985,6 +1051,7 @@ jobs:
                   progress = findViewById(R.id.progress);
                   chart = findViewById(R.id.chart);
                   chipGroup = findViewById(R.id.chipGroup);
+                  chipCells = findViewById(R.id.chipCells);
                   slider = findViewById(R.id.slider);
                   pageLive = findViewById(R.id.pageLive);
                   pageChart = findViewById(R.id.pageChart);
@@ -1028,6 +1095,15 @@ jobs:
                       refreshChart();
                   });
 
+                  int mode = prefs.getInt("cellMode", 0);
+                  chipCells.check(mode == 1 ? R.id.chipCell1 : (mode == 2 ? R.id.chipCell2 : R.id.chipCellAuto));
+                  chipCells.setOnCheckedStateChangeListener((group, ids) -> {
+                      int id = group.getCheckedChipId();
+                      int m = id == R.id.chipCell1 ? 1 : (id == R.id.chipCell2 ? 2 : 0);
+                      prefs.edit().putInt("cellMode", m).apply();
+                      tvCell.setText(cellText());
+                  });
+
                   slider.setValue(intervalSec);
                   tvInterval.setText(intervalText());
                   slider.addOnChangeListener((s, value, fromUser) -> {
@@ -1036,6 +1112,14 @@ jobs:
                       tvInterval.setText(intervalText());
                       refreshChart();
                   });
+
+                  tvShizuku.setText(shizukuStatus());
+                  tvCell.setText(cellText());
+
+                  try {
+                      Shizuku.addRequestPermissionResultListener(permListener);
+                  } catch (Throwable ignored) {
+                  }
 
                   MaterialButton btnGrant = findViewById(R.id.btnGrant);
                   btnGrant.setOnClickListener(v -> {
@@ -1080,6 +1164,10 @@ jobs:
               @Override
               protected void onDestroy() {
                   super.onDestroy();
+                  try {
+                      Shizuku.removeRequestPermissionResultListener(permListener);
+                  } catch (Throwable ignored) {
+                  }
                   io.shutdownNow();
               }
 
@@ -1096,12 +1184,20 @@ jobs:
                       return;
                   }
                   io.execute(() -> {
-                      final Sample s = read();
+                      Sample result = null;
+                      try {
+                          result = read();
+                      } catch (Throwable ignored) {
+                          // A failed sample must never crash the app; just skip this tick.
+                      }
+                      final Sample s = result;
                       runOnUiThread(() -> {
                           if (g != gen) {
                               return;
                           }
-                          apply(s);
+                          if (s != null) {
+                              apply(s);
+                          }
                           handler.postDelayed(() -> loop(g), intervalSec * 1000L);
                       });
                   });
@@ -1171,6 +1267,37 @@ jobs:
                   }
               }
 
+              // ---------- Cell configuration ----------
+
+              // Number of cells in series. Manual choice wins; otherwise use what was detected.
+              private int effectiveCells() {
+                  int mode = prefs.getInt("cellMode", 0);
+                  if (mode == 1) {
+                      return 1;
+                  }
+                  if (mode == 2) {
+                      return 2;
+                  }
+                  return (prefs.getBoolean("dualKnown", false) && prefs.getBoolean("dual", false)) ? 2 : 1;
+              }
+
+              private String cellText() {
+                  int mode = prefs.getInt("cellMode", 0);
+                  if (mode == 1) {
+                      return "Manual: 1 cell.";
+                  }
+                  if (mode == 2) {
+                      return "Manual: 2 cells in series (2S).";
+                  }
+                  if (prefs.getBoolean("dualKnown", false) && prefs.getBoolean("dual", false)) {
+                      return "Dual-cell (2S), detected automatically. While unplugged, the OPPO charger-voltage "
+                              + "field was about twice the battery voltage.";
+                  }
+                  return "Not detected, assuming a single cell. To detect it automatically: connect Shizuku, "
+                          + "unplug the charger and keep the app open for a few seconds. "
+                          + "You can also choose 1 or 2 cells manually.";
+              }
+
               // ---------- Sampling ----------
 
               private String thermalName() {
@@ -1211,18 +1338,24 @@ jobs:
                   }
 
                   BatteryManager bm = (BatteryManager) getSystemService(Context.BATTERY_SERVICE);
-                  long abs = Math.abs(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
-                  // Most phones report microamps; some report milliamps.
-                  double ma = abs >= 20000 ? abs / 1000.0 : (double) abs;
-                  double mv = volt;
-
+                  long raw = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+                  double ma = 0;
+                  // Long.MIN_VALUE / Integer.MIN_VALUE mean "not supported" on some phones.
+                  if (raw != Long.MIN_VALUE && raw != Integer.MIN_VALUE) {
+                      long abs = Math.abs(raw);
+                      // Most phones report microamps; some report milliamps.
+                      ma = abs >= 20000 ? abs / 1000.0 : (double) abs;
+                  }
+                  double battMv = volt;
+                  boolean unplugged = plugged == 0;
                   boolean usedShizuku = false;
+
                   if (shizukuReady()) {
                       String dump = runDumpsysBattery();
                       if (dump != null) {
                           double chargerMv = Double.NaN;
                           double curMa = Double.NaN;
-                          double battMv = Double.NaN;
+                          double dumpMv = Double.NaN;
                           boolean fast = false;
                           for (String line : dump.split("\n")) {
                               String t = line.trim();
@@ -1233,29 +1366,36 @@ jobs:
                               } else if (t.startsWith("ChargeFastCharger")) {
                                   fast = t.toLowerCase(Locale.US).contains("true");
                               } else if (t.startsWith("voltage:")) {
-                                  battMv = num(t);
+                                  dumpMv = num(t);
                               }
                           }
-                          if (!Double.isNaN(chargerMv) && !Double.isNaN(curMa) && chargerMv > 0) {
+                          if (!Double.isNaN(curMa)) {
                               ma = Math.abs(curMa);
-                              mv = chargerMv;
-                              s.fast = fast;
                               usedShizuku = true;
-                              if (!Double.isNaN(battMv) && battMv > 0) {
-                                  boolean dual = (chargerMv / battMv) > 1.6;
-                                  prefs.edit().putBoolean("dual", dual).putBoolean("dualKnown", true).apply();
+                          }
+                          if (!Double.isNaN(dumpMv) && dumpMv > 0) {
+                              battMv = dumpMv;
+                          }
+                          s.fast = fast;
+                          s.chargerMv = chargerMv;
+
+                          // Detect a dual-cell (2S) pack. This is only reliable while UNPLUGGED:
+                          // with no charger connected, the field can only be the battery pack voltage.
+                          // About twice the single-cell voltage means two cells in series.
+                          if (unplugged && !Double.isNaN(chargerMv) && battMv > 0) {
+                              double ratio = chargerMv / battMv;
+                              if (chargerMv > 5000 && ratio > 1.7 && ratio < 2.3) {
+                                  prefs.edit().putBoolean("dual", true).putBoolean("dualKnown", true).apply();
                               }
                           }
                       }
                   }
 
-                  double watts;
-                  if (usedShizuku) {
-                      watts = ma * mv / 1000000.0;
-                  } else {
-                      int mult = prefs.getBoolean("dual", false) ? 2 : 1;
-                      watts = ma * mv * mult / 1000000.0;
-                  }
+                  // If the reported voltage is already a 2S pack voltage, do not multiply again.
+                  int cells = battMv > 5500 ? 1 : effectiveCells();
+                  double packMv = battMv * cells;
+                  // Battery-side power = battery current x pack voltage.
+                  double watts = ma * packMv / 1000000.0;
 
                   if (plugged == BatteryManager.BATTERY_PLUGGED_AC) {
                       s.source = "AC charger";
@@ -1283,7 +1423,7 @@ jobs:
                   s.pct = scale > 0 ? (level * 100 / scale) : level;
                   s.tempC = temp / 10.0;
                   s.ma = ma;
-                  s.mv = mv;
+                  s.packMv = packMv;
                   s.watts = watts;
                   s.thermal = thermalName();
                   s.viaShizuku = usedShizuku;
@@ -1301,30 +1441,26 @@ jobs:
 
               private void apply(Sample s) {
                   tvTime.setText(new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
-                  tvStatus.setText(s.state);
+                  tvStatus.setText(s.state + " - battery power");
                   tvWatts.setText(String.format(Locale.US, "%.1f W", s.watts));
-                  progress.setProgressCompat(s.pct, true);
-                  tvLevel.setText(String.format(Locale.US, "Battery %d%%", s.pct));
+                  progress.setProgressCompat(Math.max(0, Math.min(100, s.pct)), true);
+                  tvLevel.setText(s.pct < 0 ? "Battery ?" : String.format(Locale.US, "Battery %d%%", s.pct));
                   tvTemp.setText(String.format(Locale.US, "%.1f C", s.tempC));
                   tvThermal.setText(s.thermal);
                   tvCurrent.setText(String.format(Locale.US, "%.0f mA", s.ma));
-                  tvVoltage.setText(String.format(Locale.US, "%.0f mV", s.mv));
+                  tvVoltage.setText(String.format(Locale.US, "%.0f mV", s.packMv));
+                  tvCharger.setText(Double.isNaN(s.chargerMv) ? "--"
+                          : String.format(Locale.US, "%.0f mV", s.chargerMv));
                   tvSource.setText(s.source);
                   tvVia.setText(s.viaShizuku ? "Shizuku (OPPO values)" : "Android API (approximate)");
 
                   tvShizuku.setText(shizukuStatus());
-                  if (prefs.getBoolean("dualKnown", false)) {
-                      tvCell.setText(prefs.getBoolean("dual", false)
-                              ? "Dual-cell (2S) battery, detected automatically."
-                              : "Single-cell battery, detected automatically.");
-                  } else {
-                      tvCell.setText("Unknown. Grant Shizuku access once so the app can detect it automatically.");
-                  }
+                  tvCell.setText(cellText());
 
                   push(sWatts, (float) s.watts);
                   push(sMa, (float) s.ma);
                   push(sTemp, (float) s.tempC);
-                  push(sLevel, (float) s.pct);
+                  push(sLevel, (float) Math.max(0, s.pct));
                   refreshChart();
               }
 
