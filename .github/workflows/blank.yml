@@ -1,4 +1,4 @@
-name: Build Battery Monitor APK
+name: Build OPPO Battmon APK
 
 on:
   push:
@@ -12,7 +12,13 @@ jobs:
 
       - name: Generate project files
         run: |
+          mkdir -p app
+          mkdir -p app/src/main
           mkdir -p app/src/main/java/com/example/battmon
+          mkdir -p app/src/main/res/drawable
+          mkdir -p app/src/main/res/layout
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          mkdir -p app/src/main/res/values
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -29,7 +35,7 @@ jobs:
                   mavenCentral()
               }
           }
-          rootProject.name = 'battmon'
+          rootProject.name = 'oppo-battmon'
           include ':app'
           EOF
 
@@ -41,6 +47,7 @@ jobs:
 
           cat > gradle.properties <<'EOF'
           org.gradle.jvmargs=-Xmx2g
+          android.useAndroidX=true
           android.nonTransitiveRClass=true
           EOF
 
@@ -57,8 +64,8 @@ jobs:
                   applicationId 'com.example.battmon'
                   minSdk 26
                   targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
+                  versionCode 3
+                  versionName '3.0'
               }
 
               compileOptions {
@@ -66,14 +73,38 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
+
+          dependencies {
+              implementation 'com.google.android.material:material:1.12.0'
+              implementation 'dev.rikka.shizuku:api:13.1.5'
+              implementation 'dev.rikka.shizuku:provider:13.1.5'
+          }
           EOF
 
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
+              <queries>
+                  <package android:name="moe.shizuku.privileged.api" />
+              </queries>
+
               <application
-                  android:label="Battery Monitor"
-                  android:theme="@android:style/Theme.Material.NoActionBar">
+                  android:icon="@mipmap/ic_launcher"
+                  android:roundIcon="@mipmap/ic_launcher"
+                  android:label="@string/app_name"
+                  android:theme="@style/Theme.Battmon">
+
+                  <provider
+                      android:name="rikka.shizuku.ShizukuProvider"
+                      android:authorities="${applicationId}.shizuku"
+                      android:enabled="true"
+                      android:exported="true"
+                      android:multiprocess="false"
+                      android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
@@ -86,80 +117,1007 @@ jobs:
           </manifest>
           EOF
 
+          cat > app/src/main/res/values/strings.xml <<'EOF'
+          <resources>
+              <string name="app_name">OPPO Battmon</string>
+          </resources>
+          EOF
+
+          cat > app/src/main/res/values/themes.xml <<'EOF'
+          <resources>
+              <style name="Theme.Battmon" parent="Theme.Material3.DayNight.NoActionBar" />
+          </resources>
+          EOF
+
+          cat > app/src/main/res/values/colors.xml <<'EOF'
+          <resources>
+              <color name="ic_launcher_background">#0B5D3B</color>
+          </resources>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_launcher_foreground.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp"
+              android:height="108dp"
+              android:viewportWidth="108"
+              android:viewportHeight="108">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:fillType="evenOdd"
+                  android:pathData="M42,34 h24 a6,6 0 0 1 6,6 v40 a6,6 0 0 1 -6,6 h-24 a6,6 0 0 1 -6,-6 v-40 a6,6 0 0 1 6,-6 z M56,42 L46,62 h7 l-2,14 l11,-22 h-7 z M49,28 h10 a2,2 0 0 1 2,2 v4 h-14 v-4 a2,2 0 0 1 2,-2 z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@color/ic_launcher_background" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+              <monochrome android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+
+          cat > app/src/main/res/layout/activity_main.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="?attr/colorSurface"
+              android:orientation="vertical">
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:paddingStart="20dp"
+                  android:paddingTop="40dp"
+                  android:text="@string/app_name"
+                  android:textAppearance="?attr/textAppearanceHeadlineMedium"
+                  android:textColor="?attr/colorOnSurface" />
+
+              <TextView
+                  android:id="@+id/tvTime"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:paddingStart="20dp"
+                  android:paddingBottom="8dp"
+                  android:textAppearance="?attr/textAppearanceBodyMedium"
+                  android:textColor="?attr/colorOnSurfaceVariant" />
+
+              <com.google.android.material.tabs.TabLayout
+                  android:id="@+id/tabs"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:background="?attr/colorSurface">
+
+                  <com.google.android.material.tabs.TabItem
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Live" />
+
+                  <com.google.android.material.tabs.TabItem
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Chart" />
+
+                  <com.google.android.material.tabs.TabItem
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Settings" />
+              </com.google.android.material.tabs.TabLayout>
+
+              <FrameLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1">
+
+                  <ScrollView
+                      android:id="@+id/pageLive"
+                      android:layout_width="match_parent"
+                      android:layout_height="match_parent"
+                      android:fillViewport="true">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:padding="12dp">
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                              app:cardCornerRadius="28dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="24dp">
+
+                                  <TextView
+                                      android:id="@+id/tvStatus"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:textAppearance="?attr/textAppearanceLabelLarge"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+
+                                  <TextView
+                                      android:id="@+id/tvWatts"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="0.0 W"
+                                      android:textAppearance="?attr/textAppearanceDisplayLarge"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+
+                                  <com.google.android.material.progressindicator.LinearProgressIndicator
+                                      android:id="@+id/progress"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="16dp"
+                                      app:trackCornerRadius="4dp"
+                                      app:trackThickness="8dp" />
+
+                                  <TextView
+                                      android:id="@+id/tvLevel"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="8dp"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:baselineAligned="false"
+                              android:orientation="horizontal">
+
+                              <com.google.android.material.card.MaterialCardView
+                                  style="?attr/materialCardViewFilledStyle"
+                                  android:layout_width="0dp"
+                                  android:layout_weight="1"
+                                  android:layout_height="wrap_content"
+                                  android:layout_margin="4dp"
+                                  app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                                  app:cardCornerRadius="24dp">
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:orientation="vertical"
+                                      android:padding="16dp">
+
+                                      <TextView
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Temperature"
+                                          android:textAppearance="?attr/textAppearanceLabelMedium"
+                                          android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                      <TextView
+                                          android:id="@+id/tvTemp"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                                          android:textColor="?attr/colorOnSurface" />
+                                  </LinearLayout>
+                              </com.google.android.material.card.MaterialCardView>
+
+                              <com.google.android.material.card.MaterialCardView
+                                  style="?attr/materialCardViewFilledStyle"
+                                  android:layout_width="0dp"
+                                  android:layout_weight="1"
+                                  android:layout_height="wrap_content"
+                                  android:layout_margin="4dp"
+                                  app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                                  app:cardCornerRadius="24dp">
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:orientation="vertical"
+                                      android:padding="16dp">
+
+                                      <TextView
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Thermal"
+                                          android:textAppearance="?attr/textAppearanceLabelMedium"
+                                          android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                      <TextView
+                                          android:id="@+id/tvThermal"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:textAppearance="?attr/textAppearanceTitleMedium"
+                                          android:textColor="?attr/colorOnSurface" />
+                                  </LinearLayout>
+                              </com.google.android.material.card.MaterialCardView>
+
+                          </LinearLayout>
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:baselineAligned="false"
+                              android:orientation="horizontal">
+
+                              <com.google.android.material.card.MaterialCardView
+                                  style="?attr/materialCardViewFilledStyle"
+                                  android:layout_width="0dp"
+                                  android:layout_weight="1"
+                                  android:layout_height="wrap_content"
+                                  android:layout_margin="4dp"
+                                  app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                                  app:cardCornerRadius="24dp">
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:orientation="vertical"
+                                      android:padding="16dp">
+
+                                      <TextView
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Current"
+                                          android:textAppearance="?attr/textAppearanceLabelMedium"
+                                          android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                      <TextView
+                                          android:id="@+id/tvCurrent"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                                          android:textColor="?attr/colorOnSurface" />
+                                  </LinearLayout>
+                              </com.google.android.material.card.MaterialCardView>
+
+                              <com.google.android.material.card.MaterialCardView
+                                  style="?attr/materialCardViewFilledStyle"
+                                  android:layout_width="0dp"
+                                  android:layout_weight="1"
+                                  android:layout_height="wrap_content"
+                                  android:layout_margin="4dp"
+                                  app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                                  app:cardCornerRadius="24dp">
+
+                                  <LinearLayout
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:orientation="vertical"
+                                      android:padding="16dp">
+
+                                      <TextView
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Voltage"
+                                          android:textAppearance="?attr/textAppearanceLabelMedium"
+                                          android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                      <TextView
+                                          android:id="@+id/tvVoltage"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                                          android:textColor="?attr/colorOnSurface" />
+                                  </LinearLayout>
+                              </com.google.android.material.card.MaterialCardView>
+
+                          </LinearLayout>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Power source"
+                                      android:textAppearance="?attr/textAppearanceLabelMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <TextView
+                                      android:id="@+id/tvSource"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Data source"
+                                      android:textAppearance="?attr/textAppearanceLabelMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <TextView
+                                      android:id="@+id/tvVia"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                      </LinearLayout>
+                  </ScrollView>
+
+                  <ScrollView
+                      android:id="@+id/pageChart"
+                      android:layout_width="match_parent"
+                      android:layout_height="match_parent"
+                      android:fillViewport="true"
+                      android:visibility="gone">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:padding="12dp">
+
+                          <com.google.android.material.chip.ChipGroup
+                              android:id="@+id/chipGroup"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:selectionRequired="true"
+                              app:singleSelection="true">
+
+                                  <com.google.android.material.chip.Chip
+                                      android:id="@+id/chipWatts"
+                                      style="@style/Widget.Material3.Chip.Filter"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content" android:checked="true"
+                                      android:text="Watts" />
+
+                                  <com.google.android.material.chip.Chip
+                                      android:id="@+id/chipCurrent"
+                                      style="@style/Widget.Material3.Chip.Filter"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Current" />
+
+                                  <com.google.android.material.chip.Chip
+                                      android:id="@+id/chipTemp"
+                                      style="@style/Widget.Material3.Chip.Filter"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Temp" />
+
+                                  <com.google.android.material.chip.Chip
+                                      android:id="@+id/chipLevel"
+                                      style="@style/Widget.Material3.Chip.Filter"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Battery %" />
+
+                          </com.google.android.material.chip.ChipGroup>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <com.example.battmon.ChartView
+                                  android:id="@+id/chart"
+                                  android:layout_width="match_parent"
+                                  android:layout_height="320dp"
+                                  android:padding="8dp" />
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <TextView
+                              android:id="@+id/tvChartInfo"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:padding="12dp"
+                              android:textAppearance="?attr/textAppearanceBodyMedium"
+                              android:textColor="?attr/colorOnSurfaceVariant" />
+                      </LinearLayout>
+                  </ScrollView>
+
+                  <ScrollView
+                      android:id="@+id/pageSettings"
+                      android:layout_width="match_parent"
+                      android:layout_height="match_parent"
+                      android:fillViewport="true"
+                      android:visibility="gone">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:padding="12dp">
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Update interval"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:id="@+id/tvInterval"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.slider.Slider
+                                      android:id="@+id/slider"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:valueFrom="1"
+                                      android:valueTo="30"
+                                      android:stepSize="1" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Shizuku access"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:id="@+id/tvShizuku"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="4dp"
+                                      android:paddingBottom="8dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnGrant"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Grant Shizuku access" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnOpen"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Open Shizuku app" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Battery cell configuration"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:id="@+id/tvCell"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="4dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                      </LinearLayout>
+                  </ScrollView>
+
+              </FrameLayout>
+          </LinearLayout>
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/ChartView.java <<'EOF'
+          package com.example.battmon;
+
+          import android.content.Context;
+          import android.graphics.Canvas;
+          import android.graphics.Color;
+          import android.graphics.LinearGradient;
+          import android.graphics.Paint;
+          import android.graphics.Path;
+          import android.graphics.Shader;
+          import android.util.AttributeSet;
+          import android.util.TypedValue;
+          import android.view.View;
+
+          import java.util.Locale;
+
+          public class ChartView extends View {
+
+              private float[] data = new float[0];
+              private int lineColor = Color.GREEN;
+              private int gridColor = Color.GRAY;
+              private int textColor = Color.WHITE;
+
+              private final Paint linePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Paint gridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+              private final Path path = new Path();
+              private final Path fillPath = new Path();
+
+              public ChartView(Context context) {
+                  super(context);
+              }
+
+              public ChartView(Context context, AttributeSet attrs) {
+                  super(context, attrs);
+              }
+
+              public void setColors(int line, int grid, int text) {
+                  lineColor = line;
+                  gridColor = grid;
+                  textColor = text;
+                  invalidate();
+              }
+
+              public void setData(float[] d) {
+                  data = d == null ? new float[0] : d;
+                  invalidate();
+              }
+
+              private static int withAlpha(int color, int alpha) {
+                  return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color));
+              }
+
+              @Override
+              protected void onDraw(Canvas canvas) {
+                  super.onDraw(canvas);
+                  float d = getResources().getDisplayMetrics().density;
+
+                  linePaint.setColor(lineColor);
+                  linePaint.setStyle(Paint.Style.STROKE);
+                  linePaint.setStrokeWidth(2.5f * d);
+                  linePaint.setStrokeJoin(Paint.Join.ROUND);
+                  linePaint.setStrokeCap(Paint.Cap.ROUND);
+
+                  gridPaint.setColor(withAlpha(gridColor, 120));
+                  gridPaint.setStrokeWidth(1f * d);
+
+                  textPaint.setColor(textColor);
+                  textPaint.setTextSize(TypedValue.applyDimension(
+                          TypedValue.COMPLEX_UNIT_SP, 11, getResources().getDisplayMetrics()));
+
+                  dotPaint.setColor(lineColor);
+                  dotPaint.setStyle(Paint.Style.FILL);
+
+                  float left = 52 * d;
+                  float right = 16 * d;
+                  float top = 16 * d;
+                  float bottom = 16 * d;
+                  float w = getWidth() - left - right;
+                  float h = getHeight() - top - bottom;
+
+                  if (data.length < 2) {
+                      textPaint.setTextAlign(Paint.Align.CENTER);
+                      canvas.drawText("Waiting for data...", getWidth() / 2f, getHeight() / 2f, textPaint);
+                      return;
+                  }
+
+                  float min = Float.MAX_VALUE;
+                  float max = -Float.MAX_VALUE;
+                  for (float v : data) {
+                      if (v < min) min = v;
+                      if (v > max) max = v;
+                  }
+                  if (max - min < 0.001f) {
+                      max += 1f;
+                      min -= 1f;
+                  }
+                  float pad = (max - min) * 0.1f;
+                  min -= pad;
+                  max += pad;
+
+                  textPaint.setTextAlign(Paint.Align.RIGHT);
+                  for (int k = 0; k <= 4; k++) {
+                      float y = top + h * k / 4f;
+                      canvas.drawLine(left, y, left + w, y, gridPaint);
+                      float val = max - (max - min) * k / 4f;
+                      canvas.drawText(String.format(Locale.US, "%.1f", val), left - 6 * d, y + 4 * d, textPaint);
+                  }
+
+                  path.reset();
+                  float lastX = left;
+                  float lastY = top;
+                  for (int i = 0; i < data.length; i++) {
+                      float x = left + w * i / (data.length - 1f);
+                      float y = top + h * (1f - (data[i] - min) / (max - min));
+                      if (i == 0) {
+                          path.moveTo(x, y);
+                      } else {
+                          path.lineTo(x, y);
+                      }
+                      lastX = x;
+                      lastY = y;
+                  }
+
+                  fillPath.set(path);
+                  fillPath.lineTo(lastX, top + h);
+                  fillPath.lineTo(left, top + h);
+                  fillPath.close();
+                  fillPaint.setStyle(Paint.Style.FILL);
+                  fillPaint.setShader(new LinearGradient(0, top, 0, top + h,
+                          withAlpha(lineColor, 90), withAlpha(lineColor, 0), Shader.TileMode.CLAMP));
+                  canvas.drawPath(fillPath, fillPaint);
+
+                  canvas.drawPath(path, linePaint);
+                  canvas.drawCircle(lastX, lastY, 4 * d, dotPaint);
+              }
+          }
+          EOF
+
           cat > app/src/main/java/com/example/battmon/MainActivity.java <<'EOF'
           package com.example.battmon;
 
-          import android.app.Activity;
           import android.content.Context;
           import android.content.Intent;
           import android.content.IntentFilter;
-          import android.graphics.Color;
-          import android.graphics.Typeface;
+          import android.content.SharedPreferences;
+          import android.content.pm.PackageManager;
           import android.os.BatteryManager;
           import android.os.Build;
           import android.os.Bundle;
           import android.os.Handler;
           import android.os.Looper;
           import android.os.PowerManager;
+          import android.view.View;
           import android.view.WindowManager;
-          import android.widget.CheckBox;
-          import android.widget.LinearLayout;
           import android.widget.TextView;
+          import android.widget.Toast;
 
+          import androidx.appcompat.app.AppCompatActivity;
+
+          import com.google.android.material.button.MaterialButton;
+          import com.google.android.material.chip.ChipGroup;
+          import com.google.android.material.color.DynamicColors;
+          import com.google.android.material.color.MaterialColors;
+          import com.google.android.material.progressindicator.LinearProgressIndicator;
+          import com.google.android.material.slider.Slider;
+          import com.google.android.material.tabs.TabLayout;
+
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
+          import java.lang.reflect.Method;
           import java.text.SimpleDateFormat;
+          import java.util.ArrayList;
           import java.util.Date;
           import java.util.Locale;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
 
-          public class MainActivity extends Activity {
+          import rikka.shizuku.Shizuku;
 
-              private TextView info;
-              private CheckBox dual;
+          public class MainActivity extends AppCompatActivity {
+
+              private static final int MAX_POINTS = 900;
+              private static final int REQ_SHIZUKU = 100;
+
+              private static class Sample {
+                  double watts;
+                  double ma;
+                  double mv;
+                  double tempC;
+                  int pct;
+                  String state = "";
+                  String source = "";
+                  String thermal = "";
+                  boolean fast;
+                  boolean viaShizuku;
+              }
+
+              private SharedPreferences prefs;
               private final Handler handler = new Handler(Looper.getMainLooper());
+              private final ExecutorService io = Executors.newSingleThreadExecutor();
+              private int gen = 0;
+              private int intervalSec = 2;
+              private int chartSeries = 0;
 
-              private final Runnable tick = new Runnable() {
-                  @Override
-                  public void run() {
-                      update();
-                      handler.postDelayed(this, 2000);
-                  }
-              };
+              private final ArrayList<Float> sWatts = new ArrayList<>();
+              private final ArrayList<Float> sMa = new ArrayList<>();
+              private final ArrayList<Float> sTemp = new ArrayList<>();
+              private final ArrayList<Float> sLevel = new ArrayList<>();
+
+              private TextView tvTime, tvStatus, tvWatts, tvLevel, tvTemp, tvThermal;
+              private TextView tvCurrent, tvVoltage, tvSource, tvVia;
+              private TextView tvChartInfo, tvInterval, tvShizuku, tvCell;
+              private LinearProgressIndicator progress;
+              private ChartView chart;
+              private ChipGroup chipGroup;
+              private Slider slider;
+              private View pageLive, pageChart, pageSettings;
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
+                  DynamicColors.applyToActivityIfAvailable(this);
                   super.onCreate(savedInstanceState);
+                  setContentView(R.layout.activity_main);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-                  LinearLayout root = new LinearLayout(this);
-                  root.setOrientation(LinearLayout.VERTICAL);
-                  root.setBackgroundColor(Color.BLACK);
-                  int p = (int) (16 * getResources().getDisplayMetrics().density);
-                  root.setPadding(p, p * 3, p, p);
+                  prefs = getSharedPreferences("battmon", MODE_PRIVATE);
+                  intervalSec = prefs.getInt("interval", 2);
 
-                  info = new TextView(this);
-                  info.setTextColor(Color.WHITE);
-                  info.setTextSize(20);
-                  info.setTypeface(Typeface.MONOSPACE);
+                  tvTime = findViewById(R.id.tvTime);
+                  tvStatus = findViewById(R.id.tvStatus);
+                  tvWatts = findViewById(R.id.tvWatts);
+                  tvLevel = findViewById(R.id.tvLevel);
+                  tvTemp = findViewById(R.id.tvTemp);
+                  tvThermal = findViewById(R.id.tvThermal);
+                  tvCurrent = findViewById(R.id.tvCurrent);
+                  tvVoltage = findViewById(R.id.tvVoltage);
+                  tvSource = findViewById(R.id.tvSource);
+                  tvVia = findViewById(R.id.tvVia);
+                  tvChartInfo = findViewById(R.id.tvChartInfo);
+                  tvInterval = findViewById(R.id.tvInterval);
+                  tvShizuku = findViewById(R.id.tvShizuku);
+                  tvCell = findViewById(R.id.tvCell);
+                  progress = findViewById(R.id.progress);
+                  chart = findViewById(R.id.chart);
+                  chipGroup = findViewById(R.id.chipGroup);
+                  slider = findViewById(R.id.slider);
+                  pageLive = findViewById(R.id.pageLive);
+                  pageChart = findViewById(R.id.pageChart);
+                  pageSettings = findViewById(R.id.pageSettings);
 
-                  dual = new CheckBox(this);
-                  dual.setText("Dual-cell (SuperVOOC): watts x2");
-                  dual.setTextColor(Color.LTGRAY);
+                  int primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF2E7D32);
+                  int grid = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant, 0xFF888888);
+                  int text = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFFCCCCCC);
+                  chart.setColors(primary, grid, text);
 
-                  root.addView(info);
-                  root.addView(dual);
-                  setContentView(root);
+                  TabLayout tabs = findViewById(R.id.tabs);
+                  tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
+                      @Override
+                      public void onTabSelected(TabLayout.Tab tab) {
+                          int p = tab.getPosition();
+                          pageLive.setVisibility(p == 0 ? View.VISIBLE : View.GONE);
+                          pageChart.setVisibility(p == 1 ? View.VISIBLE : View.GONE);
+                          pageSettings.setVisibility(p == 2 ? View.VISIBLE : View.GONE);
+                      }
+
+                      @Override
+                      public void onTabUnselected(TabLayout.Tab tab) {
+                      }
+
+                      @Override
+                      public void onTabReselected(TabLayout.Tab tab) {
+                      }
+                  });
+
+                  chipGroup.setOnCheckedStateChangeListener((group, ids) -> {
+                      int id = group.getCheckedChipId();
+                      if (id == R.id.chipCurrent) {
+                          chartSeries = 1;
+                      } else if (id == R.id.chipTemp) {
+                          chartSeries = 2;
+                      } else if (id == R.id.chipLevel) {
+                          chartSeries = 3;
+                      } else {
+                          chartSeries = 0;
+                      }
+                      refreshChart();
+                  });
+
+                  slider.setValue(intervalSec);
+                  tvInterval.setText(intervalText());
+                  slider.addOnChangeListener((s, value, fromUser) -> {
+                      intervalSec = Math.round(value);
+                      prefs.edit().putInt("interval", intervalSec).apply();
+                      tvInterval.setText(intervalText());
+                      refreshChart();
+                  });
+
+                  MaterialButton btnGrant = findViewById(R.id.btnGrant);
+                  btnGrant.setOnClickListener(v -> {
+                      try {
+                          if (!Shizuku.pingBinder()) {
+                              toast("Shizuku is not running. Open Shizuku and start it first.");
+                          } else if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
+                              toast("Already granted");
+                          } else {
+                              Shizuku.requestPermission(REQ_SHIZUKU);
+                          }
+                      } catch (Throwable t) {
+                          toast("Shizuku is not available");
+                      }
+                  });
+
+                  MaterialButton btnOpen = findViewById(R.id.btnOpen);
+                  btnOpen.setOnClickListener(v -> {
+                      Intent li = getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
+                      if (li != null) {
+                          startActivity(li);
+                      } else {
+                          toast("Shizuku app is not installed");
+                      }
+                  });
               }
 
               @Override
               protected void onResume() {
                   super.onResume();
-                  handler.post(tick);
+                  gen++;
+                  loop(gen);
               }
 
               @Override
               protected void onPause() {
                   super.onPause();
-                  handler.removeCallbacks(tick);
+                  gen++;
+                  handler.removeCallbacksAndMessages(null);
               }
+
+              @Override
+              protected void onDestroy() {
+                  super.onDestroy();
+                  io.shutdownNow();
+              }
+
+              private void toast(String m) {
+                  Toast.makeText(this, m, Toast.LENGTH_LONG).show();
+              }
+
+              private String intervalText() {
+                  return "Every " + intervalSec + (intervalSec == 1 ? " second" : " seconds");
+              }
+
+              private void loop(final int g) {
+                  if (g != gen) {
+                      return;
+                  }
+                  io.execute(() -> {
+                      final Sample s = read();
+                      runOnUiThread(() -> {
+                          if (g != gen) {
+                              return;
+                          }
+                          apply(s);
+                          handler.postDelayed(() -> loop(g), intervalSec * 1000L);
+                      });
+                  });
+              }
+
+              // ---------- Shizuku ----------
+
+              private boolean shizukuReady() {
+                  try {
+                      return Shizuku.pingBinder()
+                              && !Shizuku.isPreV11()
+                              && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
+                  } catch (Throwable t) {
+                      return false;
+                  }
+              }
+
+              private String shizukuStatus() {
+                  try {
+                      if (!Shizuku.pingBinder()) {
+                          return "Shizuku is not running. Using Android API only.";
+                      }
+                      if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
+                          return "Shizuku is running, but permission is not granted yet.";
+                      }
+                      return "Connected. Reading OPPO (OPLUS) battery values.";
+                  } catch (Throwable t) {
+                      return "Shizuku is not available. Using Android API only.";
+                  }
+              }
+
+              private String runDumpsysBattery() {
+                  Process p = null;
+                  try {
+                      Method m = Shizuku.class.getDeclaredMethod("newProcess",
+                              String[].class, String[].class, String.class);
+                      m.setAccessible(true);
+                      p = (Process) m.invoke(null, new String[]{"dumpsys", "battery"}, null, null);
+                      StringBuilder sb = new StringBuilder();
+                      BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
+                      String line;
+                      while ((line = r.readLine()) != null) {
+                          sb.append(line).append('\n');
+                      }
+                      return sb.toString();
+                  } catch (Throwable t) {
+                      return null;
+                  } finally {
+                      if (p != null) {
+                          try {
+                              p.destroy();
+                          } catch (Throwable ignored) {
+                          }
+                      }
+                  }
+              }
+
+              private static double num(String line) {
+                  int idx = line.indexOf(':');
+                  if (idx < 0) {
+                      return Double.NaN;
+                  }
+                  try {
+                      return Double.parseDouble(line.substring(idx + 1).trim());
+                  } catch (Exception e) {
+                      return Double.NaN;
+                  }
+              }
+
+              // ---------- Sampling ----------
 
               private String thermalName() {
                   if (Build.VERSION.SDK_INT < 29) {
@@ -168,59 +1126,190 @@ jobs:
                   PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
                   int s = pm.getCurrentThermalStatus();
                   switch (s) {
-                      case 0: return "0 NONE (no throttle)";
-                      case 1: return "1 LIGHT";
-                      case 2: return "2 MODERATE";
-                      case 3: return "3 SEVERE";
-                      case 4: return "4 CRITICAL";
-                      case 5: return "5 EMERGENCY";
-                      case 6: return "6 SHUTDOWN";
+                      case 0: return "0 - None";
+                      case 1: return "1 - Light";
+                      case 2: return "2 - Moderate";
+                      case 3: return "3 - Severe";
+                      case 4: return "4 - Critical";
+                      case 5: return "5 - Emergency";
+                      case 6: return "6 - Shutdown";
                       default: return String.valueOf(s);
                   }
               }
 
-              private void update() {
+              private Sample read() {
+                  Sample s = new Sample();
+
                   Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-                  if (i == null) {
-                      info.setText("No battery data");
-                      return;
+                  int level = -1;
+                  int scale = 100;
+                  int temp = 0;
+                  int volt = 0;
+                  int plugged = 0;
+                  int status = 0;
+                  if (i != null) {
+                      level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                      scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                      temp = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
+                      volt = i.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
+                      plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+                      status = i.getIntExtra(BatteryManager.EXTRA_STATUS, 0);
                   }
-                  int level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
-                  int scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
-                  int temp = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
-                  int volt = i.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
-                  int plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
 
                   BatteryManager bm = (BatteryManager) getSystemService(Context.BATTERY_SERVICE);
-                  long cur = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
-                  long abs = Math.abs(cur);
+                  long abs = Math.abs(bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW));
                   // Most phones report microamps; some report milliamps.
                   double ma = abs >= 20000 ? abs / 1000.0 : (double) abs;
+                  double mv = volt;
 
-                  double watts = ma * volt / 1000000.0;
-                  if (dual.isChecked()) {
-                      watts *= 2;
+                  boolean usedShizuku = false;
+                  if (shizukuReady()) {
+                      String dump = runDumpsysBattery();
+                      if (dump != null) {
+                          double chargerMv = Double.NaN;
+                          double curMa = Double.NaN;
+                          double battMv = Double.NaN;
+                          boolean fast = false;
+                          for (String line : dump.split("\n")) {
+                              String t = line.trim();
+                              if (t.startsWith("Charger voltage")) {
+                                  chargerMv = num(t);
+                              } else if (t.startsWith("Battery current")) {
+                                  curMa = num(t);
+                              } else if (t.startsWith("ChargeFastCharger")) {
+                                  fast = t.toLowerCase(Locale.US).contains("true");
+                              } else if (t.startsWith("voltage:")) {
+                                  battMv = num(t);
+                              }
+                          }
+                          if (!Double.isNaN(chargerMv) && !Double.isNaN(curMa) && chargerMv > 0) {
+                              ma = Math.abs(curMa);
+                              mv = chargerMv;
+                              s.fast = fast;
+                              usedShizuku = true;
+                              if (!Double.isNaN(battMv) && battMv > 0) {
+                                  boolean dual = (chargerMv / battMv) > 1.6;
+                                  prefs.edit().putBoolean("dual", dual).putBoolean("dualKnown", true).apply();
+                              }
+                          }
+                      }
                   }
 
-                  String src;
-                  if (plugged == BatteryManager.BATTERY_PLUGGED_AC) {
-                      src = "AC";
-                  } else if (plugged == BatteryManager.BATTERY_PLUGGED_USB) {
-                      src = "USB";
-                  } else if (plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS) {
-                      src = "Wireless";
+                  double watts;
+                  if (usedShizuku) {
+                      watts = ma * mv / 1000000.0;
                   } else {
-                      src = "Not charging";
+                      int mult = prefs.getBoolean("dual", false) ? 2 : 1;
+                      watts = ma * mv * mult / 1000000.0;
                   }
 
-                  int pct = scale > 0 ? (level * 100 / scale) : level;
-                  String time = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
+                  if (plugged == BatteryManager.BATTERY_PLUGGED_AC) {
+                      s.source = "AC charger";
+                  } else if (plugged == BatteryManager.BATTERY_PLUGGED_USB) {
+                      s.source = "USB";
+                  } else if (plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS) {
+                      s.source = "Wireless";
+                  } else {
+                      s.source = "Not plugged in";
+                  }
+                  if (s.fast) {
+                      s.source = s.source + " - fast charge";
+                  }
 
-                  String text = String.format(Locale.US,
-                          "%s\n\nBattery : %d %%\nSource  : %s\nTemp    : %.1f C\nThermal : %s\n"
-                                  + "Current : %.0f mA\nVoltage : %d mV\nPower   : %.1f W",
-                          time, pct, src, temp / 10.0, thermalName(), ma, volt, watts);
-                  info.setText(text);
+                  if (status == BatteryManager.BATTERY_STATUS_CHARGING) {
+                      s.state = "Charging";
+                  } else if (status == BatteryManager.BATTERY_STATUS_FULL) {
+                      s.state = "Full";
+                  } else if (status == BatteryManager.BATTERY_STATUS_DISCHARGING) {
+                      s.state = "Discharging";
+                  } else {
+                      s.state = "Not charging";
+                  }
+
+                  s.pct = scale > 0 ? (level * 100 / scale) : level;
+                  s.tempC = temp / 10.0;
+                  s.ma = ma;
+                  s.mv = mv;
+                  s.watts = watts;
+                  s.thermal = thermalName();
+                  s.viaShizuku = usedShizuku;
+                  return s;
+              }
+
+              // ---------- UI ----------
+
+              private void push(ArrayList<Float> list, float v) {
+                  list.add(v);
+                  if (list.size() > MAX_POINTS) {
+                      list.remove(0);
+                  }
+              }
+
+              private void apply(Sample s) {
+                  tvTime.setText(new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
+                  tvStatus.setText(s.state);
+                  tvWatts.setText(String.format(Locale.US, "%.1f W", s.watts));
+                  progress.setProgressCompat(s.pct, true);
+                  tvLevel.setText(String.format(Locale.US, "Battery %d%%", s.pct));
+                  tvTemp.setText(String.format(Locale.US, "%.1f C", s.tempC));
+                  tvThermal.setText(s.thermal);
+                  tvCurrent.setText(String.format(Locale.US, "%.0f mA", s.ma));
+                  tvVoltage.setText(String.format(Locale.US, "%.0f mV", s.mv));
+                  tvSource.setText(s.source);
+                  tvVia.setText(s.viaShizuku ? "Shizuku (OPPO values)" : "Android API (approximate)");
+
+                  tvShizuku.setText(shizukuStatus());
+                  if (prefs.getBoolean("dualKnown", false)) {
+                      tvCell.setText(prefs.getBoolean("dual", false)
+                              ? "Dual-cell (2S) battery, detected automatically."
+                              : "Single-cell battery, detected automatically.");
+                  } else {
+                      tvCell.setText("Unknown. Grant Shizuku access once so the app can detect it automatically.");
+                  }
+
+                  push(sWatts, (float) s.watts);
+                  push(sMa, (float) s.ma);
+                  push(sTemp, (float) s.tempC);
+                  push(sLevel, (float) s.pct);
+                  refreshChart();
+              }
+
+              private void refreshChart() {
+                  ArrayList<Float> list;
+                  String unit;
+                  if (chartSeries == 1) {
+                      list = sMa;
+                      unit = "mA";
+                  } else if (chartSeries == 2) {
+                      list = sTemp;
+                      unit = "C";
+                  } else if (chartSeries == 3) {
+                      list = sLevel;
+                      unit = "%";
+                  } else {
+                      list = sWatts;
+                      unit = "W";
+                  }
+                  float[] arr = new float[list.size()];
+                  float min = Float.MAX_VALUE;
+                  float max = -Float.MAX_VALUE;
+                  float sum = 0;
+                  for (int k = 0; k < arr.length; k++) {
+                      arr[k] = list.get(k);
+                      sum += arr[k];
+                      if (arr[k] < min) min = arr[k];
+                      if (arr[k] > max) max = arr[k];
+                  }
+                  chart.setData(arr);
+                  if (arr.length == 0) {
+                      tvChartInfo.setText("No data yet.");
+                  } else {
+                      long totalSec = (long) (arr.length - 1) * intervalSec;
+                      tvChartInfo.setText(String.format(Locale.US,
+                              "Min %.1f %s   Avg %.1f %s   Max %.1f %s\n%d samples, about %d min %d s, updated every %d s",
+                              min, unit, sum / arr.length, unit, max, unit,
+                              arr.length, totalSec / 60, totalSec % 60, intervalSec));
+                  }
               }
           }
           EOF
@@ -242,5 +1331,5 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: battery-monitor-apk
+          name: oppo-battmon-apk
           path: app/build/outputs/apk/debug/app-debug.apk
