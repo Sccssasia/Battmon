@@ -64,8 +64,8 @@ jobs:
                   applicationId 'com.battmon.sccss'
                   minSdk 26
                   targetSdk 34
-                  versionCode 5
-                  versionName '3.2'
+                  versionCode 7
+                  versionName '3.4'
               }
 
               compileOptions {
@@ -523,6 +523,37 @@ jobs:
                                       android:layout_height="wrap_content"
                                       android:textAppearance="?attr/textAppearanceTitleMedium"
                                       android:textColor="?attr/colorOnSurface" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Charge and discharge sessions"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:id="@+id/tvSession"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
@@ -1052,7 +1083,7 @@ jobs:
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
                                       android:paddingTop="4dp"
-                                      android:text="OPPO Battmon v3.2
+                                      android:text="OPPO Battmon v3.4
                                   Developed by Danidu"
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
@@ -1073,7 +1104,7 @@ jobs:
                   android:padding="10dp"
                   android:text="Developed with GitHub by Danidu"
                   android:textColor="?attr/colorPrimary"
-                  android:textSize="8sp"
+                  android:textSize="6sp"
                   android:textStyle="italic" />
           </LinearLayout>
           EOF
@@ -1293,6 +1324,39 @@ jobs:
               private int intervalSec = 2;
               private int chartSeries = 0;
               private boolean coolActive = false;
+
+              // Charge / discharge session statistics (kept in memory while the app process lives).
+              private static class Sess {
+                  long start;
+                  long end;
+                  int startPct;
+                  int lastPct;
+                  int n;
+                  double sumW, sumA, sumT;
+                  double maxW = -1e9, minW = 1e9;
+                  double maxA = -1e9, minA = 1e9;
+                  double maxT = -1e9, minT = 1e9;
+                  boolean running = true;
+              }
+              private Sess chgSess;
+              private Sess disSess;
+              private static final java.util.regex.Pattern CELL_RE = java.util.regex.Pattern
+                      .compile("(?i)cell\\D{0,6}([12])\\D{0,12}(\\d{4})");
+              private Boolean lastCharging = null;
+              private volatile long plugEventAt = 0;
+              private volatile long unplugEventAt = 0;
+              private final android.content.BroadcastReceiver powerReceiver = new android.content.BroadcastReceiver() {
+                  @Override
+                  public void onReceive(android.content.Context c, android.content.Intent i) {
+                      String a = i == null ? null : i.getAction();
+                      if (android.content.Intent.ACTION_POWER_CONNECTED.equals(a)) {
+                          plugEventAt = System.currentTimeMillis();
+                      } else if (android.content.Intent.ACTION_POWER_DISCONNECTED.equals(a)) {
+                          unplugEventAt = System.currentTimeMillis();
+                      }
+                  }
+              };
+              private TextView tvSession;
               private boolean coolBusy = false;
               private long coolStartedAt = 0;
               private double lastTempC = Double.NaN;
@@ -1347,6 +1411,11 @@ jobs:
                   tvCurrent = findViewById(R.id.tvCurrent);
                   tvVoltage = findViewById(R.id.tvVoltage);
                   tvCharger = findViewById(R.id.tvCharger);
+                  tvSession = findViewById(R.id.tvSession);
+                  android.content.IntentFilter pf = new android.content.IntentFilter();
+                  pf.addAction(android.content.Intent.ACTION_POWER_CONNECTED);
+                  pf.addAction(android.content.Intent.ACTION_POWER_DISCONNECTED);
+                  registerReceiver(powerReceiver, pf);
                   cardCharger = findViewById(R.id.cardCharger);
                   tvSource = findViewById(R.id.tvSource);
                   tvVia = findViewById(R.id.tvVia);
@@ -1530,6 +1599,10 @@ jobs:
               @Override
               protected void onDestroy() {
                   super.onDestroy();
+                  try {
+                      unregisterReceiver(powerReceiver);
+                  } catch (Throwable ignored) {
+                  }
                   try {
                       Shizuku.removeRequestPermissionResultListener(permListener);
                   } catch (Throwable ignored) {
@@ -1734,6 +1807,9 @@ jobs:
                   }
                   double battMv = volt;
                   boolean usedShizuku = false;
+                  double cell1 = Double.NaN;
+                  double cell2 = Double.NaN;
+                  StringBuilder cellSeen = new StringBuilder();
 
                   if (shizukuReady()) {
                       String dump = sh("dumpsys battery");
@@ -1744,6 +1820,19 @@ jobs:
                           boolean fast = false;
                           for (String line : dump.split("\n")) {
                               String t = line.trim();
+                              java.util.regex.Matcher cm = CELL_RE.matcher(t);
+                              if ((t.toLowerCase(Locale.US).contains("volt") || t.toLowerCase(Locale.US).contains("mv"))
+                                      && cm.find()) {
+                                  double cv = Double.parseDouble(cm.group(2));
+                                  if (cv >= 2500 && cv <= 4600) {
+                                      if ("1".equals(cm.group(1))) {
+                                          cell1 = cv;
+                                      } else {
+                                          cell2 = cv;
+                                      }
+                                      cellSeen.append(t).append("; ");
+                                  }
+                              }
                               if (t.startsWith("Charger voltage")) {
                                   chargerMv = num(t);
                               } else if (t.startsWith("Battery current")) {
@@ -1776,7 +1865,10 @@ jobs:
                   if (en > 0 && en != Long.MIN_VALUE && chg > 0 && chg != Long.MIN_VALUE) {
                       nomMv = (double) en / chg;
                   }
-                  if (battMv > 5500) {
+                  if (!Double.isNaN(cell1) && !Double.isNaN(cell2)) {
+                      evid = "The phone reports two separate cell voltages: " + Math.round(cell1)
+                              + " mV and " + Math.round(cell2) + " mV.";
+                  } else if (battMv > 5500) {
                       evid = "Android reports a battery voltage of " + Math.round(battMv)
                               + " mV, higher than any single cell can reach.";
                   } else if (nomMv > 5500 && nomMv < 9500) {
@@ -1794,6 +1886,7 @@ jobs:
                   evidenceText = "Checks: battery voltage " + Math.round(battMv) + " mV; charger field "
                           + (Double.isNaN(s.chargerMv) ? "none" : Math.round(s.chargerMv) + " mV")
                           + (s.charging ? " (plugged in, not used)" : " (unplugged)")
+                          + "; cell fields " + (cellSeen.length() == 0 ? "none" : cellSeen.toString().trim())
                           + "; energy/charge " + (nomMv > 0 ? Math.round(nomMv) + " mV" : "not available") + ".";
 
                   // If the reported voltage is already a 2S pack voltage, do not multiply again.
@@ -1987,8 +2080,77 @@ jobs:
                   }
               }
 
+              private static String fmtDur(long ms) {
+                  long t = Math.max(0, ms / 1000);
+                  return String.format(Locale.US, "%d:%02d:%02d", t / 3600, (t / 60) % 60, t % 60);
+              }
+
+              private void updateSessions(Sample s) {
+                  long now = System.currentTimeMillis();
+                  if (lastCharging == null || lastCharging != s.charging) {
+                      if (s.charging) {
+                          // Plugged in: start a new charge session and reset the discharge stats.
+                          chgSess = new Sess();
+                          chgSess.start = (plugEventAt > 0 && plugEventAt <= now && now - plugEventAt < 6 * 3600000L)
+                                  ? plugEventAt : now;
+                          chgSess.startPct = s.pct;
+                          disSess = null;
+                      } else {
+                          // Unplugged: the charge session is kept (finished); start a new discharge session.
+                          if (chgSess != null) {
+                              chgSess.running = false;
+                              chgSess.end = (unplugEventAt > chgSess.start && unplugEventAt <= now)
+                                      ? unplugEventAt : now;
+                          }
+                          disSess = new Sess();
+                          disSess.start = (unplugEventAt > 0 && unplugEventAt <= now && now - unplugEventAt < 6 * 3600000L)
+                                  ? unplugEventAt : now;
+                          disSess.startPct = s.pct;
+                      }
+                      lastCharging = s.charging;
+                  }
+                  Sess a = s.charging ? chgSess : disSess;
+                  if (a != null) {
+                      a.n++;
+                      a.end = now;
+                      a.lastPct = s.pct;
+                      double amps = s.ma / 1000.0;
+                      a.sumW += s.watts;
+                      a.sumA += amps;
+                      a.sumT += s.tempC;
+                      a.maxW = Math.max(a.maxW, s.watts);
+                      a.minW = Math.min(a.minW, s.watts);
+                      a.maxA = Math.max(a.maxA, amps);
+                      a.minA = Math.min(a.minA, amps);
+                      a.maxT = Math.max(a.maxT, s.tempC);
+                      a.minT = Math.min(a.minT, s.tempC);
+                  }
+                  StringBuilder sb = new StringBuilder();
+                  sb.append(sessText("Charge session", chgSess, "No charge session yet. Plug in the charger."));
+                  sb.append("\n\n");
+                  sb.append(sessText("Discharge session", disSess, "Starts when you unplug the charger. Stats are collected while the app is open."));
+                  tvSession.setText(sb.toString());
+              }
+
+              private String sessText(String title, Sess a, String empty) {
+                  if (a == null || a.n == 0) {
+                      return title + "\n" + empty;
+                  }
+                  return String.format(Locale.US,
+                          "%s (%s)\nTime: %s\nBattery: %d%% to %d%%\n"
+                                  + "Power (W): max %.1f, min %.1f, avg %.1f\n"
+                                  + "Current (A): max %.2f, min %.2f, avg %.2f\n"
+                                  + "Temp (C): max %.1f, min %.1f, avg %.1f",
+                          title, a.running ? "running" : "finished", fmtDur(a.end - a.start),
+                          a.startPct, a.lastPct,
+                          a.maxW, a.minW, a.sumW / a.n,
+                          a.maxA, a.minA, a.sumA / a.n,
+                          a.maxT, a.minT, a.sumT / a.n);
+              }
+
               private void apply(Sample s) {
                   lastTempC = s.tempC;
+                  updateSessions(s);
 
                   tvTime.setText(new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
                   tvStatus.setText(s.state + " - " + s.powerLabel);
