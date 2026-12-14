@@ -4,8 +4,9 @@ A small, offline battery and charging monitor for OPPO (ColorOS / OPLUS) phones,
 It shows live charging power in watts, battery level, temperature, thermal status, current and voltage, and draws a live chart of them.
 
 
+
 - Application ID: `com.battmon.sccss`
-- Version: 3.2
+- Version: 3.4
 - Minimum Android: 8.0 (API 26)
 - Target Android: 14 (API 34)
 - Language: Java, Material Components for Android
@@ -15,6 +16,8 @@ It shows live charging power in watts, battery level, temperature, thermal statu
 
 - **Live tab**: while the charger is connected it shows the charger voltage (V), current (A) and power (W) together. At all other times it shows battery voltage (V), current (A), temperature and thermal status. Also battery percentage, charging state, power source and the data source in use.
 - **Cool tab**: a Cool down button that stops background apps, turns on battery saver, dims the screen, limits the display to 60 Hz and optionally turns on airplane mode. It stops by itself when the phone reaches 36 C, and restores your previous settings. Needs Shizuku. Software can only stop heat sources; unplugging the charger and ending heavy apps cools fastest.
+- **Session stats (Live tab)**: charge time, battery % start to end, and max, min and average of power (W), current (A) and temperature while charging. The same is shown for discharging. Plugging in the charger resets the discharge stats. Stats are kept in memory while the app process runs.
+- **Charge and discharge sessions** (Live tab): time, battery % from/to, and max / min / average power (W), current (A) and temperature. A new charge session starts when you plug in, and plugging in resets the discharge stats. Stats are collected while the app is open.
 - **Chart tab**: live line chart with Watts, Current, Temperature and Battery % series, plus min / average / max and the time span shown.
 - **Settings tab**: theme (System, Light, Dark, AMOLED black), update interval slider (1 to 30 seconds), Shizuku status and buttons, battery cell configuration (Auto, 1 cell, 2 cells), and a Diagnostics button that copies raw data.
 - **Material 3 design**: dynamic colors that follow the system wallpaper (Android 12+), automatic light / dark mode, themed adaptive launcher icon.
@@ -32,7 +35,7 @@ The app has two data paths and picks the best one automatically.
 **Power calculation.** While charging, watts = charger voltage x current (the power drawn through the charge path). When not charging, watts = battery voltage x current. Values come from `dumpsys battery` through Shizuku when available.
 
 
-**Dual-cell (2S) detection.** Some phones use two battery cells in series. Auto mode only reports **Dual-cell: CONFIRMED** on conclusive evidence: (1) Android reports a battery voltage above 5.5 V, (2) battery energy divided by charge is a 2-cell voltage, or (3) with the charger unplugged, the OPPO voltage field is about twice the battery voltage. A charger voltage of about twice the battery voltage while charging is NOT evidence, because single-cell phones with a 2:1 charge pump behave the same way. If nothing is conclusive, the app says **Not confirmed** and assumes 1 cell. That is not proof of a single cell. If you know your battery is dual-cell, choose **2 cells** manually. Tap **Re-test** to clear a stored result.
+**Dual-cell (2S) detection.** Some phones use two battery cells in series. Auto mode also looks for two separate cell voltage fields in `dumpsys battery`. It only reports **Dual-cell: CONFIRMED** on conclusive evidence: (0) the phone reports two separate cell voltages (cell 1 and cell 2) in `dumpsys battery`, (1) Android reports a battery voltage above 5.5 V, (2) battery energy divided by charge is a 2-cell voltage, or (3) with the charger unplugged, the OPPO voltage field is about twice the battery voltage. A charger voltage of about twice the battery voltage while charging is NOT evidence, because single-cell phones with a 2:1 charge pump behave the same way. If nothing is conclusive, the app says **Not confirmed** and assumes 1 cell. That is not proof of a single cell. If you know your battery is dual-cell, choose **2 cells** manually. Tap **Re-test** to clear a stored result.
 
 The **Cool** tab runs Shizuku shell commands (`cmd activity kill-all`, `settings put global low_power 1`, screen brightness and refresh-rate settings, optionally airplane mode). Your previous values are saved and restored when cool-down stops.
 
