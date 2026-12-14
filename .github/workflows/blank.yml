@@ -64,8 +64,8 @@ jobs:
                   applicationId 'com.battmon.sccss'
                   minSdk 26
                   targetSdk 34
-                  versionCode 4
-                  versionName '3.1'
+                  versionCode 5
+                  versionName '3.2'
               }
 
               compileOptions {
@@ -126,6 +126,17 @@ jobs:
           cat > app/src/main/res/values/themes.xml <<'EOF'
           <resources>
               <style name="Theme.Battmon" parent="Theme.Material3.DayNight.NoActionBar" />
+
+              <style name="ThemeOverlay.Battmon.Amoled" parent="">
+                  <item name="android:colorBackground">@android:color/black</item>
+                  <item name="android:windowBackground">@android:color/black</item>
+                  <item name="colorSurface">@android:color/black</item>
+                  <item name="colorSurfaceContainerLowest">@android:color/black</item>
+                  <item name="colorSurfaceContainerLow">#0A0A0A</item>
+                  <item name="colorSurfaceContainer">#101010</item>
+                  <item name="colorSurfaceContainerHigh">#171717</item>
+                  <item name="colorSurfaceContainerHighest">#1F1F1F</item>
+              </style>
           </resources>
           EOF
 
@@ -207,6 +218,11 @@ jobs:
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:text="Chart" />
+
+                  <com.google.android.material.tabs.TabItem
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Cool" />
 
                   <com.google.android.material.tabs.TabItem
                       android:layout_width="wrap_content"
@@ -419,6 +435,8 @@ jobs:
                           </LinearLayout>
 
                           <com.google.android.material.card.MaterialCardView
+                              android:id="@+id/cardCharger"
+                              android:visibility="gone"
                               style="?attr/materialCardViewFilledStyle"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
@@ -588,6 +606,155 @@ jobs:
                   </ScrollView>
 
                   <ScrollView
+                      android:id="@+id/pageCool"
+                      android:layout_width="match_parent"
+                      android:layout_height="match_parent"
+                      android:fillViewport="true"
+                      android:visibility="gone">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:padding="12dp">
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Battery temperature"
+                                      android:textAppearance="?attr/textAppearanceLabelLarge"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+
+                                  <TextView
+                                      android:id="@+id/tvCoolTemp"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:textAppearance="?attr/textAppearanceDisplayMedium"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+
+                                  <TextView
+                                      android:id="@+id/tvCoolInfo"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Cool-down actions"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <com.google.android.material.chip.ChipGroup
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      android:paddingBottom="8dp"
+                                      app:singleSelection="false">
+
+                                          <com.google.android.material.chip.Chip
+                                              android:id="@+id/chipCoolKill"
+                                              style="@style/Widget.Material3.Chip.Filter"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content" android:checked="true"
+                                              android:text="Close background apps" />
+
+                                          <com.google.android.material.chip.Chip
+                                              android:id="@+id/chipCoolSaver"
+                                              style="@style/Widget.Material3.Chip.Filter"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content" android:checked="true"
+                                              android:text="Battery saver" />
+
+                                          <com.google.android.material.chip.Chip
+                                              android:id="@+id/chipCoolDim"
+                                              style="@style/Widget.Material3.Chip.Filter"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content" android:checked="true"
+                                              android:text="Dim screen" />
+
+                                          <com.google.android.material.chip.Chip
+                                              android:id="@+id/chipCool60"
+                                              style="@style/Widget.Material3.Chip.Filter"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content" android:checked="true"
+                                              android:text="60 Hz" />
+
+                                          <com.google.android.material.chip.Chip
+                                              android:id="@+id/chipCoolAir"
+                                              style="@style/Widget.Material3.Chip.Filter"
+                                              android:layout_width="wrap_content"
+                                              android:layout_height="wrap_content"
+                                              android:text="Airplane mode" />
+
+                                  </com.google.android.material.chip.ChipGroup>
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnCool"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Start cool-down" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnScreenOff"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Turn screen off now" />
+
+                                  <TextView
+                                      android:id="@+id/tvCoolStatus"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="12dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <TextView
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:padding="12dp"
+                              android:text="What cools a phone fastest: unplug the charger, stop gaming or video, take the case off, and leave it idle with the screen off in a cool, shaded place. Software cannot cool the chip by itself; this mode only stops the things that make heat."
+                              android:textAppearance="?attr/textAppearanceBodySmall"
+                              android:textColor="?attr/colorOnSurfaceVariant" />
+                      </LinearLayout>
+                  </ScrollView>
+
+                  <ScrollView
                       android:id="@+id/pageSettings"
                       android:layout_width="match_parent"
                       android:layout_height="match_parent"
@@ -635,6 +802,75 @@ jobs:
                                       android:valueFrom="1"
                                       android:valueTo="30"
                                       android:stepSize="1" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Theme"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <com.google.android.material.chip.ChipGroup
+                                      android:id="@+id/chipTheme"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      app:selectionRequired="true"
+                                      app:singleSelection="true">
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipThemeSystem"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:checked="true"
+                                          android:text="System" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipThemeLight"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Light" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipThemeDark"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Dark" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipThemeAmoled"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="AMOLED black" />
+                                  </com.google.android.material.chip.ChipGroup>
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      android:text="AMOLED black uses pure black backgrounds, which saves battery on OLED screens."
+                                      android:textAppearance="?attr/textAppearanceBodySmall"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
@@ -742,6 +978,52 @@ jobs:
                                           android:layout_height="wrap_content"
                                           android:text="2 cells (2S)" />
                                   </com.google.android.material.chip.ChipGroup>
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnRetest"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Re-test cell detection" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Diagnostics"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="4dp"
+                                      android:paddingBottom="8dp"
+                                      android:text="Copies the raw battery data from your phone so you can paste it when reporting a problem."
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnCopy"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Copy raw battery data" />
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
@@ -770,7 +1052,7 @@ jobs:
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
                                       android:paddingTop="4dp"
-                                      android:text="OPPO Battmon v3.1
+                                      android:text="OPPO Battmon v3.2
                                   Developed by Danidu"
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
@@ -940,6 +1222,8 @@ jobs:
           cat > app/src/main/java/com/example/battmon/MainActivity.java <<'EOF'
           package com.example.battmon;
 
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
           import android.content.Context;
           import android.content.Intent;
           import android.content.IntentFilter;
@@ -960,6 +1244,7 @@ jobs:
           import androidx.appcompat.app.AppCompatDelegate;
 
           import com.google.android.material.button.MaterialButton;
+          import com.google.android.material.chip.Chip;
           import com.google.android.material.chip.ChipGroup;
           import com.google.android.material.color.DynamicColors;
           import com.google.android.material.color.MaterialColors;
@@ -983,6 +1268,7 @@ jobs:
 
               private static final int MAX_POINTS = 900;
               private static final int REQ_SHIZUKU = 100;
+              private static final double COOL_TARGET_C = 36.0;
 
               private static class Sample {
                   double watts;
@@ -991,9 +1277,11 @@ jobs:
                   double chargerMv = Double.NaN;
                   double tempC;
                   int pct;
+                  boolean charging;
                   String state = "";
                   String source = "";
                   String thermal = "";
+                  String powerLabel = "";
                   boolean fast;
                   boolean viaShizuku;
               }
@@ -1004,6 +1292,11 @@ jobs:
               private int gen = 0;
               private int intervalSec = 2;
               private int chartSeries = 0;
+              private boolean coolActive = false;
+              private boolean coolBusy = false;
+              private long coolStartedAt = 0;
+              private double lastTempC = Double.NaN;
+              private volatile String evidenceText = "";
 
               private final ArrayList<Float> sWatts = new ArrayList<>();
               private final ArrayList<Float> sMa = new ArrayList<>();
@@ -1013,25 +1306,37 @@ jobs:
               private TextView tvTime, tvStatus, tvWatts, tvLevel, tvTemp, tvThermal;
               private TextView tvCurrent, tvVoltage, tvCharger, tvSource, tvVia;
               private TextView tvChartInfo, tvInterval, tvShizuku, tvCell;
+              private TextView tvCoolTemp, tvCoolInfo, tvCoolStatus;
               private LinearProgressIndicator progress;
               private ChartView chart;
               private ChipGroup chipGroup, chipCells;
+              private Chip chipCoolKill, chipCoolSaver, chipCoolDim, chipCool60, chipCoolAir;
+              private MaterialButton btnCool, btnScreenOff;
               private Slider slider;
-              private View pageLive, pageChart, pageSettings;
+              private View cardCharger;
+              private View pageLive, pageChart, pageCool, pageSettings;
 
               private final Shizuku.OnRequestPermissionResultListener permListener =
                       (requestCode, grantResult) -> runOnUiThread(() -> tvShizuku.setText(shizukuStatus()));
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
-                  AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM);
+                  prefs = getSharedPreferences("battmon", MODE_PRIVATE);
+                  final int themeMode = prefs.getInt("themeMode", 0);
+                  AppCompatDelegate.setDefaultNightMode(themeMode == 1
+                          ? AppCompatDelegate.MODE_NIGHT_NO
+                          : (themeMode >= 2 ? AppCompatDelegate.MODE_NIGHT_YES
+                          : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
                   DynamicColors.applyToActivityIfAvailable(this);
+                  if (themeMode == 3) {
+                      getTheme().applyStyle(R.style.ThemeOverlay_Battmon_Amoled, true);
+                  }
                   super.onCreate(savedInstanceState);
                   setContentView(R.layout.activity_main);
                   getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-                  prefs = getSharedPreferences("battmon", MODE_PRIVATE);
                   intervalSec = Math.max(1, Math.min(30, prefs.getInt("interval", 2)));
+                  coolActive = prefs.getBoolean("coolActive", false);
 
                   tvTime = findViewById(R.id.tvTime);
                   tvStatus = findViewById(R.id.tvStatus);
@@ -1042,19 +1347,31 @@ jobs:
                   tvCurrent = findViewById(R.id.tvCurrent);
                   tvVoltage = findViewById(R.id.tvVoltage);
                   tvCharger = findViewById(R.id.tvCharger);
+                  cardCharger = findViewById(R.id.cardCharger);
                   tvSource = findViewById(R.id.tvSource);
                   tvVia = findViewById(R.id.tvVia);
                   tvChartInfo = findViewById(R.id.tvChartInfo);
                   tvInterval = findViewById(R.id.tvInterval);
                   tvShizuku = findViewById(R.id.tvShizuku);
                   tvCell = findViewById(R.id.tvCell);
+                  tvCoolTemp = findViewById(R.id.tvCoolTemp);
+                  tvCoolInfo = findViewById(R.id.tvCoolInfo);
+                  tvCoolStatus = findViewById(R.id.tvCoolStatus);
                   progress = findViewById(R.id.progress);
                   chart = findViewById(R.id.chart);
                   chipGroup = findViewById(R.id.chipGroup);
                   chipCells = findViewById(R.id.chipCells);
+                  chipCoolKill = findViewById(R.id.chipCoolKill);
+                  chipCoolSaver = findViewById(R.id.chipCoolSaver);
+                  chipCoolDim = findViewById(R.id.chipCoolDim);
+                  chipCool60 = findViewById(R.id.chipCool60);
+                  chipCoolAir = findViewById(R.id.chipCoolAir);
+                  btnCool = findViewById(R.id.btnCool);
+                  btnScreenOff = findViewById(R.id.btnScreenOff);
                   slider = findViewById(R.id.slider);
                   pageLive = findViewById(R.id.pageLive);
                   pageChart = findViewById(R.id.pageChart);
+                  pageCool = findViewById(R.id.pageCool);
                   pageSettings = findViewById(R.id.pageSettings);
 
                   int primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF2E7D32);
@@ -1069,7 +1386,8 @@ jobs:
                           int p = tab.getPosition();
                           pageLive.setVisibility(p == 0 ? View.VISIBLE : View.GONE);
                           pageChart.setVisibility(p == 1 ? View.VISIBLE : View.GONE);
-                          pageSettings.setVisibility(p == 2 ? View.VISIBLE : View.GONE);
+                          pageCool.setVisibility(p == 2 ? View.VISIBLE : View.GONE);
+                          pageSettings.setVisibility(p == 3 ? View.VISIBLE : View.GONE);
                       }
 
                       @Override
@@ -1095,13 +1413,34 @@ jobs:
                       refreshChart();
                   });
 
-                  int mode = prefs.getInt("cellMode", 0);
-                  chipCells.check(mode == 1 ? R.id.chipCell1 : (mode == 2 ? R.id.chipCell2 : R.id.chipCellAuto));
+                  int cm = prefs.getInt("cellMode", 0);
+                  chipCells.check(cm == 2 ? R.id.chipCell2 : (cm == 1 ? R.id.chipCell1 : R.id.chipCellAuto));
                   chipCells.setOnCheckedStateChangeListener((group, ids) -> {
                       int id = group.getCheckedChipId();
-                      int m = id == R.id.chipCell1 ? 1 : (id == R.id.chipCell2 ? 2 : 0);
+                      int m = id == R.id.chipCell2 ? 2 : (id == R.id.chipCell1 ? 1 : 0);
                       prefs.edit().putInt("cellMode", m).apply();
                       tvCell.setText(cellText());
+                  });
+
+                  MaterialButton btnRetest = findViewById(R.id.btnRetest);
+                  btnRetest.setOnClickListener(v -> {
+                      prefs.edit().remove("dualConfirmed").remove("dualEvidence").apply();
+                      tvCell.setText(cellText());
+                      toast("Re-testing. Unplug the charger and keep the app open for a few seconds.");
+                  });
+
+                  ChipGroup chipTheme = findViewById(R.id.chipTheme);
+                  chipTheme.check(themeMode == 1 ? R.id.chipThemeLight
+                          : (themeMode == 2 ? R.id.chipThemeDark
+                          : (themeMode == 3 ? R.id.chipThemeAmoled : R.id.chipThemeSystem)));
+                  chipTheme.setOnCheckedStateChangeListener((group, ids) -> {
+                      int id = group.getCheckedChipId();
+                      int m = id == R.id.chipThemeLight ? 1
+                              : (id == R.id.chipThemeDark ? 2 : (id == R.id.chipThemeAmoled ? 3 : 0));
+                      if (m != prefs.getInt("themeMode", 0)) {
+                          prefs.edit().putInt("themeMode", m).apply();
+                          recreate();
+                      }
                   });
 
                   slider.setValue(intervalSec);
@@ -1145,6 +1484,33 @@ jobs:
                           toast("Shizuku app is not installed");
                       }
                   });
+
+                  MaterialButton btnCopy = findViewById(R.id.btnCopy);
+                  btnCopy.setOnClickListener(v -> copyRawData());
+
+                  btnCool.setOnClickListener(v -> {
+                      if (coolBusy) {
+                          return;
+                      }
+                      if (coolActive) {
+                          stopCool(false);
+                      } else {
+                          startCool();
+                      }
+                  });
+
+                  btnScreenOff.setOnClickListener(v -> {
+                      if (!shizukuReady()) {
+                          toast("Turning the screen off needs Shizuku access (Settings tab).");
+                          return;
+                      }
+                      io.execute(() -> sh("input keyevent 26"));
+                  });
+
+                  refreshCoolButton();
+                  if (coolActive) {
+                      tvCoolStatus.setText("Cool-down is active. Open this tab when the phone is cool, or tap Stop and restore.");
+                  }
               }
 
               @Override
@@ -1229,13 +1595,14 @@ jobs:
                   }
               }
 
-              private String runDumpsysBattery() {
+              // Runs a shell command through Shizuku and returns its output (null on failure).
+              private String sh(String cmd) {
                   Process p = null;
                   try {
                       Method m = Shizuku.class.getDeclaredMethod("newProcess",
                               String[].class, String[].class, String.class);
                       m.setAccessible(true);
-                      p = (Process) m.invoke(null, new String[]{"dumpsys", "battery"}, null, null);
+                      p = (Process) m.invoke(null, new String[]{"sh", "-c", cmd + " 2>&1"}, null, null);
                       StringBuilder sb = new StringBuilder();
                       BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
                       String line;
@@ -1267,9 +1634,28 @@ jobs:
                   }
               }
 
+              private void copyRawData() {
+                  if (!shizukuReady()) {
+                      toast("Needs Shizuku access (see above).");
+                      return;
+                  }
+                  io.execute(() -> {
+                      final String dump = sh("dumpsys battery");
+                      runOnUiThread(() -> {
+                          if (dump == null || dump.isEmpty()) {
+                              toast("Could not read battery data");
+                              return;
+                          }
+                          ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                          cm.setPrimaryClip(ClipData.newPlainText("battery", dump));
+                          toast("Raw battery data copied");
+                      });
+                  });
+              }
+
               // ---------- Cell configuration ----------
 
-              // Number of cells in series. Manual choice wins; otherwise use what was detected.
+              // Cells in series. Only used for the battery power shown while NOT charging.
               private int effectiveCells() {
                   int mode = prefs.getInt("cellMode", 0);
                   if (mode == 1) {
@@ -1278,24 +1664,23 @@ jobs:
                   if (mode == 2) {
                       return 2;
                   }
-                  return (prefs.getBoolean("dualKnown", false) && prefs.getBoolean("dual", false)) ? 2 : 1;
+                  return prefs.getBoolean("dualConfirmed", false) ? 2 : 1;
               }
 
               private String cellText() {
                   int mode = prefs.getInt("cellMode", 0);
                   if (mode == 1) {
-                      return "Manual: 1 cell.";
+                      return "1 cell, set manually.";
                   }
                   if (mode == 2) {
-                      return "Manual: 2 cells in series (2S).";
+                      return "2 cells in series (2S), set manually.";
                   }
-                  if (prefs.getBoolean("dualKnown", false) && prefs.getBoolean("dual", false)) {
-                      return "Dual-cell (2S), detected automatically. While unplugged, the OPPO charger-voltage "
-                              + "field was about twice the battery voltage.";
+                  if (prefs.getBoolean("dualConfirmed", false)) {
+                      return "Dual-cell (2S): CONFIRMED.\n" + prefs.getString("dualEvidence", "");
                   }
-                  return "Not detected, assuming a single cell. To detect it automatically: connect Shizuku, "
-                          + "unplug the charger and keep the app open for a few seconds. "
-                          + "You can also choose 1 or 2 cells manually.";
+                  return "Not confirmed, so 1 cell is assumed. This is not proof of a single cell: the phone "
+                          + "only gives conclusive evidence for a dual-cell pack. If you know the battery is "
+                          + "dual-cell, choose 2 cells. " + evidenceText;
               }
 
               // ---------- Sampling ----------
@@ -1336,6 +1721,7 @@ jobs:
                       plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
                       status = i.getIntExtra(BatteryManager.EXTRA_STATUS, 0);
                   }
+                  s.charging = plugged != 0;
 
                   BatteryManager bm = (BatteryManager) getSystemService(Context.BATTERY_SERVICE);
                   long raw = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
@@ -1347,11 +1733,10 @@ jobs:
                       ma = abs >= 20000 ? abs / 1000.0 : (double) abs;
                   }
                   double battMv = volt;
-                  boolean unplugged = plugged == 0;
                   boolean usedShizuku = false;
 
                   if (shizukuReady()) {
-                      String dump = runDumpsysBattery();
+                      String dump = sh("dumpsys battery");
                       if (dump != null) {
                           double chargerMv = Double.NaN;
                           double curMa = Double.NaN;
@@ -1377,25 +1762,55 @@ jobs:
                               battMv = dumpMv;
                           }
                           s.fast = fast;
-                          s.chargerMv = chargerMv;
-
-                          // Detect a dual-cell (2S) pack. This is only reliable while UNPLUGGED:
-                          // with no charger connected, the field can only be the battery pack voltage.
-                          // About twice the single-cell voltage means two cells in series.
-                          if (unplugged && !Double.isNaN(chargerMv) && battMv > 0) {
-                              double ratio = chargerMv / battMv;
-                              if (chargerMv > 5000 && ratio > 1.7 && ratio < 2.3) {
-                                  prefs.edit().putBoolean("dual", true).putBoolean("dualKnown", true).apply();
-                              }
+                          if (!Double.isNaN(chargerMv) && chargerMv > 0) {
+                              s.chargerMv = chargerMv;
                           }
                       }
                   }
 
+                  // Evidence for a dual-cell (2S) pack. Only conclusive evidence is accepted.
+                  String evid = null;
+                  double nomMv = -1;
+                  long en = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER);
+                  long chg = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                  if (en > 0 && en != Long.MIN_VALUE && chg > 0 && chg != Long.MIN_VALUE) {
+                      nomMv = (double) en / chg;
+                  }
+                  if (battMv > 5500) {
+                      evid = "Android reports a battery voltage of " + Math.round(battMv)
+                              + " mV, higher than any single cell can reach.";
+                  } else if (nomMv > 5500 && nomMv < 9500) {
+                      evid = "Battery energy divided by charge is " + Math.round(nomMv)
+                              + " mV, which is a 2-cell pack voltage.";
+                  } else if (!s.charging && !Double.isNaN(s.chargerMv) && s.chargerMv > 5000 && battMv > 0
+                          && s.chargerMv / battMv > 1.8 && s.chargerMv / battMv < 2.25) {
+                      evid = "With the charger unplugged, the OPPO voltage field still reads "
+                              + Math.round(s.chargerMv) + " mV, about twice the battery voltage ("
+                              + Math.round(battMv) + " mV).";
+                  }
+                  if (evid != null) {
+                      prefs.edit().putBoolean("dualConfirmed", true).putString("dualEvidence", evid).apply();
+                  }
+                  evidenceText = "Checks: battery voltage " + Math.round(battMv) + " mV; charger field "
+                          + (Double.isNaN(s.chargerMv) ? "none" : Math.round(s.chargerMv) + " mV")
+                          + (s.charging ? " (plugged in, not used)" : " (unplugged)")
+                          + "; energy/charge " + (nomMv > 0 ? Math.round(nomMv) + " mV" : "not available") + ".";
+
                   // If the reported voltage is already a 2S pack voltage, do not multiply again.
                   int cells = battMv > 5500 ? 1 : effectiveCells();
                   double packMv = battMv * cells;
-                  // Battery-side power = battery current x pack voltage.
-                  double watts = ma * packMv / 1000000.0;
+
+                  if (s.charging && !Double.isNaN(s.chargerMv)) {
+                      // While charging: charger voltage x current.
+                      s.watts = ma * s.chargerMv / 1000000.0;
+                      s.powerLabel = "charger power (V x I)";
+                  } else if (s.charging) {
+                      s.watts = ma * packMv / 1000000.0;
+                      s.powerLabel = "battery power (approx.)";
+                  } else {
+                      s.watts = ma * packMv / 1000000.0;
+                      s.powerLabel = "battery power (V x I)";
+                  }
 
                   if (plugged == BatteryManager.BATTERY_PLUGGED_AC) {
                       s.source = "AC charger";
@@ -1424,10 +1839,143 @@ jobs:
                   s.tempC = temp / 10.0;
                   s.ma = ma;
                   s.packMv = packMv;
-                  s.watts = watts;
                   s.thermal = thermalName();
                   s.viaShizuku = usedShizuku;
                   return s;
+              }
+
+              // ---------- Cool-down ----------
+
+              private void refreshCoolButton() {
+                  btnCool.setText(coolActive ? "Stop and restore" : "Start cool-down");
+              }
+
+              private static String clean(String v) {
+                  if (v == null) {
+                      return "null";
+                  }
+                  String t = v.trim();
+                  return t.isEmpty() ? "null" : t;
+              }
+
+              private static int parseIntSafe(String v, int def) {
+                  try {
+                      return Integer.parseInt(v.trim());
+                  } catch (Exception e) {
+                      return def;
+                  }
+              }
+
+              private void restoreSetting(String ns, String key, String val) {
+                  if (val == null || !val.matches("[-0-9.]+")) {
+                      sh("settings delete " + ns + " " + key);
+                  } else {
+                      sh("settings put " + ns + " " + key + " " + val);
+                  }
+              }
+
+              private void startCool() {
+                  if (!shizukuReady()) {
+                      tvCoolStatus.setText("Cool-down needs Shizuku access (Settings tab). Without it, do this by hand: "
+                              + "unplug the charger, close apps, turn on airplane mode, lower brightness, "
+                              + "and turn the screen off.");
+                      return;
+                  }
+                  if (!Double.isNaN(lastTempC) && lastTempC <= COOL_TARGET_C) {
+                      tvCoolStatus.setText(String.format(Locale.US,
+                              "The battery is already at %.1f C, which is below the target of %.1f C.",
+                              lastTempC, COOL_TARGET_C));
+                      return;
+                  }
+                  final boolean kill = chipCoolKill.isChecked();
+                  final boolean saver = chipCoolSaver.isChecked();
+                  final boolean dim = chipCoolDim.isChecked();
+                  final boolean hz = chipCool60.isChecked();
+                  final boolean air = chipCoolAir.isChecked();
+
+                  coolBusy = true;
+                  tvCoolStatus.setText("Applying cool-down...");
+                  io.execute(() -> {
+                      String br = clean(sh("settings get system screen_brightness"));
+                      String bm = clean(sh("settings get system screen_brightness_mode"));
+                      String lp = clean(sh("settings get global low_power"));
+                      String pk = clean(sh("settings get system peak_refresh_rate"));
+                      String mn = clean(sh("settings get system min_refresh_rate"));
+                      String ap = clean(sh("settings get global airplane_mode_on"));
+
+                      boolean airChanged = air && "0".equals(ap);
+                      prefs.edit()
+                              .putString("cd_br", br)
+                              .putString("cd_bm", bm)
+                              .putString("cd_lp", lp)
+                              .putString("cd_pk", pk)
+                              .putString("cd_mn", mn)
+                              .putBoolean("cd_air", airChanged)
+                              .putBoolean("coolActive", true)
+                              .apply();
+
+                      if (kill) {
+                          sh("cmd activity kill-all");
+                      }
+                      if (saver) {
+                          sh("settings put global low_power 1");
+                      }
+                      if (dim) {
+                          int cur = parseIntSafe(br, 100);
+                          int target = Math.max(1, cur / 8);
+                          sh("settings put system screen_brightness_mode 0");
+                          sh("settings put system screen_brightness " + target);
+                      }
+                      if (hz) {
+                          sh("settings put system peak_refresh_rate 60");
+                          sh("settings put system min_refresh_rate 60");
+                      }
+                      if (airChanged) {
+                          sh("cmd connectivity airplane-mode enable");
+                      }
+
+                      runOnUiThread(() -> {
+                          coolActive = true;
+                          coolBusy = false;
+                          coolStartedAt = System.currentTimeMillis();
+                          refreshCoolButton();
+                          tvCoolStatus.setText(String.format(Locale.US,
+                                  "Cool-down is running. Unplug the charger, put the phone down and leave it idle. "
+                                          + "Settings are restored automatically at %.1f C (while this app is open), "
+                                          + "or tap Stop and restore.", COOL_TARGET_C));
+                      });
+                  });
+              }
+
+              private void stopCool(final boolean auto) {
+                  if (!shizukuReady()) {
+                      tvCoolStatus.setText("Shizuku is not connected, so the settings could not be restored. "
+                              + "Connect Shizuku and tap Stop and restore again, or restore brightness, "
+                              + "refresh rate and battery saver by hand.");
+                      return;
+                  }
+                  coolBusy = true;
+                  tvCoolStatus.setText("Restoring settings...");
+                  io.execute(() -> {
+                      restoreSetting("system", "screen_brightness", prefs.getString("cd_br", "null"));
+                      restoreSetting("system", "screen_brightness_mode", prefs.getString("cd_bm", "null"));
+                      restoreSetting("global", "low_power", prefs.getString("cd_lp", "null"));
+                      restoreSetting("system", "peak_refresh_rate", prefs.getString("cd_pk", "null"));
+                      restoreSetting("system", "min_refresh_rate", prefs.getString("cd_mn", "null"));
+                      if (prefs.getBoolean("cd_air", false)) {
+                          sh("cmd connectivity airplane-mode disable");
+                      }
+                      prefs.edit().putBoolean("coolActive", false).putBoolean("cd_air", false).apply();
+
+                      runOnUiThread(() -> {
+                          coolActive = false;
+                          coolBusy = false;
+                          refreshCoolButton();
+                          tvCoolStatus.setText(auto
+                                  ? "The phone has cooled down. Your settings were restored."
+                                  : "Your settings were restored.");
+                      });
+                  });
               }
 
               // ---------- UI ----------
@@ -1440,22 +1988,36 @@ jobs:
               }
 
               private void apply(Sample s) {
+                  lastTempC = s.tempC;
+
                   tvTime.setText(new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
-                  tvStatus.setText(s.state + " - battery power");
+                  tvStatus.setText(s.state + " - " + s.powerLabel);
                   tvWatts.setText(String.format(Locale.US, "%.1f W", s.watts));
                   progress.setProgressCompat(Math.max(0, Math.min(100, s.pct)), true);
                   tvLevel.setText(s.pct < 0 ? "Battery ?" : String.format(Locale.US, "Battery %d%%", s.pct));
                   tvTemp.setText(String.format(Locale.US, "%.1f C", s.tempC));
                   tvThermal.setText(s.thermal);
-                  tvCurrent.setText(String.format(Locale.US, "%.0f mA", s.ma));
-                  tvVoltage.setText(String.format(Locale.US, "%.0f mV", s.packMv));
+                  tvCurrent.setText(String.format(Locale.US, "%.2f A", s.ma / 1000.0));
+                  tvVoltage.setText(String.format(Locale.US, "%.2f V", s.packMv / 1000.0));
+                  cardCharger.setVisibility(s.charging ? View.VISIBLE : View.GONE);
                   tvCharger.setText(Double.isNaN(s.chargerMv) ? "--"
-                          : String.format(Locale.US, "%.0f mV", s.chargerMv));
+                          : String.format(Locale.US, "%.2f V", s.chargerMv / 1000.0));
                   tvSource.setText(s.source);
                   tvVia.setText(s.viaShizuku ? "Shizuku (OPPO values)" : "Android API (approximate)");
 
                   tvShizuku.setText(shizukuStatus());
                   tvCell.setText(cellText());
+
+                  tvCoolTemp.setText(String.format(Locale.US, "%.1f C", s.tempC));
+                  tvCoolInfo.setText(String.format(Locale.US, "Thermal: %s\nTarget: %.1f C%s",
+                          s.thermal, COOL_TARGET_C,
+                          s.charging ? "\nThe charger is connected. Unplug it for the fastest cooling." : ""));
+
+                  // Auto-restore once the battery is cool enough (after a short minimum run time).
+                  if (coolActive && !coolBusy && s.tempC <= COOL_TARGET_C
+                          && (coolStartedAt == 0 || System.currentTimeMillis() - coolStartedAt > 15000)) {
+                      stopCool(true);
+                  }
 
                   push(sWatts, (float) s.watts);
                   push(sMa, (float) s.ma);
