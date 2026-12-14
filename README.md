@@ -4,9 +4,8 @@ A small, offline battery and charging monitor for OPPO (ColorOS / OPLUS) phones,
 It shows live charging power in watts, battery level, temperature, thermal status, current and voltage, and draws a live chart of them.
 
 
-
 - Application ID: `com.battmon.sccss`
-- Version: 3.1
+- Version: 3.2
 - Minimum Android: 8.0 (API 26)
 - Target Android: 14 (API 34)
 - Language: Java, Material Components for Android
@@ -14,9 +13,10 @@ It shows live charging power in watts, battery level, temperature, thermal statu
 
 ## Features
 
-- **Live tab**: battery power (W), battery percentage with progress bar, charging state, temperature, thermal status, current (mA), battery voltage (mV), charger voltage (when available), power source (AC / USB / wireless, with a fast-charge flag when available) and the data source in use.
+- **Live tab**: while the charger is connected it shows the charger voltage (V), current (A) and power (W) together. At all other times it shows battery voltage (V), current (A), temperature and thermal status. Also battery percentage, charging state, power source and the data source in use.
+- **Cool tab**: a Cool down button that stops background apps, turns on battery saver, dims the screen, limits the display to 60 Hz and optionally turns on airplane mode. It stops by itself when the phone reaches 36 C, and restores your previous settings. Needs Shizuku. Software can only stop heat sources; unplugging the charger and ending heavy apps cools fastest.
 - **Chart tab**: live line chart with Watts, Current, Temperature and Battery % series, plus min / average / max and the time span shown.
-- **Settings tab**: update interval slider (1 to 30 seconds, remembered between launches), Shizuku status and buttons, and the battery cell configuration (automatic detection, or choose 1 or 2 cells manually).
+- **Settings tab**: theme (System, Light, Dark, AMOLED black), update interval slider (1 to 30 seconds), Shizuku status and buttons, battery cell configuration (Auto, 1 cell, 2 cells), and a Diagnostics button that copies raw data.
 - **Material 3 design**: dynamic colors that follow the system wallpaper (Android 12+), automatic light / dark mode, themed adaptive launcher icon.
 - **Screen stays on** while the app is open, so the live values keep updating.
 
@@ -29,15 +29,14 @@ The app has two data paths and picks the best one automatically.
 | **Shizuku (recommended)** | Runs `dumpsys battery` through Shizuku and reads the OPPO / OPLUS values: `Charger voltage`, `Battery current`, `ChargeFastCharger`. | Close to the real value. Watts = battery current x battery pack voltage. |
 | **Android API** | `BatteryManager` current and voltage. | Approximate. On dual-cell (SuperVOOC) batteries the reading can be about half of the real power. |
 
-**Power calculation.** The watts shown are the power going into (or out of) the battery: battery current x battery pack voltage. It is not the power drawn from the wall socket, which is higher because of charging losses. The OPPO `Charger voltage` value is shown separately and is not used to calculate watts, because it may be the adapter voltage rather than the battery voltage.
+**Power calculation.** While charging, watts = charger voltage x current (the power drawn through the charge path). When not charging, watts = battery voltage x current. Values come from `dumpsys battery` through Shizuku when available.
 
-**Dual-cell (2S) detection.** Some phones use two battery cells in series, and Android may report the voltage of a single cell (about 3.9 V) even though the pack voltage is about twice that. The app handles this in three ways:
 
-1. **Automatic (Auto).** While the charger is **unplugged** and Shizuku is connected, the OPPO `Charger voltage` field cannot be an adapter voltage, so it must be the battery pack voltage. If it is about twice the normal battery voltage (a ratio between 1.7 and 2.3), the app marks the battery as dual-cell and remembers it. Detection is deliberately not done while charging, because the field may then show the adapter voltage.
-2. **Manual.** In Settings, choose **1 cell** or **2 cells (2S)** yourself. A manual choice always overrides automatic detection.
-3. **Safety check.** If Android already reports a pack voltage above 5.5 V, the app does not multiply it again.
+**Dual-cell (2S) detection.** Some phones use two battery cells in series. Auto mode only reports **Dual-cell: CONFIRMED** on conclusive evidence: (1) Android reports a battery voltage above 5.5 V, (2) battery energy divided by charge is a 2-cell voltage, or (3) with the charger unplugged, the OPPO voltage field is about twice the battery voltage. A charger voltage of about twice the battery voltage while charging is NOT evidence, because single-cell phones with a 2:1 charge pump behave the same way. If nothing is conclusive, the app says **Not confirmed** and assumes 1 cell. That is not proof of a single cell. If you know your battery is dual-cell, choose **2 cells** manually. Tap **Re-test** to clear a stored result.
 
-If neither automatic detection nor a manual choice applies, the app assumes a single cell, and Settings says "Not detected".
+The **Cool** tab runs Shizuku shell commands (`cmd activity kill-all`, `settings put global low_power 1`, screen brightness and refresh-rate settings, optionally airplane mode). Your previous values are saved and restored when cool-down stops.
+
+This reduces how much heat the phone produces, it does not cool the hardware actively. Most of the heat while charging comes from the charger and the charging circuit, so unplugging, using a slower charger, taking off the case and avoiding heavy use while charging helps more. Cool down needs Shizuku because the app has no permission to change these settings on its own.
 
 ## Temperature and thermal status explained
 
@@ -118,6 +117,7 @@ The Java package is `com.example.battmon`, while the installed application ID is
 - **"App not supported" / parse error when installing**: you tried to install the downloaded zip. Extract it and install `app-debug.apk`.
 - **Watts shows 0.0 W**: the phone is not charging, or the current is reported as 0 by the Android API. Enable Shizuku.
 - **Watts looks about half of what you expect**: the battery may be dual-cell while the app assumes a single cell. Open Settings and choose **2 cells (2S)**, or let the app detect it: connect Shizuku, unplug the charger and keep the app open for a few seconds.
+- **Cool down says it needs Shizuku**: grant Shizuku access in Settings first. Battery saver is a system setting that only the shell can change.
 - **Watts is lower than the charger rating (for example 45 W)**: the app shows power going into the battery, not the power the charger delivers. Charging losses, a warm battery, a high charge level and heavy use while charging all reduce it.
 - **"Data source" says Android API although Shizuku is installed**: Shizuku is not running or the permission was not granted. Check the status text on the Settings tab.
 - **Thermal shows n/a**: thermal status needs Android 10 or newer.
