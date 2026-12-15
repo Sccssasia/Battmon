@@ -6,7 +6,7 @@ It shows live charging power in watts, battery level, temperature, thermal statu
 
 
 - Application ID: `com.battmon.sccss`
-- Version: 3.4
+- Version: 3.6
 - Minimum Android: 8.0 (API 26)
 - Target Android: 14 (API 34)
 - Language: Java, Material Components for Android
@@ -14,14 +14,39 @@ It shows live charging power in watts, battery level, temperature, thermal statu
 
 ## Features
 
-- **Live tab**: while the charger is connected it shows the charger voltage (V), current (A) and power (W) together. At all other times it shows battery voltage (V), current (A), temperature and thermal status. Also battery percentage, charging state, power source and the data source in use.
-- **Cool tab**: a Cool down button that stops background apps, turns on battery saver, dims the screen, limits the display to 60 Hz and optionally turns on airplane mode. It stops by itself when the phone reaches 36 C, and restores your previous settings. Needs Shizuku. Software can only stop heat sources; unplugging the charger and ending heavy apps cools fastest.
-- **Session stats (Live tab)**: charge time, battery % start to end, and max, min and average of power (W), current (A) and temperature while charging. The same is shown for discharging. Plugging in the charger resets the discharge stats. Stats are kept in memory while the app process runs.
-- **Charge and discharge sessions** (Live tab): time, battery % from/to, and max / min / average power (W), current (A) and temperature. A new charge session starts when you plug in, and plugging in resets the discharge stats. Stats are collected while the app is open.
-- **Chart tab**: live line chart with Watts, Current, Temperature and Battery % series, plus min / average / max and the time span shown.
-- **Settings tab**: theme (System, Light, Dark, AMOLED black), update interval slider (1 to 30 seconds), Shizuku status and buttons, battery cell configuration (Auto, 1 cell, 2 cells), and a Diagnostics button that copies raw data.
-- **Material 3 design**: dynamic colors that follow the system wallpaper (Android 12+), automatic light / dark mode, themed adaptive launcher icon.
-- **Screen stays on** while the app is open, so the live values keep updating.
+- **Live tab**: while the charger is connected it shows charger voltage (V), current (A) and power (W) together. At other times it shows battery voltage (V), current (A), temperature and thermal status. It also shows the **charge session** (time, battery % from and to, max / min / average power, current and temperature) and the **discharge session**. Plugging in the charger resets the discharge stats and starts a new charge session.
+- **Chart tab**: live line chart with Watts, Current, Temperature and Battery % series.
+- **Cool tab**: Cool down closes background apps, turns on battery saver, dims the screen, limits the display to 60 Hz and can turn on airplane mode. It stops by itself at 36 C and restores your settings. Needs Shizuku.
+- **History tab**:
+  - **Battery health**: shows every health source the phone provides, with its name. See "Battery health" below.
+  - **Charger comparison**: compares your chargers and cables by average and peak watts, temperature and charging speed (% per minute).
+  - **Session history**: the last sessions with time, battery %, watts and temperature. Tap a charge session to name its charger.
+  - **Export CSV** saves all sessions to a file you choose. **Delete history** clears them.
+- **Settings tab**: theme (System, Light, Dark, AMOLED black), update interval (1 to 30 seconds), hot alert, background logging, Shizuku, battery cells (Auto, 1 cell, 2 cells) and a Diagnostics button.
+- **Hot alert with sound**: a notification with sound and vibration when the battery reaches your chosen temperature (35 to 55 C). Optional loud alarm sound and a Test button.
+- **Background logging**: sessions keep being recorded when the app is closed, with no notification (see below).
+- **Home screen widget**: percentage, state, power, current, temperature and voltage. Customize it: background (6 colors), opacity, text color, text size and which values to show.
+- **Material 3 design**: dynamic colors, light / dark mode, AMOLED black, themed icon.
+
+### Background logging
+
+Android needs a visible notification for an always-running background service, so the app does not use one. It uses scheduled jobs instead: while charging it samples about every 20 seconds, and on battery about every 15 minutes. Plug and unplug times are caught exactly when possible. ColorOS may stop background apps, so open the app's battery settings (button in Settings) and allow background activity. Turn the switch off in Settings to stop all background work.
+
+### Charger and cable detection
+
+Android does not tell apps the brand or model of a charger. The app detects the type (AC, USB or wireless), whether the phone reports fast charge, and the power level reached, for example "AC fast, 20-30 W". A different cable that limits power gives a different type. Tap a charge session to name that charger once (for example "Original 45W"). The same detected type is then named automatically in future sessions.
+
+### Battery health
+
+Only the phone's own fuel gauge knows the exact health, and not every phone shares it, so the app never invents a number. It shows each source separately and uses the most reliable one it has:
+
+1. Battery hardware values read through Shizuku (full charge capacity, health, charge cycles and design capacity from the OPPO battery driver), when the phone lets the shell read them.
+2. Android battery health value (Android 14 and newer, if the phone provides it).
+3. Capacity learned by Android (through Shizuku).
+4. Capacity measured from your own charge sessions (current x time divided by % gained, using sessions of 15% or more with steady logging).
+5. A rough estimate from the charge counter.
+
+Health % compares the full capacity with the design capacity. The design capacity comes from the phone, or you can set it from the spec sheet.
 
 ## How it gets its data
 
@@ -96,7 +121,8 @@ Allow installing from unknown sources for your file manager or browser, then ope
 ## Privacy and security
 
 - No internet permission. The app cannot send any data anywhere.
-- No storage, location, camera, contacts or any other runtime permission.
+- Permissions: notifications (hot alert), start after reboot (to restart background logging) and vibration. No storage, location, camera or contacts access.
+- Session history is stored only inside the app. CSV export uses the system file picker, so you choose where it goes.
 - No Google Play Services, Firebase, ads or analytics.
 - The only Shizuku-related permission is the standard one used to talk to the Shizuku app, and it is only used when you grant it.
 - The only Google-made library is Material Components (open source UI toolkit, works offline). Build tools are downloaded from Google's Maven repository during the GitHub build only.
@@ -107,6 +133,11 @@ Everything is written into the repository by the first step of the workflow:
 
 ```
 app/src/main/java/com/example/battmon/MainActivity.java   UI, sampling, Shizuku access
+app/src/main/java/com/example/battmon/Sessions.java       sessions, history, charger comparison, CSV
+app/src/main/java/com/example/battmon/LogJobService.java  background logging jobs
+app/src/main/java/com/example/battmon/Alerts.java         hot alert notifications
+app/src/main/java/com/example/battmon/Health.java         battery health report
+app/src/main/java/com/example/battmon/BattWidget.java     home screen widget (and WidgetConfigActivity)
 app/src/main/java/com/example/battmon/ChartView.java      custom line chart (no chart library)
 app/src/main/res/layout/activity_main.xml                  tabs and Material 3 layout
 app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml         adaptive and themed icon
@@ -131,6 +162,10 @@ The Java package is `com.example.battmon`, while the installed application ID is
 - Values are read from what Android and the OPPO battery service expose. The reported watts are the power on the battery side, not the power drawn from the wall socket.
 - Shizuku command execution uses a reflection call on the Shizuku API. A future Shizuku API change could break it. In that case the app falls back to the Android API instead of crashing.
 - Wallpaper-based dynamic colors need Android 12 or newer and depend on the manufacturer's support.
+- Background logging is best effort. The system and ColorOS can delay or stop jobs, so a session may miss samples or exact times.
+- Battery health is exact only when the phone provides it. Other sources can be a few percent off.
+- Dual-cell detection is evidence-based and cannot prove a single cell.
+- The widget refreshes while the app or background logging runs, and at least every 30 minutes.
 - This is a hobby project and has been tested only lightly.
 
 ## Credits
