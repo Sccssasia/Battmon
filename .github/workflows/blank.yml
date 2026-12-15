@@ -19,6 +19,7 @@ jobs:
           mkdir -p app/src/main/res/layout
           mkdir -p app/src/main/res/mipmap-anydpi-v26
           mkdir -p app/src/main/res/values
+          mkdir -p app/src/main/res/xml
 
           cat > settings.gradle <<'EOF'
           pluginManagement {
@@ -64,8 +65,8 @@ jobs:
                   applicationId 'com.battmon.sccss'
                   minSdk 26
                   targetSdk 34
-                  versionCode 7
-                  versionName '3.4'
+                  versionCode 9
+                  versionName '3.6'
               }
 
               compileOptions {
@@ -86,6 +87,9 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
               <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+              <uses-permission android:name="android.permission.VIBRATE" />
 
               <queries>
                   <package android:name="moe.shizuku.privileged.api" />
@@ -111,6 +115,40 @@ jobs:
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
                           <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+
+                  <service
+                      android:name=".LogJobService"
+                      android:exported="false"
+                      android:permission="android.permission.BIND_JOB_SERVICE" />
+
+                  <receiver
+                      android:name=".BootReceiver"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED" />
+                          <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                      </intent-filter>
+                  </receiver>
+
+                  <receiver
+                      android:name=".BattWidget"
+                      android:exported="true"
+                      android:label="OPPO Battmon">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                      </intent-filter>
+                      <meta-data
+                          android:name="android.appwidget.provider"
+                          android:resource="@xml/battwidget_info" />
+                  </receiver>
+
+                  <activity
+                      android:name=".WidgetConfigActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
                       </intent-filter>
                   </activity>
               </application>
@@ -207,7 +245,9 @@ jobs:
                   android:id="@+id/tabs"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:background="?attr/colorSurface">
+                  android:background="?attr/colorSurface"
+                  app:tabGravity="fill"
+                  app:tabMode="fixed">
 
                   <com.google.android.material.tabs.TabItem
                       android:layout_width="wrap_content"
@@ -223,6 +263,11 @@ jobs:
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:text="Cool" />
+
+                  <com.google.android.material.tabs.TabItem
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="History" />
 
                   <com.google.android.material.tabs.TabItem
                       android:layout_width="wrap_content"
@@ -786,6 +831,139 @@ jobs:
                   </ScrollView>
 
                   <ScrollView
+                      android:id="@+id/pageHistory"
+                      android:layout_width="match_parent"
+                      android:layout_height="match_parent"
+                      android:fillViewport="true"
+                      android:visibility="gone">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:padding="12dp">
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Battery health"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:id="@+id/tvHealth"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      android:paddingBottom="8dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnHealth"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Refresh health" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnDesign"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Set design capacity" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Charger comparison"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:id="@+id/tvCompare"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      android:paddingBottom="8dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Session history"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <LinearLayout android:id="@+id/historyList" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="4dp" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnExport"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Export CSV" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnClearHist"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Delete history" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                      </LinearLayout>
+                  </ScrollView>
+
+                  <ScrollView
                       android:id="@+id/pageSettings"
                       android:layout_width="match_parent"
                       android:layout_height="match_parent"
@@ -1075,6 +1253,100 @@ jobs:
                                   <TextView
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
+                                      android:text="Hot alert"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <com.google.android.material.materialswitch.MaterialSwitch
+                                      android:id="@+id/switchHot"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:checked="true"
+                                      android:text="Sound an alert when the battery is hot" />
+
+                                  <TextView android:id="@+id/tvHotVal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingTop="8dp" android:textAppearance="?attr/textAppearanceBodyMedium" android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.slider.Slider android:id="@+id/sliderHot" android:layout_width="match_parent" android:layout_height="wrap_content" android:valueFrom="35" android:valueTo="55" android:stepSize="1" />
+
+                                  <com.google.android.material.materialswitch.MaterialSwitch
+                                      android:id="@+id/switchAlarm"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:checked="false"
+                                      android:text="Use the loud alarm sound" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnHotTest"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Test the alert" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Background logging"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <com.google.android.material.materialswitch.MaterialSwitch
+                                      android:id="@+id/switchBg"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:checked="true"
+                                      android:text="Log charge and discharge in the background" />
+
+                                  <TextView
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="4dp"
+                                      android:paddingBottom="8dp"
+                                      android:text="Works without any notification. While charging it samples about every 20 seconds, and on battery about every 15 minutes. ColorOS may stop background apps, so set this app to Allow background activity or No restrictions in its battery settings."
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnBgSettings"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Open app battery settings" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
                                       android:text="About"
                                       android:textAppearance="?attr/textAppearanceTitleMedium"
                                       android:textColor="?attr/colorOnSurface" />
@@ -1083,7 +1355,7 @@ jobs:
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
                                       android:paddingTop="4dp"
-                                      android:text="OPPO Battmon v3.4
+                                      android:text="OPPO Battmon v3.6
                                   Developed by Danidu"
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
@@ -1259,7 +1531,15 @@ jobs:
           import android.content.Intent;
           import android.content.IntentFilter;
           import android.content.SharedPreferences;
+          import com.google.android.material.dialog.MaterialAlertDialogBuilder;
           import android.content.pm.PackageManager;
+          import android.net.Uri;
+          import android.provider.Settings;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import androidx.appcompat.widget.SwitchCompat;
+          import java.io.OutputStream;
+          import java.util.List;
           import android.os.BatteryManager;
           import android.os.Build;
           import android.os.Bundle;
@@ -1315,6 +1595,7 @@ jobs:
                   String powerLabel = "";
                   boolean fast;
                   boolean viaShizuku;
+                  String plug = "";
               }
 
               private SharedPreferences prefs;
@@ -1325,38 +1606,23 @@ jobs:
               private int chartSeries = 0;
               private boolean coolActive = false;
 
-              // Charge / discharge session statistics (kept in memory while the app process lives).
-              private static class Sess {
-                  long start;
-                  long end;
-                  int startPct;
-                  int lastPct;
-                  int n;
-                  double sumW, sumA, sumT;
-                  double maxW = -1e9, minW = 1e9;
-                  double maxA = -1e9, minA = 1e9;
-                  double maxT = -1e9, minT = 1e9;
-                  boolean running = true;
-              }
-              private Sess chgSess;
-              private Sess disSess;
               private static final java.util.regex.Pattern CELL_RE = java.util.regex.Pattern
                       .compile("(?i)cell\\D{0,6}([12])\\D{0,12}(\\d{4})");
-              private Boolean lastCharging = null;
-              private volatile long plugEventAt = 0;
-              private volatile long unplugEventAt = 0;
               private final android.content.BroadcastReceiver powerReceiver = new android.content.BroadcastReceiver() {
                   @Override
                   public void onReceive(android.content.Context c, android.content.Intent i) {
                       String a = i == null ? null : i.getAction();
                       if (android.content.Intent.ACTION_POWER_CONNECTED.equals(a)) {
-                          plugEventAt = System.currentTimeMillis();
+                          Sessions.hint(c, true);
                       } else if (android.content.Intent.ACTION_POWER_DISCONNECTED.equals(a)) {
-                          unplugEventAt = System.currentTimeMillis();
+                          Sessions.hint(c, false);
                       }
                   }
               };
               private TextView tvSession;
+              private static final int REQ_CSV = 300;
+              private TextView tvHealth, tvCompare;
+              private LinearLayout historyList;
               private boolean coolBusy = false;
               private long coolStartedAt = 0;
               private double lastTempC = Double.NaN;
@@ -1378,7 +1644,7 @@ jobs:
               private MaterialButton btnCool, btnScreenOff;
               private Slider slider;
               private View cardCharger;
-              private View pageLive, pageChart, pageCool, pageSettings;
+              private View pageLive, pageChart, pageCool, pageHistory, pageSettings;
 
               private final Shizuku.OnRequestPermissionResultListener permListener =
                       (requestCode, grantResult) -> runOnUiThread(() -> tvShizuku.setText(shizukuStatus()));
@@ -1441,6 +1707,7 @@ jobs:
                   pageLive = findViewById(R.id.pageLive);
                   pageChart = findViewById(R.id.pageChart);
                   pageCool = findViewById(R.id.pageCool);
+                  pageHistory = findViewById(R.id.pageHistory);
                   pageSettings = findViewById(R.id.pageSettings);
 
                   int primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF2E7D32);
@@ -1456,7 +1723,12 @@ jobs:
                           pageLive.setVisibility(p == 0 ? View.VISIBLE : View.GONE);
                           pageChart.setVisibility(p == 1 ? View.VISIBLE : View.GONE);
                           pageCool.setVisibility(p == 2 ? View.VISIBLE : View.GONE);
-                          pageSettings.setVisibility(p == 3 ? View.VISIBLE : View.GONE);
+                          pageHistory.setVisibility(p == 3 ? View.VISIBLE : View.GONE);
+                          pageSettings.setVisibility(p == 4 ? View.VISIBLE : View.GONE);
+                          if (p == 3) {
+                              refreshHistory();
+                              refreshHealth();
+                          }
                       }
 
                       @Override
@@ -1576,6 +1848,64 @@ jobs:
                       io.execute(() -> sh("input keyevent 26"));
                   });
 
+                  // ----- history, health, export -----
+                  tvHealth = findViewById(R.id.tvHealth);
+                  tvCompare = findViewById(R.id.tvCompare);
+                  historyList = findViewById(R.id.historyList);
+                  findViewById(R.id.btnHealth).setOnClickListener(v -> refreshHealth());
+                  findViewById(R.id.btnDesign).setOnClickListener(v -> askDesign());
+                  findViewById(R.id.btnExport).setOnClickListener(v -> exportCsv());
+                  findViewById(R.id.btnClearHist).setOnClickListener(v -> confirmClear());
+
+                  // ----- background logging and hot alert -----
+                  Alerts.ensureChannels(this);
+                  LogJobService.schedule(getApplicationContext());
+                  if (!prefs.getBoolean("askedNotif", false)) {
+                      prefs.edit().putBoolean("askedNotif", true).apply();
+                      askNotifications();
+                  }
+
+                  SwitchCompat switchBg = findViewById(R.id.switchBg);
+                  switchBg.setChecked(prefs.getBoolean("bgLog", true));
+                  switchBg.setOnCheckedChangeListener((btn, on) -> {
+                      prefs.edit().putBoolean("bgLog", on).apply();
+                      LogJobService.schedule(getApplicationContext());
+                  });
+                  findViewById(R.id.btnBgSettings).setOnClickListener(v -> {
+                      try {
+                          startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                  Uri.parse("package:" + getPackageName())));
+                      } catch (Throwable t) {
+                          toast("Could not open the settings page");
+                      }
+                  });
+
+                  SwitchCompat switchHot = findViewById(R.id.switchHot);
+                  SwitchCompat switchAlarm = findViewById(R.id.switchAlarm);
+                  final TextView tvHotVal = findViewById(R.id.tvHotVal);
+                  Slider sliderHot = findViewById(R.id.sliderHot);
+                  int hotNow = Math.max(35, Math.min(55, prefs.getInt("hotC", 42)));
+                  sliderHot.setValue(hotNow);
+                  tvHotVal.setText("Alert at " + hotNow + " C or higher");
+                  sliderHot.addOnChangeListener((sl, val, fromUser) -> {
+                      int c = Math.round(val);
+                      prefs.edit().putInt("hotC", c).apply();
+                      tvHotVal.setText("Alert at " + c + " C or higher");
+                  });
+                  switchHot.setChecked(prefs.getBoolean("hotOn", true));
+                  switchHot.setOnCheckedChangeListener((btn, on) -> {
+                      prefs.edit().putBoolean("hotOn", on).apply();
+                      if (on) {
+                          askNotifications();
+                      }
+                  });
+                  switchAlarm.setChecked(prefs.getBoolean("hotAlarm", false));
+                  switchAlarm.setOnCheckedChangeListener((btn, on) -> prefs.edit().putBoolean("hotAlarm", on).apply());
+                  findViewById(R.id.btnHotTest).setOnClickListener(v -> {
+                      askNotifications();
+                      Alerts.sendTest(getApplicationContext());
+                  });
+
                   refreshCoolButton();
                   if (coolActive) {
                       tvCoolStatus.setText("Cool-down is active. Open this tab when the phone is cool, or tap Stop and restore.");
@@ -1618,6 +1948,21 @@ jobs:
                   return "Every " + intervalSec + (intervalSec == 1 ? " second" : " seconds");
               }
 
+              private static Bg.Reading toReading(Sample s) {
+                  Bg.Reading r = new Bg.Reading();
+                  r.watts = s.watts;
+                  r.ma = s.ma;
+                  r.packMv = s.packMv;
+                  r.chargerMv = s.chargerMv;
+                  r.tempC = s.tempC;
+                  r.pct = s.pct;
+                  r.charging = s.charging;
+                  r.fast = s.fast;
+                  r.plugName = s.plug;
+                  r.state = s.state;
+                  return r;
+              }
+
               private void loop(final int g) {
                   if (g != gen) {
                       return;
@@ -1626,6 +1971,7 @@ jobs:
                       Sample result = null;
                       try {
                           result = read();
+                          Bg.process(getApplicationContext(), toReading(result));
                       } catch (Throwable ignored) {
                           // A failed sample must never crash the app; just skip this tick.
                       }
@@ -1907,10 +2253,13 @@ jobs:
 
                   if (plugged == BatteryManager.BATTERY_PLUGGED_AC) {
                       s.source = "AC charger";
+                      s.plug = "AC";
                   } else if (plugged == BatteryManager.BATTERY_PLUGGED_USB) {
                       s.source = "USB";
+                      s.plug = "USB";
                   } else if (plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS) {
                       s.source = "Wireless";
+                      s.plug = "Wireless";
                   } else {
                       s.source = "Not plugged in";
                   }
@@ -1935,6 +2284,172 @@ jobs:
                   s.thermal = thermalName();
                   s.viaShizuku = usedShizuku;
                   return s;
+              }
+
+              // ---------- history, health, export ----------
+
+              private int dp(int v) {
+                  return (int) (v * getResources().getDisplayMetrics().density);
+              }
+
+              private void askNotifications() {
+                  if (Build.VERSION.SDK_INT >= 33
+                          && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                          != PackageManager.PERMISSION_GRANTED) {
+                      requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 200);
+                  }
+              }
+
+              private void refreshHealth() {
+                  tvHealth.setText("Checking...");
+                  io.execute(() -> {
+                      final String t = Health.report(getApplicationContext());
+                      runOnUiThread(() -> tvHealth.setText(t));
+                  });
+              }
+
+              private void refreshHistory() {
+                  io.execute(() -> {
+                      final List<Sessions.Sess> all = Sessions.loadHistory(getApplicationContext());
+                      final String cmp = Sessions.compareText(getApplicationContext());
+                      runOnUiThread(() -> {
+                          tvCompare.setText(cmp);
+                          historyList.removeAllViews();
+                          int dim = MaterialColors.getColor(this,
+                                  com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFFCCCCCC);
+                          if (all.isEmpty()) {
+                              TextView none = new TextView(this);
+                              none.setText("No finished sessions yet. Sessions are saved when you plug in or unplug the charger.");
+                              none.setTextColor(dim);
+                              historyList.addView(none);
+                              return;
+                          }
+                          SimpleDateFormat df = new SimpleDateFormat("dd MMM HH:mm", Locale.US);
+                          int shown = 0;
+                          for (int k = all.size() - 1; k >= 0 && shown < 100; k--, shown++) {
+                              final Sessions.Sess s = all.get(k);
+                              TextView t = new TextView(this);
+                              StringBuilder sb = new StringBuilder();
+                              sb.append(s.charge ? "Charge" : "Discharge").append("   ")
+                                      .append(df.format(new Date(s.start))).append("   ")
+                                      .append(Sessions.fmtDur(s.end - s.start)).append('\n');
+                              sb.append(String.format(Locale.US, "%d%% to %d%%   avg %.1f W   max %.1f W   max %.1f C",
+                                      s.startPct, s.lastPct, s.avgW(), s.maxW, s.maxT));
+                              if (s.charge) {
+                                  sb.append("\nCharger: ").append(Sessions.displayName(this, s)).append("  (tap to rename)");
+                              }
+                              t.setText(sb.toString());
+                              t.setTextColor(dim);
+                              t.setTextSize(13);
+                              t.setPadding(0, dp(8), 0, dp(8));
+                              if (s.charge) {
+                                  t.setOnClickListener(v -> askChargerName(s));
+                              }
+                              historyList.addView(t);
+                          }
+                      });
+                  });
+              }
+
+              private void askChargerName(final Sessions.Sess s) {
+                  final EditText et = new EditText(this);
+                  et.setText(Sessions.displayName(this, s));
+                  et.setSingleLine(true);
+                  final List<String> saved = Sessions.savedNames(this);
+                  MaterialAlertDialogBuilder b = new MaterialAlertDialogBuilder(this)
+                          .setTitle("Charger name")
+                          .setMessage("Detected: " + s.autoLabel()
+                                  + "\nName this charger or cable. Next time the same detected type is used, "
+                                  + "the name is applied automatically.")
+                          .setView(et)
+                          .setPositiveButton("Save", (d, w) -> {
+                              Sessions.rename(this, s, et.getText().toString());
+                              refreshHistory();
+                          })
+                          .setNegativeButton("Cancel", null);
+                  if (!saved.isEmpty()) {
+                      b.setNeutralButton("Pick saved", (d, w) -> pickSaved(s, saved));
+                  }
+                  b.show();
+              }
+
+              private void pickSaved(final Sessions.Sess s, List<String> saved) {
+                  final String[] arr = saved.toArray(new String[0]);
+                  new MaterialAlertDialogBuilder(this)
+                          .setTitle("Saved names")
+                          .setItems(arr, (d, which) -> {
+                              Sessions.rename(this, s, arr[which]);
+                              refreshHistory();
+                          })
+                          .show();
+              }
+
+              private void askDesign() {
+                  final EditText et = new EditText(this);
+                  et.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+                  et.setHint("e.g. 5860");
+                  int cur = prefs.getInt("designMah", 0);
+                  if (cur > 0) {
+                      et.setText(String.valueOf(cur));
+                  }
+                  new MaterialAlertDialogBuilder(this)
+                          .setTitle("Design capacity (mAh)")
+                          .setMessage("The rated battery capacity from the spec sheet. Leave it empty to use the value reported by the phone.")
+                          .setView(et)
+                          .setPositiveButton("Save", (d, w) -> {
+                              int val = parseIntSafe(et.getText().toString().trim(), 0);
+                              prefs.edit().putInt("designMah", Math.max(0, val)).apply();
+                              refreshHealth();
+                          })
+                          .setNegativeButton("Cancel", null)
+                          .show();
+              }
+
+              private void confirmClear() {
+                  new MaterialAlertDialogBuilder(this)
+                          .setTitle("Delete session history?")
+                          .setMessage("All saved charge and discharge sessions will be removed.")
+                          .setPositiveButton("Delete", (d, w) -> {
+                              Sessions.clearHistory(getApplicationContext());
+                              refreshHistory();
+                          })
+                          .setNegativeButton("Cancel", null)
+                          .show();
+              }
+
+              private void exportCsv() {
+                  Intent in = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                  in.addCategory(Intent.CATEGORY_OPENABLE);
+                  in.setType("text/csv");
+                  in.putExtra(Intent.EXTRA_TITLE, "battmon_sessions.csv");
+                  try {
+                      startActivityForResult(in, REQ_CSV);
+                  } catch (Throwable t) {
+                      toast("No file picker found on this phone");
+                  }
+              }
+
+              @Override
+              protected void onActivityResult(int req, int res, Intent data) {
+                  super.onActivityResult(req, res, data);
+                  if (req == REQ_CSV && res == RESULT_OK && data != null && data.getData() != null) {
+                      final Uri uri = data.getData();
+                      io.execute(() -> {
+                          boolean ok = false;
+                          try {
+                              String csv = Sessions.csv(getApplicationContext());
+                              OutputStream os = getContentResolver().openOutputStream(uri);
+                              if (os != null) {
+                                  os.write(csv.getBytes("UTF-8"));
+                                  os.close();
+                                  ok = true;
+                              }
+                          } catch (Throwable ignored) {
+                          }
+                          final boolean done = ok;
+                          runOnUiThread(() -> toast(done ? "Saved the CSV file" : "Could not save the file"));
+                      });
+                  }
               }
 
               // ---------- Cool-down ----------
@@ -2080,77 +2595,9 @@ jobs:
                   }
               }
 
-              private static String fmtDur(long ms) {
-                  long t = Math.max(0, ms / 1000);
-                  return String.format(Locale.US, "%d:%02d:%02d", t / 3600, (t / 60) % 60, t % 60);
-              }
-
-              private void updateSessions(Sample s) {
-                  long now = System.currentTimeMillis();
-                  if (lastCharging == null || lastCharging != s.charging) {
-                      if (s.charging) {
-                          // Plugged in: start a new charge session and reset the discharge stats.
-                          chgSess = new Sess();
-                          chgSess.start = (plugEventAt > 0 && plugEventAt <= now && now - plugEventAt < 6 * 3600000L)
-                                  ? plugEventAt : now;
-                          chgSess.startPct = s.pct;
-                          disSess = null;
-                      } else {
-                          // Unplugged: the charge session is kept (finished); start a new discharge session.
-                          if (chgSess != null) {
-                              chgSess.running = false;
-                              chgSess.end = (unplugEventAt > chgSess.start && unplugEventAt <= now)
-                                      ? unplugEventAt : now;
-                          }
-                          disSess = new Sess();
-                          disSess.start = (unplugEventAt > 0 && unplugEventAt <= now && now - unplugEventAt < 6 * 3600000L)
-                                  ? unplugEventAt : now;
-                          disSess.startPct = s.pct;
-                      }
-                      lastCharging = s.charging;
-                  }
-                  Sess a = s.charging ? chgSess : disSess;
-                  if (a != null) {
-                      a.n++;
-                      a.end = now;
-                      a.lastPct = s.pct;
-                      double amps = s.ma / 1000.0;
-                      a.sumW += s.watts;
-                      a.sumA += amps;
-                      a.sumT += s.tempC;
-                      a.maxW = Math.max(a.maxW, s.watts);
-                      a.minW = Math.min(a.minW, s.watts);
-                      a.maxA = Math.max(a.maxA, amps);
-                      a.minA = Math.min(a.minA, amps);
-                      a.maxT = Math.max(a.maxT, s.tempC);
-                      a.minT = Math.min(a.minT, s.tempC);
-                  }
-                  StringBuilder sb = new StringBuilder();
-                  sb.append(sessText("Charge session", chgSess, "No charge session yet. Plug in the charger."));
-                  sb.append("\n\n");
-                  sb.append(sessText("Discharge session", disSess, "Starts when you unplug the charger. Stats are collected while the app is open."));
-                  tvSession.setText(sb.toString());
-              }
-
-              private String sessText(String title, Sess a, String empty) {
-                  if (a == null || a.n == 0) {
-                      return title + "\n" + empty;
-                  }
-                  return String.format(Locale.US,
-                          "%s (%s)\nTime: %s\nBattery: %d%% to %d%%\n"
-                                  + "Power (W): max %.1f, min %.1f, avg %.1f\n"
-                                  + "Current (A): max %.2f, min %.2f, avg %.2f\n"
-                                  + "Temp (C): max %.1f, min %.1f, avg %.1f",
-                          title, a.running ? "running" : "finished", fmtDur(a.end - a.start),
-                          a.startPct, a.lastPct,
-                          a.maxW, a.minW, a.sumW / a.n,
-                          a.maxA, a.minA, a.sumA / a.n,
-                          a.maxT, a.minT, a.sumT / a.n);
-              }
-
               private void apply(Sample s) {
                   lastTempC = s.tempC;
-                  updateSessions(s);
+                  tvSession.setText(Sessions.liveText(this));
 
                   tvTime.setText(new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
                   tvStatus.setText(s.state + " - " + s.powerLabel);
@@ -2226,6 +2673,1934 @@ jobs:
                   }
               }
           }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/Alerts.java <<'EOF'
+          package com.example.battmon;
+
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.media.AudioAttributes;
+          import android.media.RingtoneManager;
+
+          import java.util.Locale;
+
+          // Hot battery alert with sound.
+          final class Alerts {
+              private Alerts() {
+              }
+
+              static final String CH_HOT = "hot_alert";
+              static final String CH_ALARM = "hot_alarm";
+              private static final int NOTE_ID = 1001;
+              private static final long REPEAT_MS = 5 * 60 * 1000L;
+
+              static void ensureChannels(Context ctx) {
+                  try {
+                      NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                      if (nm == null) {
+                          return;
+                      }
+                      NotificationChannel c1 = new NotificationChannel(CH_HOT, "Hot battery alert",
+                              NotificationManager.IMPORTANCE_HIGH);
+                      c1.setDescription("Sound and vibration when the battery gets hot");
+                      c1.enableVibration(true);
+                      nm.createNotificationChannel(c1);
+
+                      NotificationChannel c2 = new NotificationChannel(CH_ALARM, "Hot battery alarm (loud)",
+                              NotificationManager.IMPORTANCE_HIGH);
+                      c2.setDescription("Loud alarm sound when the battery gets hot");
+                      AudioAttributes aa = new AudioAttributes.Builder()
+                              .setUsage(AudioAttributes.USAGE_ALARM)
+                              .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                              .build();
+                      c2.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), aa);
+                      c2.enableVibration(true);
+                      c2.setVibrationPattern(new long[]{0, 500, 300, 500, 300, 500});
+                      nm.createNotificationChannel(c2);
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              static void checkHot(Context ctx, double tempC) {
+                  SharedPreferences p = ctx.getSharedPreferences("battmon", Context.MODE_PRIVATE);
+                  if (!p.getBoolean("hotOn", true)) {
+                      return;
+                  }
+                  int limit = p.getInt("hotC", 42);
+                  if (tempC < limit) {
+                      return;
+                  }
+                  long now = System.currentTimeMillis();
+                  if (now - p.getLong("hotLast", 0) < REPEAT_MS) {
+                      return;
+                  }
+                  p.edit().putLong("hotLast", now).apply();
+                  send(ctx, tempC, limit, false);
+              }
+
+              static void sendTest(Context ctx) {
+                  SharedPreferences p = ctx.getSharedPreferences("battmon", Context.MODE_PRIVATE);
+                  send(ctx, p.getInt("hotC", 42) + 1.0, p.getInt("hotC", 42), true);
+              }
+
+              private static void send(Context ctx, double tempC, int limit, boolean test) {
+                  try {
+                      ensureChannels(ctx);
+                      SharedPreferences p = ctx.getSharedPreferences("battmon", Context.MODE_PRIVATE);
+                      boolean alarm = p.getBoolean("hotAlarm", false);
+                      NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+                      if (nm == null) {
+                          return;
+                      }
+                      Intent open = new Intent(ctx, MainActivity.class);
+                      PendingIntent pi = PendingIntent.getActivity(ctx, 0, open,
+                              PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                      String text = String.format(Locale.US,
+                              "%s%.1f C (limit %d C). Unplug the charger and close heavy apps.",
+                              test ? "Test: " : "", tempC, limit);
+                      Notification.Builder b = new Notification.Builder(ctx, alarm ? CH_ALARM : CH_HOT)
+                              .setSmallIcon(R.drawable.ic_stat_battery)
+                              .setContentTitle("Battery is hot")
+                              .setContentText(text)
+                              .setContentIntent(pi)
+                              .setAutoCancel(true);
+                      nm.notify(NOTE_ID, b.build());
+                  } catch (Throwable ignored) {
+                  }
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/BattWidget.java <<'EOF'
+          package com.example.battmon;
+
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.util.TypedValue;
+          import android.view.View;
+          import android.widget.RemoteViews;
+
+          import java.util.Locale;
+
+          // Home screen widget. The look is chosen in WidgetConfigActivity and stored per widget.
+          public class BattWidget extends AppWidgetProvider {
+
+              static final int[] BG = {0xFF1B1B1F, 0xFF000000, 0xFF0B5D3B, 0xFF1A3A5C, 0xFF3B2A5C, 0xFFF2F2F2};
+              static final int[] OPACITY = {100, 75, 50, 25, 0};
+              private static final float[] BIG = {26f, 32f, 40f};
+              private static final float[] SMALL = {11f, 13f, 16f};
+
+              @Override
+              public void onUpdate(Context ctx, AppWidgetManager mgr, int[] ids) {
+                  for (int id : ids) {
+                      update(ctx, mgr, id);
+                  }
+              }
+
+              @Override
+              public void onDeleted(Context ctx, int[] ids) {
+                  SharedPreferences.Editor e = ctx.getSharedPreferences("battmon_widget", Context.MODE_PRIVATE).edit();
+                  for (int id : ids) {
+                      e.remove(id + "_bg").remove(id + "_op").remove(id + "_tc").remove(id + "_sz")
+                              .remove(id + "_w").remove(id + "_a").remove(id + "_v").remove(id + "_t");
+                  }
+                  e.apply();
+              }
+
+              static void refreshAll(Context ctx, boolean force) {
+                  Context app = ctx.getApplicationContext();
+                  SharedPreferences p = app.getSharedPreferences("battmon_widget", Context.MODE_PRIVATE);
+                  long now = System.currentTimeMillis();
+                  if (!force && now - p.getLong("last_refresh", 0) < 15000) {
+                      return;
+                  }
+                  AppWidgetManager mgr = AppWidgetManager.getInstance(app);
+                  int[] ids = mgr.getAppWidgetIds(new ComponentName(app, BattWidget.class));
+                  if (ids == null || ids.length == 0) {
+                      return;
+                  }
+                  p.edit().putLong("last_refresh", now).apply();
+                  for (int id : ids) {
+                      update(app, mgr, id);
+                  }
+              }
+
+              static void update(Context ctx, AppWidgetManager mgr, int id) {
+                  try {
+                      mgr.updateAppWidget(id, build(ctx, id));
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private static RemoteViews build(Context ctx, int id) {
+                  SharedPreferences cfg = ctx.getSharedPreferences("battmon_widget", Context.MODE_PRIVATE);
+                  int bgIdx = Math.max(0, Math.min(BG.length - 1, cfg.getInt(id + "_bg", 0)));
+                  int opIdx = Math.max(0, Math.min(OPACITY.length - 1, cfg.getInt(id + "_op", 0)));
+                  int tc = cfg.getInt(id + "_tc", 0);
+                  int sz = Math.max(0, Math.min(2, cfg.getInt(id + "_sz", 1)));
+                  boolean showW = cfg.getBoolean(id + "_w", true);
+                  boolean showA = cfg.getBoolean(id + "_a", true);
+                  boolean showV = cfg.getBoolean(id + "_v", false);
+                  boolean showT = cfg.getBoolean(id + "_t", true);
+
+                  int textColor;
+                  if (tc == 1) {
+                      textColor = 0xFFFFFFFF;
+                  } else if (tc == 2) {
+                      textColor = 0xFF000000;
+                  } else if (tc == 3) {
+                      textColor = 0xFF7CE0A8;
+                  } else {
+                      textColor = bgIdx == 5 ? 0xFF1B1B1F : 0xFFFFFFFF;
+                  }
+
+                  Bg.Reading r = Sessions.loadLast(ctx, 20 * 60 * 1000L);
+                  if (r == null) {
+                      try {
+                          r = Bg.read(ctx, false);
+                      } catch (Throwable t) {
+                          r = new Bg.Reading();
+                      }
+                  }
+
+                  RemoteViews rv = new RemoteViews(ctx.getPackageName(), R.layout.widget_battery);
+                  rv.setInt(R.id.wBg, "setColorFilter", BG[bgIdx]);
+                  rv.setInt(R.id.wBg, "setImageAlpha", Math.round(OPACITY[opIdx] * 2.55f));
+
+                  rv.setTextViewText(R.id.wPct, r.pct < 0 ? "?" : r.pct + "%");
+                  rv.setTextViewTextSize(R.id.wPct, TypedValue.COMPLEX_UNIT_SP, BIG[sz]);
+                  rv.setTextColor(R.id.wPct, textColor);
+
+                  String line1 = r.state.isEmpty() ? "Battery" : r.state;
+                  if (r.charging && !r.plugName.isEmpty()) {
+                      line1 = line1 + " - " + r.plugName;
+                  }
+                  rv.setTextViewText(R.id.wLine1, line1);
+                  rv.setTextViewTextSize(R.id.wLine1, TypedValue.COMPLEX_UNIT_SP, SMALL[sz]);
+                  rv.setTextColor(R.id.wLine1, textColor);
+
+                  StringBuilder l2 = new StringBuilder();
+                  if (showW) {
+                      l2.append(String.format(Locale.US, "%.1f W", r.watts));
+                  }
+                  if (showA) {
+                      if (l2.length() > 0) {
+                          l2.append("   ");
+                      }
+                      l2.append(String.format(Locale.US, "%.2f A", r.ma / 1000.0));
+                  }
+                  rv.setTextViewText(R.id.wLine2, l2.toString());
+                  rv.setViewVisibility(R.id.wLine2, l2.length() == 0 ? View.GONE : View.VISIBLE);
+                  rv.setTextViewTextSize(R.id.wLine2, TypedValue.COMPLEX_UNIT_SP, SMALL[sz]);
+                  rv.setTextColor(R.id.wLine2, textColor);
+
+                  StringBuilder l3 = new StringBuilder();
+                  if (showT) {
+                      l3.append(String.format(Locale.US, "%.1f C", r.tempC));
+                  }
+                  if (showV) {
+                      if (l3.length() > 0) {
+                          l3.append("   ");
+                      }
+                      l3.append(String.format(Locale.US, "%.2f V", r.packMv / 1000.0));
+                  }
+                  rv.setTextViewText(R.id.wLine3, l3.toString());
+                  rv.setViewVisibility(R.id.wLine3, l3.length() == 0 ? View.GONE : View.VISIBLE);
+                  rv.setTextViewTextSize(R.id.wLine3, TypedValue.COMPLEX_UNIT_SP, SMALL[sz]);
+                  rv.setTextColor(R.id.wLine3, textColor);
+
+                  Intent open = new Intent(ctx, MainActivity.class);
+                  PendingIntent pi = PendingIntent.getActivity(ctx, 0, open,
+                          PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                  rv.setOnClickPendingIntent(R.id.wRoot, pi);
+                  return rv;
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/Bg.java <<'EOF'
+          package com.example.battmon;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.content.SharedPreferences;
+          import android.content.pm.PackageManager;
+          import android.os.BatteryManager;
+
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
+          import java.lang.reflect.Method;
+          import java.util.Locale;
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          import rikka.shizuku.Shizuku;
+
+          // Shared helpers used by the app screen, the background jobs and the widget.
+          final class Bg {
+              private Bg() {
+              }
+
+              private static final Pattern CELL_RE = Pattern.compile("(?i)cell\\D{0,6}([12])\\D{0,12}(\\d{4})");
+
+              static final class Reading {
+                  double watts;
+                  double ma;
+                  double packMv;
+                  double tempC;
+                  double chargerMv = Double.NaN;
+                  int pct = -1;
+                  boolean charging;
+                  boolean fast;
+                  String plugName = "";
+                  String state = "";
+              }
+
+              static boolean shizukuReady() {
+                  try {
+                      return Shizuku.pingBinder()
+                              && !Shizuku.isPreV11()
+                              && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED;
+                  } catch (Throwable t) {
+                      return false;
+                  }
+              }
+
+              // Runs a shell command through Shizuku and returns its output (null on failure).
+              static String sh(String cmd) {
+                  Process p = null;
+                  try {
+                      Method m = Shizuku.class.getDeclaredMethod("newProcess",
+                              String[].class, String[].class, String.class);
+                      m.setAccessible(true);
+                      p = (Process) m.invoke(null, new String[]{"sh", "-c", cmd + " 2>&1"}, null, null);
+                      StringBuilder sb = new StringBuilder();
+                      BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
+                      String line;
+                      while ((line = r.readLine()) != null) {
+                          sb.append(line).append('\n');
+                      }
+                      return sb.toString();
+                  } catch (Throwable t) {
+                      return null;
+                  } finally {
+                      if (p != null) {
+                          try {
+                              p.destroy();
+                          } catch (Throwable ignored) {
+                          }
+                      }
+                  }
+              }
+
+              static double num(String line) {
+                  int idx = line.indexOf(':');
+                  if (idx < 0) {
+                      return Double.NaN;
+                  }
+                  try {
+                      return Double.parseDouble(line.substring(idx + 1).trim());
+                  } catch (Exception e) {
+                      return Double.NaN;
+                  }
+              }
+
+              static int cellsFor(SharedPreferences prefs, double battMv) {
+                  if (battMv > 5500) {
+                      return 1;
+                  }
+                  int mode = prefs.getInt("cellMode", 0);
+                  if (mode == 1) {
+                      return 1;
+                  }
+                  if (mode == 2) {
+                      return 2;
+                  }
+                  return prefs.getBoolean("dualConfirmed", false) ? 2 : 1;
+              }
+
+              // One battery sample. Uses the OPPO values through Shizuku when allowed and ready.
+              static Reading read(Context ctx, boolean useShell) {
+                  Reading r = new Reading();
+                  SharedPreferences prefs = ctx.getSharedPreferences("battmon", Context.MODE_PRIVATE);
+
+                  Intent i = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                  int level = -1;
+                  int scale = 100;
+                  int temp = 0;
+                  int volt = 0;
+                  int plugged = 0;
+                  int status = 0;
+                  if (i != null) {
+                      level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                      scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+                      temp = i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
+                      volt = i.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0);
+                      plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+                      status = i.getIntExtra(BatteryManager.EXTRA_STATUS, 0);
+                  }
+                  r.charging = plugged != 0;
+
+                  double ma = 0;
+                  BatteryManager bm = (BatteryManager) ctx.getSystemService(Context.BATTERY_SERVICE);
+                  try {
+                      long raw = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
+                      if (raw != Long.MIN_VALUE && raw != Integer.MIN_VALUE) {
+                          long abs = Math.abs(raw);
+                          ma = abs >= 20000 ? abs / 1000.0 : (double) abs;
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  double battMv = volt;
+                  double cell1 = Double.NaN;
+                  double cell2 = Double.NaN;
+
+                  if (useShell && shizukuReady()) {
+                      String dump = sh("dumpsys battery");
+                      if (dump != null) {
+                          double chargerMv = Double.NaN;
+                          double curMa = Double.NaN;
+                          double dumpMv = Double.NaN;
+                          boolean fast = false;
+                          for (String line : dump.split("\n")) {
+                              String t = line.trim();
+                              String low = t.toLowerCase(Locale.US);
+                              if (low.contains("volt") || low.contains("mv")) {
+                                  Matcher cm = CELL_RE.matcher(t);
+                                  if (cm.find()) {
+                                      double cv = Double.parseDouble(cm.group(2));
+                                      if (cv >= 2500 && cv <= 4600) {
+                                          if ("1".equals(cm.group(1))) {
+                                              cell1 = cv;
+                                          } else {
+                                              cell2 = cv;
+                                          }
+                                      }
+                                  }
+                              }
+                              if (t.startsWith("Charger voltage")) {
+                                  chargerMv = num(t);
+                              } else if (t.startsWith("Battery current")) {
+                                  curMa = num(t);
+                              } else if (t.startsWith("ChargeFastCharger")) {
+                                  fast = t.toLowerCase(Locale.US).contains("true");
+                              } else if (t.startsWith("voltage:")) {
+                                  dumpMv = num(t);
+                              }
+                          }
+                          if (!Double.isNaN(curMa)) {
+                              ma = Math.abs(curMa);
+                          }
+                          if (!Double.isNaN(dumpMv) && dumpMv > 0) {
+                              battMv = dumpMv;
+                          }
+                          r.fast = fast;
+                          if (!Double.isNaN(chargerMv) && chargerMv > 0) {
+                              r.chargerMv = chargerMv;
+                          }
+                      }
+                  }
+
+                  // Same dual-cell evidence rules as the app screen, so background samples use the same maths.
+                  String evid = null;
+                  double nomMv = -1;
+                  try {
+                      long en = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_ENERGY_COUNTER);
+                      long chg = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                      if (en > 0 && en != Long.MIN_VALUE && chg > 0 && chg != Long.MIN_VALUE) {
+                          nomMv = (double) en / chg;
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  if (!Double.isNaN(cell1) && !Double.isNaN(cell2)) {
+                      evid = "The phone reports two separate cell voltages: " + Math.round(cell1)
+                              + " mV and " + Math.round(cell2) + " mV.";
+                  } else if (battMv > 5500) {
+                      evid = "Android reports a battery voltage of " + Math.round(battMv)
+                              + " mV, higher than any single cell can reach.";
+                  } else if (nomMv > 5500 && nomMv < 9500) {
+                      evid = "Battery energy divided by charge is " + Math.round(nomMv)
+                              + " mV, which is a 2-cell pack voltage.";
+                  } else if (!r.charging && !Double.isNaN(r.chargerMv) && r.chargerMv > 5000 && battMv > 0
+                          && r.chargerMv / battMv > 1.8 && r.chargerMv / battMv < 2.25) {
+                      evid = "With the charger unplugged, the OPPO voltage field still reads "
+                              + Math.round(r.chargerMv) + " mV, about twice the battery voltage ("
+                              + Math.round(battMv) + " mV).";
+                  }
+                  if (evid != null && !prefs.getBoolean("dualConfirmed", false)) {
+                      prefs.edit().putBoolean("dualConfirmed", true).putString("dualEvidence", evid).apply();
+                  }
+
+                  int cells = Bg.cellsFor(prefs, battMv);
+                  double packMv = battMv * cells;
+                  if (r.charging && !Double.isNaN(r.chargerMv)) {
+                      r.watts = ma * r.chargerMv / 1000000.0;
+                  } else {
+                      r.watts = ma * packMv / 1000000.0;
+                  }
+
+                  if (plugged == BatteryManager.BATTERY_PLUGGED_AC) {
+                      r.plugName = "AC";
+                  } else if (plugged == BatteryManager.BATTERY_PLUGGED_USB) {
+                      r.plugName = "USB";
+                  } else if (plugged == BatteryManager.BATTERY_PLUGGED_WIRELESS) {
+                      r.plugName = "Wireless";
+                  } else {
+                      r.plugName = "";
+                  }
+
+                  if (status == BatteryManager.BATTERY_STATUS_CHARGING) {
+                      r.state = "Charging";
+                  } else if (status == BatteryManager.BATTERY_STATUS_FULL) {
+                      r.state = "Full";
+                  } else if (status == BatteryManager.BATTERY_STATUS_DISCHARGING) {
+                      r.state = "Discharging";
+                  } else {
+                      r.state = "Not charging";
+                  }
+
+                  r.pct = scale > 0 ? (level * 100 / scale) : level;
+                  r.tempC = temp / 10.0;
+                  r.ma = ma;
+                  r.packMv = packMv;
+                  return r;
+              }
+
+              // Called after every sample, from the app screen and from the background jobs.
+              static void process(Context ctx, Reading r) {
+                  if (r == null) {
+                      return;
+                  }
+                  try {
+                      Sessions.record(ctx, r, System.currentTimeMillis());
+                  } catch (Throwable ignored) {
+                  }
+                  try {
+                      Alerts.checkHot(ctx, r.tempC);
+                  } catch (Throwable ignored) {
+                  }
+                  try {
+                      Sessions.cacheLast(ctx, r);
+                      BattWidget.refreshAll(ctx, false);
+                  } catch (Throwable ignored) {
+                  }
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/BootReceiver.java <<'EOF'
+          package com.example.battmon;
+
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+
+          // Re-schedules the background logging jobs after a reboot or an app update.
+          public class BootReceiver extends BroadcastReceiver {
+              @Override
+              public void onReceive(Context context, Intent intent) {
+                  LogJobService.schedule(context);
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/Health.java <<'EOF'
+          package com.example.battmon;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.content.SharedPreferences;
+          import android.os.BatteryManager;
+
+          import java.util.ArrayList;
+          import java.util.Collections;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          // Battery health report. Everything is detected automatically; with Shizuku the app also reads
+          // the hardware battery values. It only shows numbers the phone really provides or that are
+          // measured from charging, and it names the source of each number.
+          final class Health {
+              private Health() {
+              }
+
+              private static final Pattern CAP_RE = Pattern.compile(
+                      "(?i)(estimated|last learned|min learned|max learned)\\s+battery capacity:\\s*([0-9]+(?:\\.[0-9]+)?)");
+
+              private static final String SYS_SCAN =
+                      "for d in /sys/class/oplus_chg/battery /sys/class/power_supply/battery /sys/class/power_supply/bms; do "
+                              + "for f in $d/*; do case \"$f\" in "
+                              + "*fcc*|*soh*|*cycle*|*charge_full*|*design*|*_cc|*capacity_full*|*_rm) "
+                              + "v=$(cat \"$f\" 2>/dev/null); [ -n \"$v\" ] && echo \"$f=$v\";; esac; done; done | head -40";
+
+              private static double first(String text, String key) {
+                  Matcher m = CAP_RE.matcher(text);
+                  while (m.find()) {
+                      if (m.group(1).toLowerCase(Locale.US).equals(key)) {
+                          try {
+                              return Double.parseDouble(m.group(2));
+                          } catch (Exception ignored) {
+                          }
+                      }
+                  }
+                  return Double.NaN;
+              }
+
+              private static double toMah(double v) {
+                  double mah = v > 100000 ? v / 1000.0 : v;
+                  return (mah >= 1000 && mah <= 20000) ? mah : Double.NaN;
+              }
+
+              static String report(Context ctx) {
+                  SharedPreferences p = ctx.getSharedPreferences("battmon", Context.MODE_PRIVATE);
+                  BatteryManager bm = (BatteryManager) ctx.getSystemService(Context.BATTERY_SERVICE);
+                  Intent bi = ctx.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+
+                  int soh = Integer.MIN_VALUE;
+                  try {
+                      soh = bm.getIntProperty(10); // BATTERY_PROPERTY_STATE_OF_HEALTH (Android 14)
+                  } catch (Throwable ignored) {
+                  }
+                  int cycles = bi == null ? -1 : bi.getIntExtra("android.os.extra.CYCLE_COUNT", -1);
+                  int pct = -1;
+                  long cc = Long.MIN_VALUE;
+                  try {
+                      pct = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                      cc = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                  } catch (Throwable ignored) {
+                  }
+
+                  double estimated = Double.NaN;
+                  double learnedLast = Double.NaN;
+                  double learnedMin = Double.NaN;
+                  double learnedMax = Double.NaN;
+                  double hwSoh = Double.NaN;
+                  double hwFcc = Double.NaN;
+                  double hwDesign = Double.NaN;
+                  int hwCycles = -1;
+                  StringBuilder rawLines = new StringBuilder();
+                  boolean shell = Bg.shizukuReady();
+                  if (shell) {
+                      String bs = Bg.sh("dumpsys batterystats | grep -i -E \"battery capacity|cycle\" | head -12");
+                      if (bs != null) {
+                          estimated = first(bs, "estimated");
+                          learnedLast = first(bs, "last learned");
+                          learnedMin = first(bs, "min learned");
+                          learnedMax = first(bs, "max learned");
+                      }
+                      String sys = Bg.sh(SYS_SCAN);
+                      if (sys != null) {
+                          for (String line : sys.split("\n")) {
+                              int eq = line.indexOf('=');
+                              if (eq < 0) {
+                                  continue;
+                              }
+                              String path = line.substring(0, eq).trim();
+                              String val = line.substring(eq + 1).trim();
+                              String name = path.substring(path.lastIndexOf('/') + 1).toLowerCase(Locale.US);
+                              double num;
+                              try {
+                                  num = Double.parseDouble(val.split("\\s+")[0]);
+                              } catch (Exception e) {
+                                  continue;
+                              }
+                              rawLines.append("  ").append(name).append(" = ").append(val).append('\n');
+                              if (name.contains("soh")) {
+                                  if (num >= 1 && num <= 100) {
+                                      hwSoh = num;
+                                  }
+                              } else if (name.contains("design")) {
+                                  double m = toMah(num);
+                                  if (!Double.isNaN(m)) {
+                                      hwDesign = m;
+                                  }
+                              } else if (name.contains("fcc") || name.equals("charge_full")
+                                      || name.contains("capacity_full")) {
+                                  double m = toMah(num);
+                                  if (!Double.isNaN(m)) {
+                                      hwFcc = m;
+                                  }
+                              } else if (name.contains("cycle") || name.endsWith("_cc")) {
+                                  if (num >= 0 && num <= 5000) {
+                                      hwCycles = (int) num;
+                                  }
+                              }
+                          }
+                      }
+                      String bat = Bg.sh("dumpsys battery | grep -i -E \"cycle|soh|fcc|design|full.?charge|learn\" | head -10");
+                      if (bat != null) {
+                          for (String line : bat.split("\n")) {
+                              String t = line.trim();
+                              if (!t.isEmpty()) {
+                                  rawLines.append("  ").append(t).append('\n');
+                              }
+                          }
+                      }
+                  }
+                  if (hwCycles >= 0) {
+                      cycles = hwCycles;
+                  }
+
+                  // Capacity measured from the app's own charge sessions (current x time / % gained).
+                  List<Double> caps = new ArrayList<>();
+                  for (Sessions.Sess s : Sessions.loadHistory(ctx)) {
+                      long dur = s.end - s.start;
+                      int gain = s.lastPct - s.startPct;
+                      if (s.charge && gain >= 15 && s.mah > 0 && dur > 0 && s.covMs >= 0.8 * dur) {
+                          caps.add(s.mah / (gain / 100.0));
+                      }
+                  }
+                  double measured = Double.NaN;
+                  if (!caps.isEmpty()) {
+                      Collections.sort(caps);
+                      measured = caps.get(caps.size() / 2);
+                  }
+
+                  // Quick estimate from the charge counter and the battery percentage.
+                  double counter = Double.NaN;
+                  double counterErr = Double.NaN;
+                  if (cc > 0 && pct >= 15 && pct <= 97) {
+                      double mah = cc > 100000 ? cc / 1000.0 : (double) cc;
+                      counter = mah * 100.0 / pct;
+                      counterErr = 50.0 / pct;
+                  }
+
+                  // Design capacity: your value, else the hardware value, else the one Android reports.
+                  double design = p.getInt("designMah", 0);
+                  String designSrc = "set by you";
+                  if (design <= 0 && !Double.isNaN(hwDesign)) {
+                      design = hwDesign;
+                      designSrc = "from the battery hardware";
+                  } else if (design <= 0 && !Double.isNaN(estimated) && estimated > 0) {
+                      design = estimated;
+                      designSrc = "from the phone (power profile)";
+                  }
+
+                  // Best available figure, most trustworthy first.
+                  double healthPct = Double.NaN;
+                  double fullMah = Double.NaN;
+                  String best = "";
+                  if (!Double.isNaN(hwSoh) || !Double.isNaN(hwFcc)) {
+                      best = "battery hardware reading (through Shizuku)";
+                      if (!Double.isNaN(hwFcc)) {
+                          fullMah = hwFcc;
+                      }
+                      if (!Double.isNaN(hwSoh)) {
+                          healthPct = hwSoh;
+                          if (Double.isNaN(fullMah) && design > 0) {
+                              fullMah = design * hwSoh / 100.0;
+                          }
+                      }
+                  } else if (soh >= 1 && soh <= 100) {
+                      healthPct = soh;
+                      if (design > 0) {
+                          fullMah = design * soh / 100.0;
+                      }
+                      best = "Android battery health reading";
+                  } else if (!Double.isNaN(learnedLast) && learnedLast > 0) {
+                      fullMah = learnedLast;
+                      best = "capacity learned by Android";
+                  } else if (!Double.isNaN(measured)) {
+                      fullMah = measured;
+                      best = "measured from your charge sessions";
+                  } else if (!Double.isNaN(counter)) {
+                      fullMah = counter;
+                      best = "charge counter estimate (rough)";
+                  }
+                  if (Double.isNaN(healthPct) && !Double.isNaN(fullMah) && design > 0) {
+                      healthPct = Math.min(100.0, fullMah * 100.0 / design);
+                  }
+
+                  StringBuilder sb = new StringBuilder();
+                  if (!Double.isNaN(healthPct)) {
+                      sb.append(String.format(Locale.US, "Health: %.0f%%\n", healthPct));
+                  } else if (!Double.isNaN(fullMah)) {
+                      sb.append("Health %: the design capacity is not known. Tap Set design capacity.\n");
+                  } else {
+                      sb.append("Health: not available yet. ")
+                              .append(shell ? "The phone does not share it. Charge from a low level while the app logs, to measure it."
+                                      : "Grant Shizuku access (Settings) to read the battery hardware values.")
+                              .append('\n');
+                  }
+                  if (!Double.isNaN(fullMah)) {
+                      sb.append(String.format(Locale.US, "Full capacity now: %.0f mAh\n", fullMah));
+                  }
+                  if (design > 0) {
+                      sb.append(String.format(Locale.US, "Design capacity: %.0f mAh (%s)\n", design, designSrc));
+                  } else {
+                      sb.append("Design capacity: unknown. Tap Set design capacity.\n");
+                  }
+                  if (cycles >= 0) {
+                      sb.append("Charge cycles: ").append(cycles).append('\n');
+                  }
+                  if (!best.isEmpty()) {
+                      sb.append("Main source: ").append(best).append('\n');
+                  }
+
+                  sb.append("\nAll sources\n");
+                  sb.append("- Battery hardware (Shizuku): ");
+                  if (!Double.isNaN(hwSoh) || !Double.isNaN(hwFcc)) {
+                      if (!Double.isNaN(hwSoh)) {
+                          sb.append(String.format(Locale.US, "health %.0f%% ", hwSoh));
+                      }
+                      if (!Double.isNaN(hwFcc)) {
+                          sb.append(String.format(Locale.US, "full capacity %.0f mAh", hwFcc));
+                      }
+                      sb.append('\n');
+                  } else {
+                      sb.append(shell ? "not readable on this phone" : "needs Shizuku").append('\n');
+                  }
+                  sb.append("- Android battery health: ")
+                          .append(soh >= 1 && soh <= 100 ? soh + "%" : "not provided by this phone").append('\n');
+                  if (!Double.isNaN(learnedLast)) {
+                      sb.append(String.format(Locale.US, "- Learned by Android: %.0f mAh", learnedLast));
+                      if (!Double.isNaN(learnedMin) && !Double.isNaN(learnedMax)) {
+                          sb.append(String.format(Locale.US, " (min %.0f, max %.0f)", learnedMin, learnedMax));
+                      }
+                      sb.append('\n');
+                  } else {
+                      sb.append("- Learned by Android: ").append(shell ? "not provided" : "needs Shizuku").append('\n');
+                  }
+                  if (!Double.isNaN(measured)) {
+                      sb.append(String.format(Locale.US, "- Measured in %d charge session%s: %.0f mAh\n",
+                              caps.size(), caps.size() == 1 ? "" : "s", measured));
+                  } else {
+                      sb.append("- Measured in charge sessions: none yet (needs a charge of 15% or more while logging)\n");
+                  }
+                  if (!Double.isNaN(counter)) {
+                      sb.append(String.format(Locale.US, "- Charge counter estimate: %.0f mAh (about %.0f%% error)\n",
+                              counter, counterErr));
+                  }
+                  if (rawLines.length() > 0) {
+                      sb.append("\nFields read from the phone\n").append(rawLines);
+                  }
+                  sb.append("\nOnly the battery hardware or Android's own health value is exact. "
+                          + "The other sources are measurements and can be a few percent off.");
+                  return sb.toString();
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/LogJobService.java <<'EOF'
+          package com.example.battmon;
+
+          import android.app.job.JobInfo;
+          import android.app.job.JobParameters;
+          import android.app.job.JobScheduler;
+          import android.app.job.JobService;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.os.BatteryManager;
+
+          // Background logging without any notification.
+          // 1) A 15-minute job samples the battery while on battery.
+          // 2) A "while charging" job samples about every 20 seconds and tells us the exact plug / unplug time.
+          public class LogJobService extends JobService {
+              static final int ID_PERIODIC = 4101;
+              static final int ID_CHARGE = 4102;
+
+              private volatile boolean chargeRun = false;
+
+              static boolean enabled(Context c) {
+                  return c.getApplicationContext().getSharedPreferences("battmon", Context.MODE_PRIVATE)
+                          .getBoolean("bgLog", true);
+              }
+
+              static void schedule(Context c) {
+                  try {
+                      Context app = c.getApplicationContext();
+                      JobScheduler js = (JobScheduler) app.getSystemService(Context.JOB_SCHEDULER_SERVICE);
+                      if (js == null) {
+                          return;
+                      }
+                      if (!enabled(app)) {
+                          js.cancel(ID_PERIODIC);
+                          js.cancel(ID_CHARGE);
+                          return;
+                      }
+                      ComponentName cn = new ComponentName(app, LogJobService.class);
+                      if (js.getPendingJob(ID_PERIODIC) == null) {
+                          js.schedule(new JobInfo.Builder(ID_PERIODIC, cn)
+                                  .setPeriodic(15 * 60 * 1000L)
+                                  .setPersisted(true)
+                                  .build());
+                      }
+                      if (js.getPendingJob(ID_CHARGE) == null) {
+                          js.schedule(new JobInfo.Builder(ID_CHARGE, cn)
+                                  .setRequiresCharging(true)
+                                  .setPersisted(true)
+                                  .build());
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              @Override
+              public boolean onStartJob(final JobParameters params) {
+                  final Context app = getApplicationContext();
+                  if (!enabled(app)) {
+                      return false;
+                  }
+                  if (params.getJobId() == ID_PERIODIC) {
+                      new Thread(() -> {
+                          try {
+                              Bg.process(app, Bg.read(app, true));
+                              schedule(app);
+                          } catch (Throwable ignored) {
+                          }
+                          jobFinished(params, false);
+                      }).start();
+                      return true;
+                  }
+                  Sessions.hint(app, true);
+                  chargeRun = true;
+                  new Thread(() -> {
+                      while (chargeRun) {
+                          try {
+                              Bg.process(app, Bg.read(app, true));
+                          } catch (Throwable ignored) {
+                          }
+                          try {
+                              Thread.sleep(20000L);
+                          } catch (InterruptedException e) {
+                              break;
+                          }
+                      }
+                  }).start();
+                  return true;
+              }
+
+              @Override
+              public boolean onStopJob(JobParameters params) {
+                  if (params.getJobId() == ID_CHARGE) {
+                      chargeRun = false;
+                      try {
+                          Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                          int plugged = i == null ? 0 : i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
+                          if (plugged == 0) {
+                              Sessions.hint(getApplicationContext(), false);
+                          }
+                      } catch (Throwable ignored) {
+                      }
+                      return true;
+                  }
+                  return false;
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/Sessions.java <<'EOF'
+          package com.example.battmon;
+
+          import android.content.Context;
+          import android.content.SharedPreferences;
+
+          import java.io.BufferedReader;
+          import java.io.File;
+          import java.io.FileInputStream;
+          import java.io.FileOutputStream;
+          import java.io.InputStreamReader;
+          import java.io.OutputStreamWriter;
+          import java.io.Writer;
+          import java.text.SimpleDateFormat;
+          import java.util.ArrayList;
+          import java.util.Date;
+          import java.util.LinkedHashMap;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.Map;
+
+          // Charge / discharge sessions. State lives in SharedPreferences and a small history file,
+          // so it survives the app being closed and is shared with the background jobs.
+          final class Sessions {
+              private Sessions() {
+              }
+
+              private static final String PREF = "battmon_sess";
+              private static final String HIST = "history.txt";
+              private static final long GAP_MS = 150000L;
+              private static final long HINT_WINDOW_MS = 6 * 3600000L;
+
+              static final class Sess {
+                  boolean charge = true;
+                  boolean running = true;
+                  long start;
+                  long end;
+                  long covMs;
+                  int startPct;
+                  int lastPct;
+                  int n;
+                  double sumW, sumA, sumT, mah;
+                  double maxW = -1e9, minW = 1e9;
+                  double maxA = -1e9, minA = 1e9;
+                  double maxT = -1e9, minT = 1e9;
+                  double maxChargerMv;
+                  String plug = "";
+                  boolean fast;
+                  long lastTs;
+                  double lastMa;
+                  String name = "";
+                  // Time-weighted integrals (value x ms), so averages do not depend on how often we sampled.
+                  double wW, wA, wT, lastW, lastT;
+
+                  double avgW() {
+                      return covMs > 0 ? wW / covMs : (n > 0 ? sumW / n : 0);
+                  }
+
+                  double avgA() {
+                      return covMs > 0 ? wA / covMs : (n > 0 ? sumA / n : 0);
+                  }
+
+                  double avgT() {
+                      return covMs > 0 ? wT / covMs : (n > 0 ? sumT / n : 0);
+                  }
+
+                  String autoLabel() {
+                      if (!charge) {
+                          return "Battery";
+                      }
+                      String t = plug.isEmpty() ? "Charger" : plug;
+                      String band;
+                      if (maxW < 10) {
+                          band = "under 10 W";
+                      } else if (maxW < 20) {
+                          band = "10-20 W";
+                      } else if (maxW < 30) {
+                          band = "20-30 W";
+                      } else if (maxW < 45) {
+                          band = "30-45 W";
+                      } else {
+                          band = "45 W or more";
+                      }
+                      return t + (fast ? " fast" : "") + ", " + band;
+                  }
+
+                  String serialize() {
+                      StringBuilder b = new StringBuilder();
+                      b.append(charge ? 1 : 0).append('|');
+                      b.append(running ? 1 : 0).append('|');
+                      b.append(start).append('|');
+                      b.append(end).append('|');
+                      b.append(covMs).append('|');
+                      b.append(startPct).append('|');
+                      b.append(lastPct).append('|');
+                      b.append(n).append('|');
+                      b.append(sumW).append('|');
+                      b.append(sumA).append('|');
+                      b.append(sumT).append('|');
+                      b.append(mah).append('|');
+                      b.append(maxW).append('|');
+                      b.append(minW).append('|');
+                      b.append(maxA).append('|');
+                      b.append(minA).append('|');
+                      b.append(maxT).append('|');
+                      b.append(minT).append('|');
+                      b.append(maxChargerMv).append('|');
+                      b.append(plug).append('|');
+                      b.append(fast ? 1 : 0).append('|');
+                      b.append(lastTs).append('|');
+                      b.append(lastMa).append('|');
+                      b.append(name.replace('|', ' ').replace('\n', ' ')).append('|');
+                      b.append(wW).append('|');
+                      b.append(wA).append('|');
+                      b.append(wT).append('|');
+                      b.append(lastW).append('|');
+                      b.append(lastT);
+                      return b.toString();
+                  }
+
+                  static Sess parse(String line) {
+                      if (line == null) {
+                          return null;
+                      }
+                      try {
+                          String[] f = line.split("\\|", -1);
+                          if (f.length < 24) {
+                              return null;
+                          }
+                          Sess s = new Sess();
+                          s.charge = "1".equals(f[0]);
+                          s.running = "1".equals(f[1]);
+                          s.start = Long.parseLong(f[2]);
+                          s.end = Long.parseLong(f[3]);
+                          s.covMs = Long.parseLong(f[4]);
+                          s.startPct = Integer.parseInt(f[5]);
+                          s.lastPct = Integer.parseInt(f[6]);
+                          s.n = Integer.parseInt(f[7]);
+                          s.sumW = Double.parseDouble(f[8]);
+                          s.sumA = Double.parseDouble(f[9]);
+                          s.sumT = Double.parseDouble(f[10]);
+                          s.mah = Double.parseDouble(f[11]);
+                          s.maxW = Double.parseDouble(f[12]);
+                          s.minW = Double.parseDouble(f[13]);
+                          s.maxA = Double.parseDouble(f[14]);
+                          s.minA = Double.parseDouble(f[15]);
+                          s.maxT = Double.parseDouble(f[16]);
+                          s.minT = Double.parseDouble(f[17]);
+                          s.maxChargerMv = Double.parseDouble(f[18]);
+                          s.plug = f[19];
+                          s.fast = "1".equals(f[20]);
+                          s.lastTs = Long.parseLong(f[21]);
+                          s.lastMa = Double.parseDouble(f[22]);
+                          s.name = f[23];
+                          if (f.length >= 29) {
+                              s.wW = Double.parseDouble(f[24]);
+                              s.wA = Double.parseDouble(f[25]);
+                              s.wT = Double.parseDouble(f[26]);
+                              s.lastW = Double.parseDouble(f[27]);
+                              s.lastT = Double.parseDouble(f[28]);
+                          }
+                          return s;
+                      } catch (Exception e) {
+                          return null;
+                      }
+                  }
+              }
+
+              private static SharedPreferences prefs(Context c) {
+                  return c.getApplicationContext().getSharedPreferences(PREF, Context.MODE_PRIVATE);
+              }
+
+              // The system tells us the exact plug / unplug moment (receiver or job callback).
+              static synchronized void hint(Context c, boolean plug) {
+                  SharedPreferences p = prefs(c);
+                  int last = p.getInt("last_state", -1);
+                  if (plug && last == 1) {
+                      return;
+                  }
+                  if (!plug && last == 0) {
+                      return;
+                  }
+                  p.edit().putLong(plug ? "plug_hint" : "unplug_hint", System.currentTimeMillis()).apply();
+              }
+
+              private static long eventTime(SharedPreferences p, String key, long now) {
+                  long h = p.getLong(key, 0);
+                  if (h > 0 && h <= now && now - h < HINT_WINDOW_MS) {
+                      return h;
+                  }
+                  return now;
+              }
+
+              private static Sess startSess(boolean charge, long t, Bg.Reading r) {
+                  Sess s = new Sess();
+                  s.charge = charge;
+                  s.start = t;
+                  s.end = t;
+                  s.startPct = r.pct;
+                  s.lastPct = r.pct;
+                  return s;
+              }
+
+              static synchronized void record(Context ctx, Bg.Reading r, long now) {
+                  SharedPreferences p = prefs(ctx);
+                  Sess cc = Sess.parse(p.getString("cur_c", null));
+                  Sess cd = Sess.parse(p.getString("cur_d", null));
+                  int last = p.getInt("last_state", -1);
+                  int cur = r.charging ? 1 : 0;
+                  SharedPreferences.Editor e = p.edit();
+
+                  if (last != cur) {
+                      if (r.charging) {
+                          long t = eventTime(p, "plug_hint", now);
+                          if (cd != null) {
+                              if (t > cd.start) {
+                                  cd.end = Math.min(t, Math.max(cd.end, t));
+                              }
+                              finish(ctx, cd);
+                          }
+                          cd = null;
+                          if (cc != null && cc.running) {
+                              finish(ctx, cc);
+                          }
+                          cc = startSess(true, t, r);
+                          e.remove("plug_hint");
+                      } else {
+                          long t = eventTime(p, "unplug_hint", now);
+                          if (cc != null && cc.running) {
+                              if (t > cc.start) {
+                                  cc.end = t;
+                              }
+                              finish(ctx, cc);
+                          }
+                          if (cd != null && cd.running) {
+                              finish(ctx, cd);
+                          }
+                          cd = startSess(false, t, r);
+                          e.remove("unplug_hint");
+                      }
+                  }
+
+                  Sess a = r.charging ? cc : cd;
+                  if (a != null) {
+                      addSample(a, r, now);
+                  }
+                  e.putString("cur_c", cc == null ? null : cc.serialize());
+                  e.putString("cur_d", cd == null ? null : cd.serialize());
+                  e.putInt("last_state", cur);
+                  e.apply();
+              }
+
+              private static void addSample(Sess a, Bg.Reading r, long now) {
+                  a.n++;
+                  a.end = now;
+                  if (r.pct >= 0) {
+                      a.lastPct = r.pct;
+                  }
+                  double amps = r.ma / 1000.0;
+                  a.sumW += r.watts;
+                  a.sumA += amps;
+                  a.sumT += r.tempC;
+                  a.maxW = Math.max(a.maxW, r.watts);
+                  a.minW = Math.min(a.minW, r.watts);
+                  a.maxA = Math.max(a.maxA, amps);
+                  a.minA = Math.min(a.minA, amps);
+                  a.maxT = Math.max(a.maxT, r.tempC);
+                  a.minT = Math.min(a.minT, r.tempC);
+                  if (a.lastTs > 0 && now > a.lastTs && now - a.lastTs <= GAP_MS) {
+                      double dt = now - a.lastTs;
+                      a.mah += (a.lastMa + r.ma) / 2.0 * dt / 3600000.0;
+                      a.wW += (a.lastW + r.watts) / 2.0 * dt;
+                      a.wA += (a.lastMa + r.ma) / 2000.0 * dt;
+                      a.wT += (a.lastT + r.tempC) / 2.0 * dt;
+                      a.covMs += (long) dt;
+                  }
+                  a.lastTs = now;
+                  a.lastMa = r.ma;
+                  a.lastW = r.watts;
+                  a.lastT = r.tempC;
+                  if (!Double.isNaN(r.chargerMv) && r.chargerMv > a.maxChargerMv) {
+                      a.maxChargerMv = r.chargerMv;
+                  }
+                  if (!r.plugName.isEmpty()) {
+                      a.plug = r.plugName;
+                  }
+                  if (r.fast) {
+                      a.fast = true;
+                  }
+              }
+
+              private static void finish(Context ctx, Sess s) {
+                  s.running = false;
+                  if (s.n < 2 || s.end - s.start < 60000L) {
+                      return;
+                  }
+                  if (s.charge && s.name.isEmpty()) {
+                      s.name = prefs(ctx).getString("alias|" + s.autoLabel(), "");
+                  }
+                  appendHistory(ctx, s);
+              }
+
+              // ---------- history file ----------
+
+              private static File histFile(Context c) {
+                  return new File(c.getApplicationContext().getFilesDir(), HIST);
+              }
+
+              private static void appendHistory(Context c, Sess s) {
+                  try {
+                      FileOutputStream out = new FileOutputStream(histFile(c), true);
+                      Writer w = new OutputStreamWriter(out, "UTF-8");
+                      w.write(s.serialize() + "\n");
+                      w.close();
+                  } catch (Exception ignored) {
+                  }
+                  List<Sess> all = loadHistory(c);
+                  if (all.size() > 400) {
+                      saveHistory(c, all.subList(all.size() - 300, all.size()));
+                  }
+              }
+
+              static synchronized List<Sess> loadHistory(Context c) {
+                  List<Sess> out = new ArrayList<>();
+                  File f = histFile(c);
+                  if (!f.exists()) {
+                      return out;
+                  }
+                  try {
+                      BufferedReader r = new BufferedReader(new InputStreamReader(new FileInputStream(f), "UTF-8"));
+                      String line;
+                      while ((line = r.readLine()) != null) {
+                          Sess s = Sess.parse(line);
+                          if (s != null) {
+                              out.add(s);
+                          }
+                      }
+                      r.close();
+                  } catch (Exception ignored) {
+                  }
+                  return out;
+              }
+
+              private static void saveHistory(Context c, List<Sess> list) {
+                  try {
+                      FileOutputStream out = new FileOutputStream(histFile(c), false);
+                      Writer w = new OutputStreamWriter(out, "UTF-8");
+                      for (Sess s : list) {
+                          w.write(s.serialize() + "\n");
+                      }
+                      w.close();
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              static synchronized void clearHistory(Context c) {
+                  histFile(c).delete();
+              }
+
+              static String displayName(Context c, Sess s) {
+                  if (!s.charge) {
+                      return "On battery";
+                  }
+                  if (!s.name.isEmpty()) {
+                      return s.name;
+                  }
+                  String alias = prefs(c).getString("alias|" + s.autoLabel(), "");
+                  return alias.isEmpty() ? s.autoLabel() : alias;
+              }
+
+              // Names the charger of one session, and remembers the name for the same auto-detected kind.
+              static synchronized void rename(Context c, Sess target, String name) {
+                  String clean = name.replace('|', ' ').replace('\n', ' ').trim();
+                  List<Sess> all = loadHistory(c);
+                  for (Sess s : all) {
+                      if (s.charge && s.start == target.start) {
+                          s.name = clean;
+                      }
+                  }
+                  saveHistory(c, all);
+                  SharedPreferences.Editor e = prefs(c).edit();
+                  if (clean.isEmpty()) {
+                      e.remove("alias|" + target.autoLabel());
+                  } else {
+                      e.putString("alias|" + target.autoLabel(), clean);
+                  }
+                  Sess cc = Sess.parse(prefs(c).getString("cur_c", null));
+                  if (cc != null && cc.start == target.start) {
+                      cc.name = clean;
+                      e.putString("cur_c", cc.serialize());
+                  }
+                  e.apply();
+              }
+
+              static List<String> savedNames(Context c) {
+                  List<String> names = new ArrayList<>();
+                  for (Sess s : loadHistory(c)) {
+                      if (s.charge && !s.name.isEmpty() && !names.contains(s.name)) {
+                          names.add(s.name);
+                      }
+                  }
+                  return names;
+              }
+
+              // ---------- text for the screens ----------
+
+              static String fmtDur(long ms) {
+                  long t = Math.max(0, ms / 1000);
+                  return String.format(Locale.US, "%d:%02d:%02d", t / 3600, (t / 60) % 60, t % 60);
+              }
+
+              private static String sessText(Context c, String title, Sess a, String empty) {
+                  if (a == null || a.n == 0) {
+                      return title + "\n" + empty;
+                  }
+                  long end = a.running ? Math.max(a.end, System.currentTimeMillis()) : a.end;
+                  String head = String.format(Locale.US, "%s (%s)\nTime: %s\nBattery: %d%% to %d%%\n",
+                          title, a.running ? "running" : "finished", fmtDur(end - a.start), a.startPct, a.lastPct);
+                  String body = String.format(Locale.US,
+                          "Power (W): max %.1f, min %.1f, avg %.1f\n"
+                                  + "Current (A): max %.2f, min %.2f, avg %.2f\n"
+                                  + "Temp (C): max %.1f, min %.1f, avg %.1f",
+                          a.maxW, a.minW, a.avgW(), a.maxA, a.minA, a.avgA(), a.maxT, a.minT, a.avgT());
+                  String tail = a.charge ? "\nCharger: " + displayName(c, a) : "";
+                  return head + body + tail;
+              }
+
+              static String liveText(Context c) {
+                  SharedPreferences p = prefs(c);
+                  Sess cc = Sess.parse(p.getString("cur_c", null));
+                  Sess cd = Sess.parse(p.getString("cur_d", null));
+                  return sessText(c, "Charge session", cc, "No charge session yet. Plug in the charger.")
+                          + "\n\n"
+                          + sessText(c, "Discharge session", cd, "Starts when you unplug the charger.");
+              }
+
+              // Groups the finished charge sessions by charger name and compares them.
+              static String compareText(Context c) {
+                  Map<String, List<Sess>> groups = new LinkedHashMap<>();
+                  for (Sess s : loadHistory(c)) {
+                      if (!s.charge || s.n < 3) {
+                          continue;
+                      }
+                      String key = displayName(c, s);
+                      List<Sess> l = groups.get(key);
+                      if (l == null) {
+                          l = new ArrayList<>();
+                          groups.put(key, l);
+                      }
+                      l.add(s);
+                  }
+                  if (groups.isEmpty()) {
+                      return "No finished charge sessions yet. Charge the phone once with each charger or cable, "
+                              + "then compare them here. Tap a charge session below to give its charger a name.";
+                  }
+                  List<String> keys = new ArrayList<>(groups.keySet());
+                  final Map<String, Double> avgMap = new LinkedHashMap<>();
+                  StringBuilder sb = new StringBuilder();
+                  for (String k : keys) {
+                      double sum = 0;
+                      double peak = 0;
+                      double tAvg = 0;
+                      double tMax = -1e9;
+                      double pctGain = 0;
+                      double minutes = 0;
+                      List<Sess> l = groups.get(k);
+                      for (Sess s : l) {
+                          sum += s.avgW();
+                          peak = Math.max(peak, s.maxW);
+                          tAvg += s.avgT();
+                          tMax = Math.max(tMax, s.maxT);
+                          int gain = s.lastPct - s.startPct;
+                          if (gain > 0) {
+                              pctGain += gain;
+                              minutes += (s.end - s.start) / 60000.0;
+                          }
+                      }
+                      avgMap.put(k, sum / l.size());
+                      sb.append(String.format(Locale.US,
+                              "%s (%d %s)\nAvg %.1f W, peak %.1f W\nTemp avg %.1f C, max %.1f C\n",
+                              k, l.size(), l.size() == 1 ? "session" : "sessions",
+                              sum / l.size(), peak, tAvg / l.size(), tMax));
+                      if (minutes > 0) {
+                          sb.append(String.format(Locale.US, "Speed: %.2f %% per minute\n", pctGain / minutes));
+                      }
+                      sb.append("\n");
+                  }
+                  return sb.toString().trim();
+              }
+
+              static String csv(Context c) {
+                  StringBuilder sb = new StringBuilder();
+                  sb.append("type,start,end,minutes,start_pct,end_pct,avg_w,max_w,min_w,avg_a,max_a,min_a,")
+                          .append("avg_temp_c,max_temp_c,min_temp_c,mah,charger\n");
+                  SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+                  List<Sess> all = loadHistory(c);
+                  SharedPreferences p = prefs(c);
+                  Sess cc = Sess.parse(p.getString("cur_c", null));
+                  Sess cd = Sess.parse(p.getString("cur_d", null));
+                  if (cc != null && cc.running) {
+                      all.add(cc);
+                  }
+                  if (cd != null && cd.running) {
+                      all.add(cd);
+                  }
+                  for (Sess s : all) {
+                      if (s.n == 0) {
+                          continue;
+                      }
+                      sb.append(s.charge ? "charge" : "discharge").append(',');
+                      sb.append(df.format(new Date(s.start))).append(',');
+                      sb.append(df.format(new Date(s.end))).append(',');
+                      sb.append(String.format(Locale.US, "%.1f", (s.end - s.start) / 60000.0)).append(',');
+                      sb.append(s.startPct).append(',').append(s.lastPct).append(',');
+                      sb.append(String.format(Locale.US, "%.2f,%.2f,%.2f,%.3f,%.3f,%.3f,%.1f,%.1f,%.1f,%.0f,",
+                              s.avgW(), s.maxW, s.minW, s.avgA(), s.maxA, s.minA, s.avgT(), s.maxT, s.minT, s.mah));
+                      sb.append('"').append(s.charge ? displayName(c, s).replace('"', ' ') : "").append("\"\n");
+                  }
+                  return sb.toString();
+              }
+
+              // ---------- last reading cache (used by the widget) ----------
+
+              static void cacheLast(Context c, Bg.Reading r) {
+                  prefs(c).edit()
+                          .putLong("l_ts", System.currentTimeMillis())
+                          .putInt("l_pct", r.pct)
+                          .putFloat("l_w", (float) r.watts)
+                          .putFloat("l_ma", (float) r.ma)
+                          .putFloat("l_mv", (float) r.packMv)
+                          .putFloat("l_t", (float) r.tempC)
+                          .putBoolean("l_chg", r.charging)
+                          .putString("l_state", r.state)
+                          .putString("l_plug", r.plugName)
+                          .apply();
+              }
+
+              static Bg.Reading loadLast(Context c, long maxAgeMs) {
+                  SharedPreferences p = prefs(c);
+                  long ts = p.getLong("l_ts", 0);
+                  if (ts == 0 || System.currentTimeMillis() - ts > maxAgeMs) {
+                      return null;
+                  }
+                  Bg.Reading r = new Bg.Reading();
+                  r.pct = p.getInt("l_pct", -1);
+                  r.watts = p.getFloat("l_w", 0f);
+                  r.ma = p.getFloat("l_ma", 0f);
+                  r.packMv = p.getFloat("l_mv", 0f);
+                  r.tempC = p.getFloat("l_t", 0f);
+                  r.charging = p.getBoolean("l_chg", false);
+                  r.state = p.getString("l_state", "");
+                  r.plugName = p.getString("l_plug", "");
+                  return r;
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/WidgetConfigActivity.java <<'EOF'
+          package com.example.battmon;
+
+          import android.app.Activity;
+          import android.appwidget.AppWidgetManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Bundle;
+          import android.view.View;
+
+          import androidx.appcompat.app.AppCompatActivity;
+
+          import com.google.android.material.button.MaterialButton;
+          import com.google.android.material.chip.Chip;
+          import com.google.android.material.chip.ChipGroup;
+          import com.google.android.material.color.DynamicColors;
+
+          // Lets the user customize a home screen widget (also opens again when it is re-configured).
+          public class WidgetConfigActivity extends AppCompatActivity {
+              private int widgetId = AppWidgetManager.INVALID_APPWIDGET_ID;
+
+              private static int selected(ChipGroup g) {
+                  int id = g.getCheckedChipId();
+                  if (id == View.NO_ID) {
+                      return 0;
+                  }
+                  View v = g.findViewById(id);
+                  int idx = v == null ? 0 : g.indexOfChild(v);
+                  return Math.max(0, idx);
+              }
+
+              private static void select(ChipGroup g, int idx) {
+                  View v = g.getChildAt(Math.max(0, Math.min(g.getChildCount() - 1, idx)));
+                  if (v instanceof Chip) {
+                      ((Chip) v).setChecked(true);
+                  }
+              }
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  DynamicColors.applyToActivityIfAvailable(this);
+                  super.onCreate(savedInstanceState);
+                  setResult(Activity.RESULT_CANCELED);
+                  setContentView(R.layout.widget_config);
+
+                  Intent in = getIntent();
+                  if (in != null && in.getExtras() != null) {
+                      widgetId = in.getExtras().getInt(AppWidgetManager.EXTRA_APPWIDGET_ID,
+                              AppWidgetManager.INVALID_APPWIDGET_ID);
+                  }
+                  if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) {
+                      finish();
+                      return;
+                  }
+                  setResult(Activity.RESULT_CANCELED, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId));
+
+                  final SharedPreferences cfg = getSharedPreferences("battmon_widget", Context.MODE_PRIVATE);
+                  final ChipGroup cgBg = findViewById(R.id.cgBg);
+                  final ChipGroup cgOp = findViewById(R.id.cgOp);
+                  final ChipGroup cgTc = findViewById(R.id.cgTc);
+                  final ChipGroup cgSz = findViewById(R.id.cgSz);
+                  final Chip cW = findViewById(R.id.cShowW);
+                  final Chip cA = findViewById(R.id.cShowA);
+                  final Chip cV = findViewById(R.id.cShowV);
+                  final Chip cT = findViewById(R.id.cShowT);
+
+                  select(cgBg, cfg.getInt(widgetId + "_bg", 0));
+                  select(cgOp, cfg.getInt(widgetId + "_op", 0));
+                  select(cgTc, cfg.getInt(widgetId + "_tc", 0));
+                  select(cgSz, cfg.getInt(widgetId + "_sz", 1));
+                  cW.setChecked(cfg.getBoolean(widgetId + "_w", true));
+                  cA.setChecked(cfg.getBoolean(widgetId + "_a", true));
+                  cV.setChecked(cfg.getBoolean(widgetId + "_v", false));
+                  cT.setChecked(cfg.getBoolean(widgetId + "_t", true));
+
+                  MaterialButton save = findViewById(R.id.btnSaveWidget);
+                  save.setOnClickListener(v -> {
+                      cfg.edit()
+                              .putInt(widgetId + "_bg", selected(cgBg))
+                              .putInt(widgetId + "_op", selected(cgOp))
+                              .putInt(widgetId + "_tc", selected(cgTc))
+                              .putInt(widgetId + "_sz", selected(cgSz))
+                              .putBoolean(widgetId + "_w", cW.isChecked())
+                              .putBoolean(widgetId + "_a", cA.isChecked())
+                              .putBoolean(widgetId + "_v", cV.isChecked())
+                              .putBoolean(widgetId + "_t", cT.isChecked())
+                              .apply();
+                      BattWidget.update(WidgetConfigActivity.this,
+                              AppWidgetManager.getInstance(WidgetConfigActivity.this), widgetId);
+                      setResult(Activity.RESULT_OK, new Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId));
+                      finish();
+                  });
+              }
+          }
+          EOF
+
+          cat > app/src/main/res/drawable/ic_stat_battery.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M16,4h-1.5V2h-5v2H8C6.9,4 6,4.9 6,6v14c0,1.1 0.9,2 2,2h8c1.1,0 2,-0.9 2,-2V6C18,4.9 17.1,4 16,4zM13,18v-3h-2l2,-5v3h2L13,18z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/widget_bg.xml <<'EOF'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <solid android:color="#FFFFFFFF" />
+              <corners android:radius="22dp" />
+          </shape>
+          EOF
+
+          cat > app/src/main/res/layout/widget_battery.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/wRoot"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent">
+
+              <ImageView
+                  android:id="@+id/wBg"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:scaleType="fitXY"
+                  android:src="@drawable/widget_bg" />
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:gravity="center_vertical"
+                  android:orientation="vertical"
+                  android:paddingStart="14dp"
+                  android:paddingTop="10dp"
+                  android:paddingEnd="14dp"
+                  android:paddingBottom="10dp">
+
+                  <TextView
+                      android:id="@+id/wPct"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="--%"
+                      android:textColor="#FFFFFFFF"
+                      android:textSize="32sp"
+                      android:textStyle="bold" />
+
+                  <TextView
+                      android:id="@+id/wLine1"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:maxLines="1"
+                      android:textColor="#FFFFFFFF"
+                      android:textSize="13sp" />
+
+                  <TextView
+                      android:id="@+id/wLine2"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:maxLines="1"
+                      android:textColor="#FFFFFFFF"
+                      android:textSize="13sp" />
+
+                  <TextView
+                      android:id="@+id/wLine3"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:maxLines="1"
+                      android:textColor="#FFFFFFFF"
+                      android:textSize="13sp" />
+              </LinearLayout>
+          </FrameLayout>
+          EOF
+
+          cat > app/src/main/res/xml/battwidget_info.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:configure="com.example.battmon.WidgetConfigActivity"
+              android:initialLayout="@layout/widget_battery"
+              android:minWidth="110dp"
+              android:minHeight="110dp"
+              android:resizeMode="horizontal|vertical"
+              android:updatePeriodMillis="1800000"
+              android:widgetCategory="home_screen"
+              android:widgetFeatures="reconfigurable" />
+          EOF
+
+          cat > app/src/main/res/layout/widget_config.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:background="?attr/colorSurface"
+              android:fillViewport="true">
+
+          <LinearLayout
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:orientation="vertical"
+              android:padding="20dp">
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="24dp"
+                  android:text="Customize the widget"
+                  android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                  android:textColor="?attr/colorOnSurface" />
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="16dp"
+                  android:text="Background"
+                  android:textAppearance="?attr/textAppearanceTitleSmall"
+                  android:textColor="?attr/colorOnSurface" />
+
+              <com.google.android.material.chip.ChipGroup
+                  android:id="@+id/cgBg"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="4dp"
+                  app:selectionRequired="true"
+                  app:singleSelection="true">
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/bg0"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" android:checked="true"
+                  android:text="Dark" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/bg1"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="AMOLED black" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/bg2"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Green" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/bg3"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Blue" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/bg4"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Purple" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/bg5"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Light" />
+              </com.google.android.material.chip.ChipGroup>
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="16dp"
+                  android:text="Background opacity"
+                  android:textAppearance="?attr/textAppearanceTitleSmall"
+                  android:textColor="?attr/colorOnSurface" />
+
+              <com.google.android.material.chip.ChipGroup
+                  android:id="@+id/cgOp"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="4dp"
+                  app:selectionRequired="true"
+                  app:singleSelection="true">
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/op0"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" android:checked="true"
+                  android:text="100%" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/op1"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="75%" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/op2"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="50%" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/op3"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="25%" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/op4"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Transparent" />
+              </com.google.android.material.chip.ChipGroup>
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="16dp"
+                  android:text="Text color"
+                  android:textAppearance="?attr/textAppearanceTitleSmall"
+                  android:textColor="?attr/colorOnSurface" />
+
+              <com.google.android.material.chip.ChipGroup
+                  android:id="@+id/cgTc"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="4dp"
+                  app:selectionRequired="true"
+                  app:singleSelection="true">
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/tc0"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" android:checked="true"
+                  android:text="Auto" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/tc1"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="White" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/tc2"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Black" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/tc3"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Green" />
+              </com.google.android.material.chip.ChipGroup>
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="16dp"
+                  android:text="Text size"
+                  android:textAppearance="?attr/textAppearanceTitleSmall"
+                  android:textColor="?attr/colorOnSurface" />
+
+              <com.google.android.material.chip.ChipGroup
+                  android:id="@+id/cgSz"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="4dp"
+                  app:selectionRequired="true"
+                  app:singleSelection="true">
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/sz0"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Small" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/sz1"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" android:checked="true"
+                  android:text="Medium" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/sz2"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Large" />
+              </com.google.android.material.chip.ChipGroup>
+
+              <TextView
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="16dp"
+                  android:text="Show"
+                  android:textAppearance="?attr/textAppearanceTitleSmall"
+                  android:textColor="?attr/colorOnSurface" />
+
+              <com.google.android.material.chip.ChipGroup
+                  android:id="@+id/cgShow"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:paddingTop="4dp"
+                  app:singleSelection="false">
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/cShowW"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" android:checked="true"
+                  android:text="Power (W)" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/cShowA"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" android:checked="true"
+                  android:text="Current (A)" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/cShowV"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:text="Voltage (V)" />
+              <com.google.android.material.chip.Chip
+                  android:id="@+id/cShowT"
+                  style="@style/Widget.Material3.Chip.Filter"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content" android:checked="true"
+                  android:text="Temperature" />
+              </com.google.android.material.chip.ChipGroup>
+
+
+              <com.google.android.material.button.MaterialButton
+                  android:id="@+id/btnSaveWidget"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="24dp"
+                  android:text="Save" />
+          </LinearLayout>
+          </ScrollView>
           EOF
 
       - uses: actions/setup-java@v4
