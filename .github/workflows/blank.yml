@@ -65,8 +65,8 @@ jobs:
                   applicationId 'com.battmon.sccss'
                   minSdk 26
                   targetSdk 34
-                  versionCode 9
-                  versionName '3.6'
+                  versionCode 10
+                  versionName '3.8'
               }
 
               compileOptions {
@@ -1355,7 +1355,7 @@ jobs:
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
                                       android:paddingTop="4dp"
-                                      android:text="OPPO Battmon v3.6
+                                      android:text="OPPO Battmon v3.8
                                   Developed by Danidu"
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
@@ -1601,6 +1601,8 @@ jobs:
               private SharedPreferences prefs;
               private final Handler handler = new Handler(Looper.getMainLooper());
               private final ExecutorService io = Executors.newSingleThreadExecutor();
+              // Slow work (health report, history, export) must never delay the live updates.
+              private final ExecutorService heavy = Executors.newSingleThreadExecutor();
               private int gen = 0;
               private int intervalSec = 2;
               private int chartSeries = 0;
@@ -1628,10 +1630,10 @@ jobs:
               private double lastTempC = Double.NaN;
               private volatile String evidenceText = "";
 
-              private final ArrayList<Float> sWatts = new ArrayList<>();
-              private final ArrayList<Float> sMa = new ArrayList<>();
-              private final ArrayList<Float> sTemp = new ArrayList<>();
-              private final ArrayList<Float> sLevel = new ArrayList<>();
+              private static final ArrayList<Float> sWatts = new ArrayList<>();
+              private static final ArrayList<Float> sMa = new ArrayList<>();
+              private static final ArrayList<Float> sTemp = new ArrayList<>();
+              private static final ArrayList<Float> sLevel = new ArrayList<>();
 
               private TextView tvTime, tvStatus, tvWatts, tvLevel, tvTemp, tvThermal;
               private TextView tvCurrent, tvVoltage, tvCharger, tvSource, tvVia;
@@ -1740,6 +1742,15 @@ jobs:
                       }
                   });
 
+                  int startTab = prefs.getInt("startTab", 0);
+                  if (startTab > 0) {
+                      prefs.edit().remove("startTab").apply();
+                      TabLayout.Tab st = tabs.getTabAt(startTab);
+                      if (st != null) {
+                          st.select();
+                      }
+                  }
+
                   chipGroup.setOnCheckedStateChangeListener((group, ids) -> {
                       int id = group.getCheckedChipId();
                       if (id == R.id.chipCurrent) {
@@ -1779,7 +1790,7 @@ jobs:
                       int m = id == R.id.chipThemeLight ? 1
                               : (id == R.id.chipThemeDark ? 2 : (id == R.id.chipThemeAmoled ? 3 : 0));
                       if (m != prefs.getInt("themeMode", 0)) {
-                          prefs.edit().putInt("themeMode", m).apply();
+                          prefs.edit().putInt("themeMode", m).putInt("startTab", 4).apply();
                           recreate();
                       }
                   });
@@ -1938,6 +1949,7 @@ jobs:
                   } catch (Throwable ignored) {
                   }
                   io.shutdownNow();
+                  heavy.shutdownNow();
               }
 
               private void toast(String m) {
@@ -2014,31 +2026,9 @@ jobs:
                   }
               }
 
-              // Runs a shell command through Shizuku and returns its output (null on failure).
+              // Runs a shell command through Shizuku and returns its output (null on failure or timeout).
               private String sh(String cmd) {
-                  Process p = null;
-                  try {
-                      Method m = Shizuku.class.getDeclaredMethod("newProcess",
-                              String[].class, String[].class, String.class);
-                      m.setAccessible(true);
-                      p = (Process) m.invoke(null, new String[]{"sh", "-c", cmd + " 2>&1"}, null, null);
-                      StringBuilder sb = new StringBuilder();
-                      BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
-                      String line;
-                      while ((line = r.readLine()) != null) {
-                          sb.append(line).append('\n');
-                      }
-                      return sb.toString();
-                  } catch (Throwable t) {
-                      return null;
-                  } finally {
-                      if (p != null) {
-                          try {
-                              p.destroy();
-                          } catch (Throwable ignored) {
-                          }
-                      }
-                  }
+                  return Bg.sh(cmd);
               }
 
               private static double num(String line) {
@@ -2145,11 +2135,12 @@ jobs:
                   BatteryManager bm = (BatteryManager) getSystemService(Context.BATTERY_SERVICE);
                   long raw = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
                   double ma = 0;
+                  long rawAbs = 0;
                   // Long.MIN_VALUE / Integer.MIN_VALUE mean "not supported" on some phones.
                   if (raw != Long.MIN_VALUE && raw != Integer.MIN_VALUE) {
-                      long abs = Math.abs(raw);
-                      // Most phones report microamps; some report milliamps.
-                      ma = abs >= 20000 ? abs / 1000.0 : (double) abs;
+                      rawAbs = Math.abs(raw);
+                      // Android reports microamps. The unit is only changed after checking the exact OPPO value.
+                      ma = Bg.apiMa(prefs, rawAbs);
                   }
                   double battMv = volt;
                   boolean usedShizuku = false;
@@ -2192,6 +2183,8 @@ jobs:
                           if (!Double.isNaN(curMa)) {
                               ma = Math.abs(curMa);
                               usedShizuku = true;
+                              Bg.learnUnit(prefs, rawAbs, ma);
+                              prefs.edit().putBoolean("shellEver", true).apply();
                           }
                           if (!Double.isNaN(dumpMv) && dumpMv > 0) {
                               battMv = dumpMv;
@@ -2220,9 +2213,11 @@ jobs:
                   } else if (nomMv > 5500 && nomMv < 9500) {
                       evid = "Battery energy divided by charge is " + Math.round(nomMv)
                               + " mV, which is a 2-cell pack voltage.";
-                  } else if (!s.charging && !Double.isNaN(s.chargerMv) && s.chargerMv > 5000 && battMv > 0
-                          && s.chargerMv / battMv > 1.8 && s.chargerMv / battMv < 2.25) {
-                      evid = "With the charger unplugged, the OPPO voltage field still reads "
+                  }
+                  boolean twice = !s.charging && !Double.isNaN(s.chargerMv) && s.chargerMv > 5000 && battMv > 0
+                          && s.chargerMv / battMv > 1.8 && s.chargerMv / battMv < 2.25;
+                  if (evid == null && Bg.unpluggedRule(prefs, s.charging, twice, System.currentTimeMillis())) {
+                      evid = "With the charger unplugged for over a minute, the OPPO voltage field kept reading "
                               + Math.round(s.chargerMv) + " mV, about twice the battery voltage ("
                               + Math.round(battMv) + " mV).";
                   }
@@ -2239,17 +2234,10 @@ jobs:
                   int cells = battMv > 5500 ? 1 : effectiveCells();
                   double packMv = battMv * cells;
 
-                  if (s.charging && !Double.isNaN(s.chargerMv)) {
-                      // While charging: charger voltage x current.
-                      s.watts = ma * s.chargerMv / 1000000.0;
-                      s.powerLabel = "charger power (V x I)";
-                  } else if (s.charging) {
-                      s.watts = ma * packMv / 1000000.0;
-                      s.powerLabel = "battery power (approx.)";
-                  } else {
-                      s.watts = ma * packMv / 1000000.0;
-                      s.powerLabel = "battery power (V x I)";
-                  }
+                  // Power into (or out of) the battery: pack voltage x current. This is exact for any charger
+                  // design. Charger voltage x battery current is not (a 2:1 charge pump halves the charger current).
+                  s.watts = ma * packMv / 1000000.0;
+                  s.powerLabel = s.charging ? "battery charging power (V x I)" : "battery power (V x I)";
 
                   if (plugged == BatteryManager.BATTERY_PLUGGED_AC) {
                       s.source = "AC charger";
@@ -2302,14 +2290,14 @@ jobs:
 
               private void refreshHealth() {
                   tvHealth.setText("Checking...");
-                  io.execute(() -> {
+                  heavy.execute(() -> {
                       final String t = Health.report(getApplicationContext());
                       runOnUiThread(() -> tvHealth.setText(t));
                   });
               }
 
               private void refreshHistory() {
-                  io.execute(() -> {
+                  heavy.execute(() -> {
                       final List<Sessions.Sess> all = Sessions.loadHistory(getApplicationContext());
                       final String cmp = Sessions.compareText(getApplicationContext());
                       runOnUiThread(() -> {
@@ -2434,7 +2422,7 @@ jobs:
                   super.onActivityResult(req, res, data);
                   if (req == REQ_CSV && res == RESULT_OK && data != null && data.getData() != null) {
                       final Uri uri = data.getData();
-                      io.execute(() -> {
+                      heavy.execute(() -> {
                           boolean ok = false;
                           try {
                               String csv = Sessions.csv(getApplicationContext());
@@ -2980,12 +2968,32 @@ jobs:
 
               // Runs a shell command through Shizuku and returns its output (null on failure).
               static String sh(String cmd) {
+                  return sh(cmd, 8000L);
+              }
+
+              // Same, but a hung command is stopped after timeoutMs so it can never block the app.
+              static String sh(String cmd, final long timeoutMs) {
                   Process p = null;
+                  Thread watchdog = null;
                   try {
                       Method m = Shizuku.class.getDeclaredMethod("newProcess",
                               String[].class, String[].class, String.class);
                       m.setAccessible(true);
                       p = (Process) m.invoke(null, new String[]{"sh", "-c", cmd + " 2>&1"}, null, null);
+                      final Process fp = p;
+                      watchdog = new Thread(() -> {
+                          try {
+                              Thread.sleep(timeoutMs);
+                          } catch (InterruptedException e) {
+                              return;
+                          }
+                          try {
+                              fp.destroy();
+                          } catch (Throwable ignored) {
+                          }
+                      });
+                      watchdog.setDaemon(true);
+                      watchdog.start();
                       StringBuilder sb = new StringBuilder();
                       BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()));
                       String line;
@@ -2996,6 +3004,9 @@ jobs:
                   } catch (Throwable t) {
                       return null;
                   } finally {
+                      if (watchdog != null) {
+                          watchdog.interrupt();
+                      }
                       if (p != null) {
                           try {
                               p.destroy();
@@ -3003,6 +3014,68 @@ jobs:
                           }
                       }
                   }
+              }
+
+              // After a cold start in a background job the Shizuku connection arrives a moment later.
+              static boolean awaitShizuku(long maxMs) {
+                  long end = System.currentTimeMillis() + maxMs;
+                  while (!shizukuReady() && System.currentTimeMillis() < end) {
+                      try {
+                          Thread.sleep(100);
+                      } catch (InterruptedException e) {
+                          break;
+                      }
+                  }
+                  return shizukuReady();
+              }
+
+              // Android reports the current in microamps. A few phones report milliamps, so the unit is
+              // learned once by comparing with the exact OPPO value, and is never guessed from the size.
+              static double apiMa(SharedPreferences p, long rawAbs) {
+                  int div = p.getInt("curDiv", 1000);
+                  return rawAbs / (double) div;
+              }
+
+              static void learnUnit(SharedPreferences p, long rawAbs, double exactMa) {
+                  if (rawAbs <= 0 || Double.isNaN(exactMa) || exactMa < 100) {
+                      return;
+                  }
+                  double ratio = rawAbs / exactMa;
+                  int div = -1;
+                  if (ratio > 500 && ratio < 2000) {
+                      div = 1000;
+                  } else if (ratio > 0.5 && ratio < 2) {
+                      div = 1;
+                  }
+                  if (div > 0 && div != p.getInt("curDiv", 1000)) {
+                      p.edit().putInt("curDiv", div).apply();
+                  }
+              }
+
+              // The "unplugged but the charger field is still about twice the battery voltage" evidence.
+              // A stale value right after unplugging must not count, so it has to repeat for at least
+              // 30 seconds, starting a minute after the last time a charger was seen.
+              static boolean unpluggedRule(SharedPreferences p, boolean charging, boolean matched, long now) {
+                  if (charging) {
+                      p.edit().putLong("lastChg", now).putInt("dualStrike", 0).putLong("dualFirst", 0).apply();
+                      return false;
+                  }
+                  if (!matched) {
+                      if (p.getInt("dualStrike", 0) != 0 || p.getLong("dualFirst", 0) != 0) {
+                          p.edit().putInt("dualStrike", 0).putLong("dualFirst", 0).apply();
+                      }
+                      return false;
+                  }
+                  if (now - p.getLong("lastChg", 0) < 60000L) {
+                      return false;
+                  }
+                  long first = p.getLong("dualFirst", 0);
+                  int st = p.getInt("dualStrike", 0) + 1;
+                  if (first == 0) {
+                      first = now;
+                  }
+                  p.edit().putInt("dualStrike", st).putLong("dualFirst", first).apply();
+                  return st >= 3 && now - first >= 30000L;
               }
 
               static double num(String line) {
@@ -3054,12 +3127,13 @@ jobs:
                   r.charging = plugged != 0;
 
                   double ma = 0;
+                  long rawAbs = 0;
                   BatteryManager bm = (BatteryManager) ctx.getSystemService(Context.BATTERY_SERVICE);
                   try {
                       long raw = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW);
                       if (raw != Long.MIN_VALUE && raw != Integer.MIN_VALUE) {
-                          long abs = Math.abs(raw);
-                          ma = abs >= 20000 ? abs / 1000.0 : (double) abs;
+                          rawAbs = Math.abs(raw);
+                          ma = apiMa(prefs, rawAbs);
                       }
                   } catch (Throwable ignored) {
                   }
@@ -3102,6 +3176,8 @@ jobs:
                           }
                           if (!Double.isNaN(curMa)) {
                               ma = Math.abs(curMa);
+                              learnUnit(prefs, rawAbs, ma);
+                              prefs.edit().putBoolean("shellEver", true).apply();
                           }
                           if (!Double.isNaN(dumpMv) && dumpMv > 0) {
                               battMv = dumpMv;
@@ -3133,9 +3209,11 @@ jobs:
                   } else if (nomMv > 5500 && nomMv < 9500) {
                       evid = "Battery energy divided by charge is " + Math.round(nomMv)
                               + " mV, which is a 2-cell pack voltage.";
-                  } else if (!r.charging && !Double.isNaN(r.chargerMv) && r.chargerMv > 5000 && battMv > 0
-                          && r.chargerMv / battMv > 1.8 && r.chargerMv / battMv < 2.25) {
-                      evid = "With the charger unplugged, the OPPO voltage field still reads "
+                  }
+                  boolean twice = !r.charging && !Double.isNaN(r.chargerMv) && r.chargerMv > 5000 && battMv > 0
+                          && r.chargerMv / battMv > 1.8 && r.chargerMv / battMv < 2.25;
+                  if (evid == null && unpluggedRule(prefs, r.charging, twice, System.currentTimeMillis())) {
+                      evid = "With the charger unplugged for over a minute, the OPPO voltage field kept reading "
                               + Math.round(r.chargerMv) + " mV, about twice the battery voltage ("
                               + Math.round(battMv) + " mV).";
                   }
@@ -3145,11 +3223,9 @@ jobs:
 
                   int cells = Bg.cellsFor(prefs, battMv);
                   double packMv = battMv * cells;
-                  if (r.charging && !Double.isNaN(r.chargerMv)) {
-                      r.watts = ma * r.chargerMv / 1000000.0;
-                  } else {
-                      r.watts = ma * packMv / 1000000.0;
-                  }
+                  // Power going into (or out of) the battery: pack voltage x current. This is exact for any
+                  // charger design, unlike charger voltage x battery current.
+                  r.watts = ma * packMv / 1000000.0;
 
                   if (plugged == BatteryManager.BATTERY_PLUGGED_AC) {
                       r.plugName = "AC";
@@ -3296,14 +3372,14 @@ jobs:
                   StringBuilder rawLines = new StringBuilder();
                   boolean shell = Bg.shizukuReady();
                   if (shell) {
-                      String bs = Bg.sh("dumpsys batterystats | grep -i -E \"battery capacity|cycle\" | head -12");
+                      String bs = Bg.sh("dumpsys batterystats | grep -i -E \"battery capacity|cycle\" | head -12", 25000L);
                       if (bs != null) {
                           estimated = first(bs, "estimated");
                           learnedLast = first(bs, "last learned");
                           learnedMin = first(bs, "min learned");
                           learnedMax = first(bs, "max learned");
                       }
-                      String sys = Bg.sh(SYS_SCAN);
+                      String sys = Bg.sh(SYS_SCAN, 15000L);
                       if (sys != null) {
                           for (String line : sys.split("\n")) {
                               int eq = line.indexOf('=');
@@ -3507,7 +3583,10 @@ jobs:
           import android.content.Context;
           import android.content.Intent;
           import android.content.IntentFilter;
+          import android.content.SharedPreferences;
           import android.os.BatteryManager;
+
+          import java.util.concurrent.atomic.AtomicInteger;
 
           // Background logging without any notification.
           // 1) A 15-minute job samples the battery while on battery.
@@ -3516,7 +3595,18 @@ jobs:
               static final int ID_PERIODIC = 4101;
               static final int ID_CHARGE = 4102;
 
-              private volatile boolean chargeRun = false;
+              private final AtomicInteger chargeGen = new AtomicInteger(0);
+
+              // One background sample. If the exact (Shizuku) values worked before but are not available
+              // right now, the sample is skipped instead of mixing in approximate numbers.
+              private static void sampleOnce(Context app) {
+                  SharedPreferences p = app.getSharedPreferences("battmon", Context.MODE_PRIVATE);
+                  boolean ready = Bg.awaitShizuku(2500L);
+                  if (!ready && p.getBoolean("shellEver", false)) {
+                      return;
+                  }
+                  Bg.process(app, Bg.read(app, ready));
+              }
 
               static boolean enabled(Context c) {
                   return c.getApplicationContext().getSharedPreferences("battmon", Context.MODE_PRIVATE)
@@ -3561,7 +3651,7 @@ jobs:
                   if (params.getJobId() == ID_PERIODIC) {
                       new Thread(() -> {
                           try {
-                              Bg.process(app, Bg.read(app, true));
+                              sampleOnce(app);
                               schedule(app);
                           } catch (Throwable ignored) {
                           }
@@ -3570,17 +3660,19 @@ jobs:
                       return true;
                   }
                   Sessions.hint(app, true);
-                  chargeRun = true;
+                  final int my = chargeGen.incrementAndGet();
                   new Thread(() -> {
-                      while (chargeRun) {
+                      while (chargeGen.get() == my) {
                           try {
-                              Bg.process(app, Bg.read(app, true));
+                              sampleOnce(app);
                           } catch (Throwable ignored) {
                           }
-                          try {
-                              Thread.sleep(20000L);
-                          } catch (InterruptedException e) {
-                              break;
+                          for (int k = 0; k < 20 && chargeGen.get() == my; k++) {
+                              try {
+                                  Thread.sleep(1000L);
+                              } catch (InterruptedException e) {
+                                  return;
+                              }
                           }
                       }
                   }).start();
@@ -3590,7 +3682,7 @@ jobs:
               @Override
               public boolean onStopJob(JobParameters params) {
                   if (params.getJobId() == ID_CHARGE) {
-                      chargeRun = false;
+                      chargeGen.incrementAndGet();
                       try {
                           Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
                           int plugged = i == null ? 0 : i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0);
@@ -3659,17 +3751,34 @@ jobs:
                   String name = "";
                   // Time-weighted integrals (value x ms), so averages do not depend on how often we sampled.
                   double wW, wA, wT, lastW, lastT;
+                  // Time covered by the averages. While charging, the top-off phase (98% and above or
+                  // "Full") is left out, so chargers can be compared fairly.
+                  long statMs;
+                  boolean statsSkipped;
+                  boolean lastTopOff;
 
                   double avgW() {
-                      return covMs > 0 ? wW / covMs : (n > 0 ? sumW / n : 0);
+                      return statMs > 0 ? wW / statMs : (n > 0 ? sumW / n : 0);
                   }
 
                   double avgA() {
-                      return covMs > 0 ? wA / covMs : (n > 0 ? sumA / n : 0);
+                      return statMs > 0 ? wA / statMs : (n > 0 ? sumA / n : 0);
                   }
 
                   double avgT() {
-                      return covMs > 0 ? wT / covMs : (n > 0 ? sumT / n : 0);
+                      return statMs > 0 ? wT / statMs : (n > 0 ? sumT / n : 0);
+                  }
+
+                  // Replaces the "no value yet" markers by 0 (a session that was only in the top-off phase).
+                  void clean() {
+                      if (maxW < -1e8) {
+                          maxW = 0;
+                          minW = 0;
+                          maxA = 0;
+                          minA = 0;
+                          maxT = 0;
+                          minT = 0;
+                      }
                   }
 
                   String autoLabel() {
@@ -3722,7 +3831,9 @@ jobs:
                       b.append(wA).append('|');
                       b.append(wT).append('|');
                       b.append(lastW).append('|');
-                      b.append(lastT);
+                      b.append(lastT).append('|');
+                      b.append(statMs).append('|');
+                      b.append(statsSkipped ? 1 : 0);
                       return b.toString();
                   }
 
@@ -3767,6 +3878,8 @@ jobs:
                               s.lastW = Double.parseDouble(f[27]);
                               s.lastT = Double.parseDouble(f[28]);
                           }
+                          s.statMs = f.length >= 31 ? Long.parseLong(f[29]) : s.covMs;
+                          s.statsSkipped = f.length >= 31 && "1".equals(f[30]);
                           return s;
                       } catch (Exception e) {
                           return null;
@@ -3865,23 +3978,32 @@ jobs:
                       a.lastPct = r.pct;
                   }
                   double amps = r.ma / 1000.0;
-                  a.sumW += r.watts;
-                  a.sumA += amps;
-                  a.sumT += r.tempC;
-                  a.maxW = Math.max(a.maxW, r.watts);
-                  a.minW = Math.min(a.minW, r.watts);
-                  a.maxA = Math.max(a.maxA, amps);
-                  a.minA = Math.min(a.minA, amps);
-                  a.maxT = Math.max(a.maxT, r.tempC);
-                  a.minT = Math.min(a.minT, r.tempC);
+                  boolean topOff = a.charge && (r.pct >= 98 || "Full".equals(r.state));
+                  if (topOff) {
+                      a.statsSkipped = true;
+                  } else {
+                      a.sumW += r.watts;
+                      a.sumA += amps;
+                      a.sumT += r.tempC;
+                      a.maxW = Math.max(a.maxW, r.watts);
+                      a.minW = Math.min(a.minW, r.watts);
+                      a.maxA = Math.max(a.maxA, amps);
+                      a.minA = Math.min(a.minA, amps);
+                      a.maxT = Math.max(a.maxT, r.tempC);
+                      a.minT = Math.min(a.minT, r.tempC);
+                  }
                   if (a.lastTs > 0 && now > a.lastTs && now - a.lastTs <= GAP_MS) {
                       double dt = now - a.lastTs;
                       a.mah += (a.lastMa + r.ma) / 2.0 * dt / 3600000.0;
-                      a.wW += (a.lastW + r.watts) / 2.0 * dt;
-                      a.wA += (a.lastMa + r.ma) / 2000.0 * dt;
-                      a.wT += (a.lastT + r.tempC) / 2.0 * dt;
                       a.covMs += (long) dt;
+                      if (!topOff && !a.lastTopOff) {
+                          a.wW += (a.lastW + r.watts) / 2.0 * dt;
+                          a.wA += (a.lastMa + r.ma) / 2000.0 * dt;
+                          a.wT += (a.lastT + r.tempC) / 2.0 * dt;
+                          a.statMs += (long) dt;
+                      }
                   }
+                  a.lastTopOff = topOff;
                   a.lastTs = now;
                   a.lastMa = r.ma;
                   a.lastW = r.watts;
@@ -3897,8 +4019,13 @@ jobs:
                   }
               }
 
+              private static double v(double x) {
+                  return Math.abs(x) > 1e8 ? 0 : x;
+              }
+
               private static void finish(Context ctx, Sess s) {
                   s.running = false;
+                  s.clean();
                   if (s.n < 2 || s.end - s.start < 60000L) {
                       return;
                   }
@@ -4028,8 +4155,11 @@ jobs:
                           "Power (W): max %.1f, min %.1f, avg %.1f\n"
                                   + "Current (A): max %.2f, min %.2f, avg %.2f\n"
                                   + "Temp (C): max %.1f, min %.1f, avg %.1f",
-                          a.maxW, a.minW, a.avgW(), a.maxA, a.minA, a.avgA(), a.maxT, a.minT, a.avgT());
+                          v(a.maxW), v(a.minW), a.avgW(), v(a.maxA), v(a.minA), a.avgA(), v(a.maxT), v(a.minT), a.avgT());
                   String tail = a.charge ? "\nCharger: " + displayName(c, a) : "";
+                  if (a.charge && a.statsSkipped) {
+                      tail += "\nPower, current and temperature leave out the top-off phase (98% and above).";
+                  }
                   return head + body + tail;
               }
 
@@ -4046,7 +4176,7 @@ jobs:
               static String compareText(Context c) {
                   Map<String, List<Sess>> groups = new LinkedHashMap<>();
                   for (Sess s : loadHistory(c)) {
-                      if (!s.charge || s.n < 3) {
+                      if (!s.charge || s.n < 3 || (s.statMs <= 0 && s.statsSkipped)) {
                           continue;
                       }
                       String key = displayName(c, s);
@@ -4080,7 +4210,7 @@ jobs:
                           int gain = s.lastPct - s.startPct;
                           if (gain > 0) {
                               pctGain += gain;
-                              minutes += (s.end - s.start) / 60000.0;
+                              minutes += (s.statMs > 0 ? s.statMs : (s.end - s.start)) / 60000.0;
                           }
                       }
                       avgMap.put(k, sum / l.size());
