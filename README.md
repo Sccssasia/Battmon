@@ -6,7 +6,7 @@ It shows live charging power in watts, battery level, temperature, thermal statu
 
 
 - Application ID: `com.battmon.sccss`
-- Version: 3.8
+- Version: 4.0
 - Minimum Android: 8.0 (API 26)
 - Target Android: 14 (API 34)
 - Language: Java, Material Components for Android
@@ -15,6 +15,14 @@ It shows live charging power in watts, battery level, temperature, thermal statu
 ## Features
 
 - **Live tab**: while the charger is connected it shows charger voltage (V), current (A) and power (W) together. At other times it shows battery voltage (V), current (A), temperature and thermal status. It also shows the **charge session** (time, battery % from and to, max / min / average power, current and temperature) and the **discharge session**. Plugging in the charger resets the discharge stats and starts a new charge session. Averages are weighted by time, and for charge sessions the top-off phase (98% and above, or "Full") is left out of power, current and temperature, so the numbers and the charger comparison describe the real charging.
+- **Drain tab** (new in 4.0): shows which apps use the battery, for the main user, the **work profile** and cloned apps, and for system apps and Android itself.
+  - Header card with the total, a colored share bar and the top apps.
+  - **Since charge** shows Android's estimate since the last full charge. **Live** starts a window when you open the tab (or tap Restart live) and shows what the apps use from that moment, updating every few seconds.
+  - Filters: All, User, System, Work.
+  - Each app has an icon, its share in %, mAh, and whether it is active now (CPU %), running in the background or not running.
+  - Tap an app to **Stop now** (force stop), **Keep stopped** (also blocks background activity, can be undone) or open **Info**. **Stop high-drain apps** stops several at once after you confirm the list.
+  - Protected apps (Android core, system UI, phone, Settings, your keyboard and launcher, Shizuku and this app) cannot be stopped from here.
+  - Reading and updating happen only while the tab is open on screen. Nothing runs in the background for it.
 - **Chart tab**: live line chart with Watts, Current, Temperature and Battery % series.
 - **Cool tab**: Cool down closes background apps, turns on battery saver, dims the screen, limits the display to 60 Hz and can turn on airplane mode. It stops by itself at 36 C and restores your settings. Needs Shizuku.
 - **History tab**:
@@ -22,11 +30,25 @@ It shows live charging power in watts, battery level, temperature, thermal statu
   - **Charger comparison**: compares your chargers and cables by average and peak watts, temperature and charging speed (% per minute).
   - **Session history**: the last sessions with time, battery %, watts and temperature. Tap a charge session to name its charger.
   - **Export CSV** saves all sessions to a file you choose. **Delete history** clears them.
-- **Settings tab**: theme (System, Light, Dark, AMOLED black), update interval (1 to 30 seconds), hot alert, background logging, Shizuku, battery cells (Auto, 1 cell, 2 cells) and a Diagnostics button.
+- **Settings tab**: theme (System, Light, Dark, AMOLED black), update interval (1 to 30 seconds), hot alert, background logging, keep the screen on (optional), Drain tab update time (5 to 60 seconds), Shizuku, battery cells (Auto, 1 cell, 2 cells) and Diagnostics buttons.
 - **Hot alert with sound**: a notification with sound and vibration when the battery reaches your chosen temperature (35 to 55 C). Optional loud alarm sound and a Test button.
 - **Background logging**: sessions keep being recorded when the app is closed, with no notification (see below).
 - **Home screen widget**: percentage, state, power, current, temperature and voltage. Customize it: background (6 colors), opacity, text color, text size and which values to show.
 - **Material 3 design**: dynamic colors, light / dark mode, AMOLED black, themed icon.
+
+### Battery drain per app
+
+Android does not measure the power of each app. It measures the total, then estimates each app's share from how long it used the CPU, mobile radio, GPS, Wi-Fi and so on. These are the same numbers as Settings, Battery. The Drain tab reads them through Shizuku (`dumpsys batterystats`) for every user on the phone and turns them into percentages of the total shown. The screen's power is already shared between the apps that were in use, and screen, idle and mobile standby are listed in the header as shared power. The app also shows what the battery gauge measured in the same time, so you can see how close the estimate is. The percentages are the best the phone offers, but they can never be exact.
+
+Stopping an app uses `am force-stop` for the app's own user. Android may start an app again if it has a background service. **Keep stopped** blocks that with the `RUN_IN_BACKGROUND` and `RUN_ANY_IN_BACKGROUND` app operations, the same as the Restricted battery setting. You can allow an app again from the Drain tab (Apps kept stopped).
+
+The Drain tab also shows what each app is doing now (foreground, visible, foreground service, background service, cached) using the process list from Shizuku. The Background filter lists apps running in the background, and Stop all background apps stops the ones you tick (optionally keeping them stopped).
+
+### Cool tab sensors
+With Shizuku the Cool tab shows real temperatures from the thermal service and the kernel thermal zones (battery, CPU, GPU, body, modem, power IC, USB port and more), plus the thermal status and headroom.
+
+### Colours
+Settings, Colours: System (Material You, follows the wallpaper), App green, or a fixed colour.
 
 ### Background logging
 
@@ -120,7 +142,7 @@ Allow installing from unknown sources for your file manager or browser, then ope
 ## Privacy and security
 
 - No internet permission. The app cannot send any data anywhere.
-- Permissions: notifications (hot alert), start after reboot (to restart background logging) and vibration. No storage, location, camera or contacts access.
+- Permissions: notifications (hot alert), start after reboot (to restart background logging), vibration, and see all installed apps (to show app names and icons in the Drain tab). No storage, location, camera or contacts access.
 - Session history is stored only inside the app. CSV export uses the system file picker, so you choose where it goes.
 - No Google Play Services, Firebase, ads or analytics.
 - The only Shizuku-related permission is the standard one used to talk to the Shizuku app, and it is only used when you grant it.
@@ -133,6 +155,8 @@ Everything is written into the repository by the first step of the workflow:
 ```
 app/src/main/java/com/example/battmon/MainActivity.java   UI, sampling, Shizuku access
 app/src/main/java/com/example/battmon/Sessions.java       sessions, history, charger comparison, CSV
+app/src/main/java/com/example/battmon/Drain.java          battery statistics parsing, users, stop and keep-stopped actions
+app/src/main/java/com/example/battmon/DrainUi.java        the Drain tab screen
 app/src/main/java/com/example/battmon/LogJobService.java  background logging jobs
 app/src/main/java/com/example/battmon/Alerts.java         hot alert notifications
 app/src/main/java/com/example/battmon/Health.java         battery health report
@@ -153,12 +177,16 @@ The Java package is `com.example.battmon`, while the installed application ID is
 - **Cool down says it needs Shizuku**: grant Shizuku access in Settings first. Battery saver is a system setting that only the shell can change.
 - **Watts is lower than the charger rating (for example 45 W)**: the app shows power going into the battery, not the power the charger delivers. That is the correct value for the battery. Charging losses, a warm battery, a high charge level and heavy use while charging all reduce it.
 - **"Data source" says Android API although Shizuku is installed**: Shizuku is not running or the permission was not granted. Check the status text on the Settings tab.
+- **Drain tab says it needs Shizuku**: grant Shizuku access in Settings first.
+- **Drain tab says it could not read the statistics**: the phone may print them in another format. In Settings, Diagnostics, tap Copy drain debug data and send the text to the developer.
+- **An app comes back after Stop now**: it has a background service or an alarm. Use Keep stopped.
 - **Thermal shows n/a**: thermal status needs Android 10 or newer.
 - **Build fails on GitHub**: open the failed run, copy the error from the "Build debug APK" step and fix the matching part of `build.yml`.
 
 ## Limitations
 
 - Values are read from what Android and the OPPO battery service expose. The reported watts are the power on the battery side, not the power drawn from the wall socket.
+- Per-app drain is Android's estimate and cannot be exact. It restarts from zero after a full charge, so right after charging the list is short. Work profile apps show a letter instead of an icon when the same app is not installed in the main profile.
 - Shizuku command execution uses a reflection call on the Shizuku API. A future Shizuku API change could break it. In that case the app falls back to the Android API instead of crashing.
 - The battery health report and other slow tasks run on a separate thread, so the Live tab keeps updating while they load. Shell commands stop after a time limit.
 - Wallpaper-based dynamic colors need Android 12 or newer and depend on the manufacturer's support.
