@@ -65,8 +65,8 @@ jobs:
                   applicationId 'com.battmon.sccss'
                   minSdk 26
                   targetSdk 34
-                  versionCode 10
-                  versionName '3.8'
+                  versionCode 12
+                  versionName '4.0'
               }
 
               compileOptions {
@@ -90,6 +90,7 @@ jobs:
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
               <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
               <queries>
                   <package android:name="moe.shizuku.privileged.api" />
@@ -206,6 +207,147 @@ jobs:
           </adaptive-icon>
           EOF
 
+          cat > app/src/main/res/layout/item_drain.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+              xmlns:app="http://schemas.android.com/apk/res-auto"
+              style="?attr/materialCardViewFilledStyle"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_margin="3dp"
+              android:clickable="true"
+              android:focusable="true"
+              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+              app:cardCornerRadius="22dp">
+
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="vertical"
+                  android:padding="14dp">
+
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal">
+
+                      <FrameLayout
+                          android:layout_width="44dp"
+                          android:layout_height="44dp">
+
+                          <TextView
+                              android:id="@+id/tvAvatar"
+                              android:layout_width="match_parent"
+                              android:layout_height="match_parent"
+                              android:gravity="center"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textStyle="bold" />
+
+                          <ImageView
+                              android:id="@+id/ivIcon"
+                              android:layout_width="match_parent"
+                              android:layout_height="match_parent"
+                              android:contentDescription="@null"
+                              android:padding="2dp"
+                              android:scaleType="fitCenter"
+                              android:visibility="gone" />
+                      </FrameLayout>
+
+                      <LinearLayout
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="12dp"
+                          android:layout_marginEnd="8dp"
+                          android:layout_weight="1"
+                          android:orientation="vertical">
+
+                          <TextView
+                              android:id="@+id/tvName"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:ellipsize="end"
+                              android:maxLines="1"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorOnSurface" />
+
+                          <TextView
+                              android:id="@+id/tvSub"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:ellipsize="end"
+                              android:maxLines="2"
+                              android:textAppearance="?attr/textAppearanceBodySmall"
+                              android:textColor="?attr/colorOnSurfaceVariant" />
+                      </LinearLayout>
+
+                      <TextView
+                          android:id="@+id/tvPct"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:minWidth="64dp"
+                          android:gravity="center"
+                          android:paddingStart="12dp"
+                          android:paddingTop="6dp"
+                          android:paddingEnd="12dp"
+                          android:paddingBottom="6dp"
+                          android:textAppearance="?attr/textAppearanceLabelLarge"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+
+                  <com.google.android.material.progressindicator.LinearProgressIndicator
+                      android:id="@+id/bar"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="10dp"
+                      app:trackCornerRadius="3dp"
+                      app:trackThickness="6dp" />
+
+                  <LinearLayout
+                      android:id="@+id/actions"
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="8dp"
+                      android:orientation="horizontal"
+                      android:visibility="gone">
+
+                      <com.google.android.material.button.MaterialButton
+                          android:id="@+id/btnRowStop"
+                          style="@style/Widget.Material3.Button.TonalButton"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:paddingStart="8dp"
+                          android:paddingEnd="8dp"
+                          android:text="Stop now"
+                          android:textSize="12sp" />
+
+                      <com.google.android.material.button.MaterialButton
+                          android:id="@+id/btnRowKeep"
+                          style="?attr/materialButtonOutlinedStyle"
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:layout_weight="1"
+                          android:paddingStart="8dp"
+                          android:paddingEnd="8dp"
+                          android:text="Keep stopped"
+                          android:textSize="12sp" />
+
+                      <com.google.android.material.button.MaterialButton
+                          android:id="@+id/btnRowInfo"
+                          style="@style/Widget.Material3.Button.TextButton"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:paddingStart="8dp"
+                          android:paddingEnd="8dp"
+                          android:text="Info"
+                          android:textSize="12sp" />
+                  </LinearLayout>
+              </LinearLayout>
+          </com.google.android.material.card.MaterialCardView>
+          EOF
+
           cat > app/src/main/res/layout/activity_main.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -246,13 +388,17 @@ jobs:
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
                   android:background="?attr/colorSurface"
-                  app:tabGravity="fill"
-                  app:tabMode="fixed">
+                  app:tabMode="scrollable">
 
                   <com.google.android.material.tabs.TabItem
                       android:layout_width="wrap_content"
                       android:layout_height="wrap_content"
                       android:text="Live" />
+
+                  <com.google.android.material.tabs.TabItem
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:text="Drain" />
 
                   <com.google.android.material.tabs.TabItem
                       android:layout_width="wrap_content"
@@ -597,6 +743,264 @@ jobs:
                                       android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
                                       android:paddingTop="8dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                      </LinearLayout>
+                  </ScrollView>
+
+                  <ScrollView
+                      android:id="@+id/pageDrain"
+                      android:layout_width="match_parent"
+                      android:layout_height="match_parent"
+                      android:fillViewport="true"
+                      android:visibility="gone">
+
+                      <LinearLayout
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:padding="12dp">
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorPrimaryContainer"
+                              app:cardCornerRadius="28dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="24dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Battery drain by app"
+                                      android:textAppearance="?attr/textAppearanceLabelLarge"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+
+                                  <TextView
+                                      android:id="@+id/tvDrainBig"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="--"
+                                      android:textAppearance="?attr/textAppearanceDisplayMedium"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+
+                                  <TextView
+                                      android:id="@+id/tvDrainSub"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="4dp"
+                                      android:text="Open this tab with Shizuku connected to see which apps use the battery."
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+
+                                  <LinearLayout
+                                      android:id="@+id/shareBar"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="12dp"
+                                      android:layout_marginTop="16dp"
+                                      android:orientation="horizontal" />
+
+                                  <TextView
+                                      android:id="@+id/tvDrainLegend"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:layout_marginTop="10dp"
+                                      android:textAppearance="?attr/textAppearanceBodySmall"
+                                      android:textColor="?attr/colorOnPrimaryContainer" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <LinearLayout
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              android:gravity="center_vertical"
+                              android:orientation="horizontal">
+
+                              <com.google.android.material.chip.ChipGroup
+                                  android:id="@+id/chipDrainMode"
+                                  android:layout_width="0dp"
+                                  android:layout_height="wrap_content"
+                                  android:layout_weight="1"
+                                  app:selectionRequired="true"
+                                  app:singleSelection="true">
+
+                          <com.google.android.material.chip.Chip
+                              android:id="@+id/chipDrainCharge"
+                              style="@style/Widget.Material3.Chip.Filter"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content" android:checked="true"
+                              android:text="Since charge" />
+
+                          <com.google.android.material.chip.Chip
+                              android:id="@+id/chipDrainLive"
+                              style="@style/Widget.Material3.Chip.Filter"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="Live" />
+
+                              </com.google.android.material.chip.ChipGroup>
+
+                              <com.google.android.material.button.MaterialButton
+                                  android:id="@+id/btnDrainReset"
+                                  style="@style/Widget.Material3.Button.TextButton"
+                                  android:layout_width="wrap_content"
+                                  android:layout_height="wrap_content"
+                                  android:text="Restart live" />
+                          </LinearLayout>
+
+                          <com.google.android.material.chip.ChipGroup
+                              android:id="@+id/chipDrainFilter"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:selectionRequired="true"
+                              app:singleSelection="true">
+
+                          <com.google.android.material.chip.Chip
+                              android:id="@+id/chipDrainAll"
+                              style="@style/Widget.Material3.Chip.Filter"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content" android:checked="true"
+                              android:text="All" />
+
+                          <com.google.android.material.chip.Chip
+                              android:id="@+id/chipDrainUser"
+                              style="@style/Widget.Material3.Chip.Filter"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="User" />
+
+                          <com.google.android.material.chip.Chip
+                              android:id="@+id/chipDrainSystem"
+                              style="@style/Widget.Material3.Chip.Filter"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="System" />
+
+                          <com.google.android.material.chip.Chip
+                              android:id="@+id/chipDrainWork"
+                              style="@style/Widget.Material3.Chip.Filter"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="Work" />
+
+                          </com.google.android.material.chip.ChipGroup>
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="8dp"
+                              android:paddingTop="12dp"
+                              android:text="Apps"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary" />
+
+                          <TextView
+                              android:id="@+id/tvDrainStatus"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="8dp"
+                              android:paddingBottom="6dp"
+                              android:textAppearance="?attr/textAppearanceBodySmall"
+                              android:textColor="?attr/colorOnSurfaceVariant" />
+
+                          <LinearLayout
+                              android:id="@+id/drainList"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:orientation="vertical" />
+
+                          <com.google.android.material.button.MaterialButton
+                              android:id="@+id/btnDrainMore"
+                              style="?attr/materialButtonOutlinedStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              android:text="Show all"
+                              android:visibility="gone" />
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Stop running apps"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="4dp"
+                                      android:paddingBottom="8dp"
+                                      android:text="Tap an app above to stop it, or keep it stopped so it cannot run in the background. The buttons here handle many apps at once."
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnStopAll"
+                                      style="@style/Widget.Material3.Button.TonalButton"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Stop high-drain apps" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnKeptList"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Apps kept stopped" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="How accurate is this?"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="4dp"
+                                      android:text="The phone can only measure the total drain. The share of each app is Android's own estimate from how long each app used the CPU, radio, GPS and so on, the same numbers as Settings, Battery. It is the best the phone offers, but it can never be exact. Screen power is shared between the apps that were in use. The list covers the main user, the work profile and cloned apps. Nothing is read while this tab is closed."
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
                               </LinearLayout>
@@ -1233,6 +1637,13 @@ jobs:
                                       android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
                                       android:text="Copy raw battery data" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnCopyDrain"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Copy drain debug data" />
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
@@ -1347,6 +1758,59 @@ jobs:
                                   <TextView
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
+                                      android:text="Screen and drain tab"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <com.google.android.material.materialswitch.MaterialSwitch
+                                      android:id="@+id/switchKeepOn"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:checked="true"
+                                      android:text="Keep the screen on while this app is open" />
+
+                                  <TextView
+                                      android:id="@+id/tvDrainInt"
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <TextView
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="How often the Drain tab updates while it is open. A longer time uses less battery."
+                                      android:textAppearance="?attr/textAppearanceBodySmall"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.slider.Slider
+                                      android:id="@+id/sliderDrain"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:valueFrom="5"
+                                      android:valueTo="60"
+                                      android:stepSize="5" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="24dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
                                       android:text="About"
                                       android:textAppearance="?attr/textAppearanceTitleMedium"
                                       android:textColor="?attr/colorOnSurface" />
@@ -1355,7 +1819,7 @@ jobs:
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
                                       android:paddingTop="4dp"
-                                      android:text="OPPO Battmon v3.8
+                                      android:text="OPPO Battmon v4.0
                                   Developed by Danidu"
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
@@ -1646,7 +2110,11 @@ jobs:
               private MaterialButton btnCool, btnScreenOff;
               private Slider slider;
               private View cardCharger;
-              private View pageLive, pageChart, pageCool, pageHistory, pageSettings;
+              private View pageLive, pageDrain, pageChart, pageCool, pageHistory, pageSettings;
+              private View[] pages;
+              private DrainUi drainUi;
+              private int curTab = 0;
+              private boolean resumed = false;
 
               private final Shizuku.OnRequestPermissionResultListener permListener =
                       (requestCode, grantResult) -> runOnUiThread(() -> tvShizuku.setText(shizukuStatus()));
@@ -1665,7 +2133,7 @@ jobs:
                   }
                   super.onCreate(savedInstanceState);
                   setContentView(R.layout.activity_main);
-                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  applyKeepOn(prefs.getBoolean("keepOn", true));
 
                   intervalSec = Math.max(1, Math.min(30, prefs.getInt("interval", 2)));
                   coolActive = prefs.getBoolean("coolActive", false);
@@ -1711,6 +2179,10 @@ jobs:
                   pageCool = findViewById(R.id.pageCool);
                   pageHistory = findViewById(R.id.pageHistory);
                   pageSettings = findViewById(R.id.pageSettings);
+                  pageDrain = findViewById(R.id.pageDrain);
+                  // Same order as the tabs: Live, Drain, Chart, Cool, History, Settings.
+                  pages = new View[]{pageLive, pageDrain, pageChart, pageCool, pageHistory, pageSettings};
+                  drainUi = new DrainUi(this, prefs);
 
                   int primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF2E7D32);
                   int grid = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOutlineVariant, 0xFF888888);
@@ -1722,12 +2194,16 @@ jobs:
                       @Override
                       public void onTabSelected(TabLayout.Tab tab) {
                           int p = tab.getPosition();
-                          pageLive.setVisibility(p == 0 ? View.VISIBLE : View.GONE);
-                          pageChart.setVisibility(p == 1 ? View.VISIBLE : View.GONE);
-                          pageCool.setVisibility(p == 2 ? View.VISIBLE : View.GONE);
-                          pageHistory.setVisibility(p == 3 ? View.VISIBLE : View.GONE);
-                          pageSettings.setVisibility(p == 4 ? View.VISIBLE : View.GONE);
-                          if (p == 3) {
+                          curTab = p;
+                          for (int k = 0; k < pages.length; k++) {
+                              pages[k].setVisibility(k == p ? View.VISIBLE : View.GONE);
+                          }
+                          if (p == 1 && resumed) {
+                              drainUi.start();
+                          } else {
+                              drainUi.stop();
+                          }
+                          if (p == 4) {
                               refreshHistory();
                               refreshHealth();
                           }
@@ -1790,7 +2266,7 @@ jobs:
                       int m = id == R.id.chipThemeLight ? 1
                               : (id == R.id.chipThemeDark ? 2 : (id == R.id.chipThemeAmoled ? 3 : 0));
                       if (m != prefs.getInt("themeMode", 0)) {
-                          prefs.edit().putInt("themeMode", m).putInt("startTab", 4).apply();
+                          prefs.edit().putInt("themeMode", m).putInt("startTab", 5).apply();
                           recreate();
                       }
                   });
@@ -1839,6 +2315,7 @@ jobs:
 
                   MaterialButton btnCopy = findViewById(R.id.btnCopy);
                   btnCopy.setOnClickListener(v -> copyRawData());
+                  findViewById(R.id.btnCopyDrain).setOnClickListener(v -> copyDrainData());
 
                   btnCool.setOnClickListener(v -> {
                       if (coolBusy) {
@@ -1917,6 +2394,25 @@ jobs:
                       Alerts.sendTest(getApplicationContext());
                   });
 
+                  // ----- screen and drain settings -----
+                  SwitchCompat switchKeepOn = findViewById(R.id.switchKeepOn);
+                  switchKeepOn.setChecked(prefs.getBoolean("keepOn", true));
+                  switchKeepOn.setOnCheckedChangeListener((btn, on) -> {
+                      prefs.edit().putBoolean("keepOn", on).apply();
+                      applyKeepOn(on);
+                  });
+                  final TextView tvDrainInt = findViewById(R.id.tvDrainInt);
+                  Slider sliderDrain = findViewById(R.id.sliderDrain);
+                  int dsec = Math.max(5, Math.min(60, prefs.getInt("drainSec", 10)));
+                  dsec = Math.round(dsec / 5f) * 5;
+                  sliderDrain.setValue(dsec);
+                  tvDrainInt.setText("Every " + dsec + " seconds");
+                  sliderDrain.addOnChangeListener((sl, val, fromUser) -> {
+                      int sec = Math.round(val);
+                      prefs.edit().putInt("drainSec", sec).apply();
+                      tvDrainInt.setText("Every " + sec + " seconds");
+                  });
+
                   refreshCoolButton();
                   if (coolActive) {
                       tvCoolStatus.setText("Cool-down is active. Open this tab when the phone is cool, or tap Stop and restore.");
@@ -1926,15 +2422,21 @@ jobs:
               @Override
               protected void onResume() {
                   super.onResume();
+                  resumed = true;
                   gen++;
                   loop(gen);
+                  if (curTab == 1) {
+                      drainUi.start();
+                  }
               }
 
               @Override
               protected void onPause() {
                   super.onPause();
+                  resumed = false;
                   gen++;
                   handler.removeCallbacksAndMessages(null);
+                  drainUi.stop();
               }
 
               @Override
@@ -1948,12 +2450,22 @@ jobs:
                       Shizuku.removeRequestPermissionResultListener(permListener);
                   } catch (Throwable ignored) {
                   }
+                  drainUi.destroy();
                   io.shutdownNow();
                   heavy.shutdownNow();
               }
 
               private void toast(String m) {
                   Toast.makeText(this, m, Toast.LENGTH_LONG).show();
+              }
+
+              // Keeping the screen on is optional now (it costs battery).
+              private void applyKeepOn(boolean on) {
+                  if (on) {
+                      getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  } else {
+                      getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  }
               }
 
               private String intervalText() {
@@ -2058,6 +2570,22 @@ jobs:
                           ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
                           cm.setPrimaryClip(ClipData.newPlainText("battery", dump));
                           toast("Raw battery data copied");
+                      });
+                  });
+              }
+
+              private void copyDrainData() {
+                  if (!shizukuReady()) {
+                      toast("Needs Shizuku access (see above).");
+                      return;
+                  }
+                  toast("Collecting data, this can take up to a minute...");
+                  heavy.execute(() -> {
+                      final String dump = Drain.debugDump();
+                      runOnUiThread(() -> {
+                          ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                          cm.setPrimaryClip(ClipData.newPlainText("drain", dump));
+                          toast("Drain debug data copied");
                       });
                   });
               }
@@ -2221,7 +2749,7 @@ jobs:
                               + Math.round(s.chargerMv) + " mV, about twice the battery voltage ("
                               + Math.round(battMv) + " mV).";
                   }
-                  if (evid != null) {
+                  if (evid != null && !prefs.getBoolean("dualConfirmed", false)) {
                       prefs.edit().putBoolean("dualConfirmed", true).putString("dualEvidence", evid).apply();
                   }
                   evidenceText = "Checks: battery voltage " + Math.round(battMv) + " mV; charger field "
@@ -3057,7 +3585,10 @@ jobs:
               // 30 seconds, starting a minute after the last time a charger was seen.
               static boolean unpluggedRule(SharedPreferences p, boolean charging, boolean matched, long now) {
                   if (charging) {
-                      p.edit().putLong("lastChg", now).putInt("dualStrike", 0).putLong("dualFirst", 0).apply();
+                      // Only touch the disk when something changes (this runs every sample).
+                      if (now - p.getLong("lastChg", 0) > 20000L || p.getInt("dualStrike", 0) != 0) {
+                          p.edit().putLong("lastChg", now).putInt("dualStrike", 0).putLong("dualFirst", 0).apply();
+                      }
                       return false;
                   }
                   if (!matched) {
@@ -3288,6 +3819,1561 @@ jobs:
               @Override
               public void onReceive(Context context, Intent intent) {
                   LogJobService.schedule(context);
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/Drain.java <<'EOF'
+          package com.example.battmon;
+
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.content.pm.ApplicationInfo;
+          import android.content.pm.PackageManager;
+          import android.content.pm.ResolveInfo;
+          import android.os.BatteryManager;
+          import android.provider.Settings;
+
+          import java.util.ArrayList;
+          import java.util.Collections;
+          import java.util.Comparator;
+          import java.util.HashMap;
+          import java.util.HashSet;
+          import java.util.LinkedHashMap;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.Map;
+          import java.util.Set;
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          // Battery drain per app (all users: main user, work profile, clones) and the actions to stop apps.
+          // The per-app numbers are Android's own estimates (the same source as Settings > Battery), read
+          // through Shizuku. Nothing here runs unless the Drain tab is open.
+          final class Drain {
+              private Drain() {
+              }
+
+              // ---------- data ----------
+
+              static final class Snap {
+                  // key "u<uid>" for apps, "c:<name>" for components (cell radio, wifi ...); value in mAh
+                  final LinkedHashMap<String, Double> mah = new LinkedHashMap<>();
+                  final Set<String> hidden = new HashSet<>();
+                  double capacity = -1;
+                  double computed = -1;
+                  double minDrain = -1;
+                  double maxDrain = -1;
+                  double chargeMah = Double.NaN;
+                  long time;
+                  String source = "none";
+              }
+
+              static final class App {
+                  int uid;
+                  int user;
+                  boolean system;
+                  final ArrayList<String> pkgs = new ArrayList<>();
+              }
+
+              static final class Env {
+                  final HashMap<Integer, App> apps = new HashMap<>();
+                  final HashMap<Integer, String> userNames = new HashMap<>();
+                  long time;
+              }
+
+              static final class Live {
+                  final HashMap<Integer, Double> cpu = new HashMap<>();
+                  final HashSet<Integer> running = new HashSet<>();
+                  boolean ok;
+              }
+
+              static final class Item {
+                  String key = "";
+                  int uid = -1;
+                  int user;
+                  // 0 user app, 1 system app, 2 Android OS, 3 component (screen, radio ...)
+                  int kind;
+                  String title = "";
+                  String pkg;
+                  final ArrayList<String> pkgs = new ArrayList<>();
+                  String userLabel = "";
+                  double mah;
+                  double pct;
+                  double cpu;
+                  boolean running;
+                  boolean canStop;
+                  boolean restricted;
+              }
+
+              // ---------- shell commands ----------
+
+              private static final String CMD_CHECKIN =
+                      "dumpsys batterystats --checkin 2>/dev/null | grep -E ',pw[is],'";
+              private static final String CMD_TEXT =
+                      "dumpsys batterystats 2>/dev/null | sed -n '/Estimated power use (mAh)/,/^$/p' | head -n 600";
+              private static final String CMD_ENV =
+                      "pm list users 2>/dev/null; echo @@PKG@@; "
+                              + "for u in $(pm list users 2>/dev/null | grep -o '{[0-9]*:' | tr -d '{:'); do "
+                              + "pm list packages -3 -U --user $u 2>/dev/null | sed \"s/^/3 $u /\"; "
+                              + "pm list packages -s -U --user $u 2>/dev/null | sed \"s/^/s $u /\"; done";
+              private static final String CMD_LIVE =
+                      "dumpsys cpuinfo 2>/dev/null | head -n 90; echo @@PS@@; ps -A -o PID,USER,NAME 2>/dev/null";
+
+              private static final Pattern USER_RE = Pattern.compile("UserInfo\\{(\\d+):([^:}]*)");
+              private static final Pattern PKG_RE = Pattern.compile("^([3s]) (\\d+) package:(\\S+) uid:(\\d+)");
+              private static final Pattern CPU_RE = Pattern.compile("^\\s*([0-9]+(?:\\.[0-9]+)?)%\\s+(\\d+)/(.+?):\\s");
+              private static final Pattern PSUSER_RE = Pattern.compile("^u(\\d+)_a(\\d+)$");
+              private static final Pattern TEXT_CAP_RE = Pattern.compile(
+                      "Capacity:\\s*([0-9]+(?:[.,][0-9]+)?),\\s*Computed drain:\\s*([0-9]+(?:[.,][0-9]+)?)"
+                              + "(?:,\\s*actual drain:\\s*([0-9]+(?:[.,][0-9]+)?)(?:-([0-9]+(?:[.,][0-9]+)?))?)?");
+              private static final Pattern TEXT_ITEM_RE = Pattern.compile(
+                      "^\\s*(Uid\\s+(\\S+?)|[A-Za-z][A-Za-z0-9 /\\-()]*?):\\s+([0-9]+(?:[.,][0-9]+)?)(.*)$");
+              private static final Pattern SMEAR_RE = Pattern.compile("Including smearing:\\s*([0-9]+(?:[.,][0-9]+)?)");
+              private static final Pattern UIDTOK_RE = Pattern.compile("^u(\\d+)([as])(\\d+)$");
+
+              private static final Set<String> PROTECTED = new HashSet<>();
+
+              static {
+                  String[] p = {"android", "com.android.systemui", "com.android.phone", "com.android.settings",
+                          "com.android.server.telecom", "com.android.bluetooth", "com.android.nfc",
+                          "com.android.shell", "com.android.permissioncontroller",
+                          "com.google.android.permissioncontroller", "com.android.networkstack",
+                          "com.android.networkstack.tethering", "com.android.mms.service",
+                          "com.android.carrierconfig", "com.android.cellbroadcastreceiver",
+                          "com.android.location.fused", "com.android.se", "com.android.keychain",
+                          "moe.shizuku.privileged.api"};
+                  Collections.addAll(PROTECTED, p);
+              }
+
+              // ---------- helpers ----------
+
+              private static double d(String s) {
+                  if (s == null) {
+                      return Double.NaN;
+                  }
+                  String t = s.trim();
+                  if (t.indexOf(',') >= 0 && t.indexOf('.') < 0) {
+                      t = t.replace(',', '.');
+                  } else {
+                      t = t.replace(",", "");
+                  }
+                  try {
+                      return Double.parseDouble(t);
+                  } catch (Exception e) {
+                      return Double.NaN;
+                  }
+              }
+
+              private static int toInt(String s, int def) {
+                  try {
+                      return Integer.parseInt(s.trim());
+                  } catch (Exception e) {
+                      return def;
+                  }
+              }
+
+              static boolean safe(String pkg) {
+                  return pkg != null && pkg.matches("[A-Za-z0-9._]+");
+              }
+
+              // "u10_a123" -> uid 1010123, "system" -> 1000, others -> -1
+              static int userToUid(String u) {
+                  if (u == null) {
+                      return -1;
+                  }
+                  Matcher m = PSUSER_RE.matcher(u);
+                  if (m.matches()) {
+                      return toInt(m.group(1), 0) * 100000 + 10000 + toInt(m.group(2), 0);
+                  }
+                  switch (u) {
+                      case "root": return 0;
+                      case "system": return 1000;
+                      case "radio": return 1001;
+                      case "bluetooth": return 1002;
+                      case "wifi": return 1010;
+                      case "media": return 1013;
+                      case "audioserver": return 1041;
+                      case "cameraserver": return 1047;
+                      case "nfc": return 1027;
+                      case "shell": return 2000;
+                      default: return -1;
+                  }
+              }
+
+              private static int uidFromToken(String t) {
+                  if (t == null) {
+                      return -1;
+                  }
+                  t = t.trim();
+                  if (t.matches("[0-9]+")) {
+                      return toInt(t, -1);
+                  }
+                  Matcher m = UIDTOK_RE.matcher(t);
+                  if (m.matches()) {
+                      int user = toInt(m.group(1), 0);
+                      int n = toInt(m.group(3), 0);
+                      return "a".equals(m.group(2)) ? user * 100000 + 10000 + n : user * 100000 + n;
+                  }
+                  return -1;
+              }
+
+              // ---------- Android's per-app estimates ----------
+
+              static void parseCheckin(String out, Snap s) {
+                  boolean anyL = out.contains(",l,pwi,");
+                  for (String raw : out.split("\n")) {
+                      String line = raw.trim();
+                      if (!line.contains(",pw")) {
+                          continue;
+                      }
+                      String[] f = line.split(",");
+                      if (f.length < 6) {
+                          continue;
+                      }
+                      if (anyL && !"l".equals(f[2])) {
+                          continue;
+                      }
+                      if ("pws".equals(f[3])) {
+                          s.capacity = d(f[4]);
+                          s.computed = d(f[5]);
+                          if (f.length > 7) {
+                              s.minDrain = d(f[6]);
+                              s.maxDrain = d(f[7]);
+                          }
+                      } else if ("pwi".equals(f[3])) {
+                          double total = d(f[5]);
+                          if (Double.isNaN(total)) {
+                              continue;
+                          }
+                          boolean hide = f.length > 6 && "1".equals(f[6].trim());
+                          double smear = f.length > 8 ? d(f[8]) : 0;
+                          if (Double.isNaN(smear)) {
+                              smear = 0;
+                          }
+                          String key;
+                          if ("uid".equals(f[4])) {
+                              int uid = toInt(f[1], -1);
+                              if (uid < 0) {
+                                  continue;
+                              }
+                              key = "u" + uid;
+                          } else {
+                              key = "c:" + f[4];
+                          }
+                          double v = hide ? total : total + smear;
+                          Double old = s.mah.get(key);
+                          s.mah.put(key, old == null ? v : old + v);
+                          if (hide) {
+                              s.hidden.add(key);
+                          }
+                      }
+                  }
+              }
+
+              static void parseText(String out, Snap s) {
+                  String[] lines = out.split("\n");
+                  int i = 0;
+                  while (i < lines.length && !lines[i].contains("Estimated power use (mAh)")) {
+                      i++;
+                  }
+                  if (i >= lines.length) {
+                      return;
+                  }
+                  int base = indent(lines[i]);
+                  for (i = i + 1; i < lines.length; i++) {
+                      String l = lines[i];
+                      if (l.trim().isEmpty() || indent(l) <= base) {
+                          break;
+                      }
+                      Matcher cm = TEXT_CAP_RE.matcher(l);
+                      if (cm.find()) {
+                          s.capacity = d(cm.group(1));
+                          s.computed = d(cm.group(2));
+                          if (cm.group(3) != null) {
+                              s.minDrain = d(cm.group(3));
+                              s.maxDrain = cm.group(4) != null ? d(cm.group(4)) : s.minDrain;
+                          }
+                          continue;
+                      }
+                      Matcher m = TEXT_ITEM_RE.matcher(l);
+                      if (!m.find()) {
+                          continue;
+                      }
+                      double v = d(m.group(3));
+                      if (Double.isNaN(v)) {
+                          continue;
+                      }
+                      String rest = m.group(4) == null ? "" : m.group(4);
+                      Matcher sm = SMEAR_RE.matcher(rest);
+                      boolean hide = rest.contains("Excluded from smearing");
+                      if (sm.find()) {
+                          double w = d(sm.group(1));
+                          if (!Double.isNaN(w)) {
+                              v = w;
+                          }
+                      }
+                      String key;
+                      if (m.group(2) != null) {
+                          int uid = uidFromToken(m.group(2));
+                          if (uid < 0) {
+                              continue;
+                          }
+                          key = "u" + uid;
+                      } else {
+                          key = "c:" + m.group(1).trim().toLowerCase(Locale.US);
+                      }
+                      Double old = s.mah.get(key);
+                      s.mah.put(key, old == null ? v : old + v);
+                      if (hide) {
+                          s.hidden.add(key);
+                      }
+                  }
+              }
+
+              private static int indent(String l) {
+                  int n = 0;
+                  while (n < l.length() && l.charAt(n) == ' ') {
+                      n++;
+                  }
+                  return n;
+              }
+
+              // One reading of Android's battery statistics (since the last full charge).
+              static Snap snapshot(Context ctx, SharedPreferences p) {
+                  Snap s = new Snap();
+                  s.time = System.currentTimeMillis();
+                  int mode = p.getInt("drainMode", 0);
+                  if (mode != 2) {
+                      String out = Bg.sh(CMD_CHECKIN, 25000L);
+                      if (out != null) {
+                          parseCheckin(out, s);
+                      }
+                      if (!s.mah.isEmpty()) {
+                          s.source = "checkin";
+                          if (mode != 1) {
+                              p.edit().putInt("drainMode", 1).apply();
+                          }
+                      }
+                  }
+                  if (s.mah.isEmpty()) {
+                      Snap t = new Snap();
+                      String out2 = Bg.sh(CMD_TEXT, 25000L);
+                      if (out2 != null) {
+                          parseText(out2, t);
+                      }
+                      if (!t.mah.isEmpty()) {
+                          s.mah.putAll(t.mah);
+                          s.hidden.addAll(t.hidden);
+                          s.capacity = t.capacity;
+                          s.computed = t.computed;
+                          s.minDrain = t.minDrain;
+                          s.maxDrain = t.maxDrain;
+                          s.source = "text";
+                          if (mode != 2) {
+                              p.edit().putInt("drainMode", 2).apply();
+                          }
+                      }
+                  }
+                  try {
+                      BatteryManager bm = (BatteryManager) ctx.getSystemService(Context.BATTERY_SERVICE);
+                      long cc = bm.getLongProperty(BatteryManager.BATTERY_PROPERTY_CHARGE_COUNTER);
+                      if (cc > 0 && cc != Long.MIN_VALUE) {
+                          s.chargeMah = cc > 100000 ? cc / 1000.0 : (double) cc;
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  return s;
+              }
+
+              private static String head(String t, int n) {
+                  if (t == null) {
+                      return "(no output)\n";
+                  }
+                  String[] l = t.split("\n");
+                  StringBuilder sb = new StringBuilder();
+                  for (int i = 0; i < l.length && i < n; i++) {
+                      sb.append(l[i]).append('\n');
+                  }
+                  return sb.toString();
+              }
+
+              // Raw text for bug reports, in case a phone prints the statistics in another format.
+              static String debugDump() {
+                  StringBuilder sb = new StringBuilder();
+                  sb.append("== checkin power lines ==\n").append(head(Bg.sh(CMD_CHECKIN, 25000L), 40));
+                  sb.append("== text block ==\n").append(head(Bg.sh(CMD_TEXT, 25000L), 40));
+                  sb.append("== format hints ==\n").append(head(Bg.sh(
+                          "dumpsys batterystats 2>&1 | grep -i -m6 -E 'estimated power|computed drain|Uid u0a'", 25000L), 8));
+                  sb.append("== users and packages ==\n").append(head(Bg.sh(CMD_ENV, 20000L), 25));
+                  sb.append("== cpu and processes ==\n").append(head(Bg.sh(CMD_LIVE, 12000L), 30));
+                  return sb.toString();
+              }
+
+              // ---------- users and packages ----------
+
+              private static Env cachedEnv;
+
+              static synchronized Env env(boolean force) {
+                  long now = System.currentTimeMillis();
+                  if (!force && cachedEnv != null && now - cachedEnv.time < 120000L) {
+                      return cachedEnv;
+                  }
+                  Env e = new Env();
+                  e.time = now;
+                  String out = Bg.sh(CMD_ENV, 20000L);
+                  if (out == null) {
+                      return cachedEnv != null ? cachedEnv : e;
+                  }
+                  boolean pk = false;
+                  for (String raw : out.split("\n")) {
+                      String line = raw.trim();
+                      if (line.startsWith("@@PKG@@")) {
+                          pk = true;
+                          continue;
+                      }
+                      if (!pk) {
+                          Matcher um = USER_RE.matcher(line);
+                          if (um.find()) {
+                              e.userNames.put(toInt(um.group(1), 0), um.group(2).trim());
+                          }
+                          continue;
+                      }
+                      Matcher m = PKG_RE.matcher(line);
+                      if (!m.find()) {
+                          continue;
+                      }
+                      int uid = toInt(m.group(4), -1);
+                      if (uid < 0) {
+                          continue;
+                      }
+                      App a = e.apps.get(uid);
+                      if (a == null) {
+                          a = new App();
+                          a.uid = uid;
+                          a.user = toInt(m.group(2), uid / 100000);
+                          a.system = "s".equals(m.group(1));
+                          e.apps.put(uid, a);
+                      }
+                      String pkg = m.group(3);
+                      if (!a.pkgs.contains(pkg)) {
+                          a.pkgs.add(pkg);
+                      }
+                  }
+                  if (e.apps.isEmpty() && cachedEnv != null) {
+                      return cachedEnv;
+                  }
+                  cachedEnv = e;
+                  return e;
+              }
+
+              // ---------- what is running and using CPU right now ----------
+
+              static Live live() {
+                  Live l = new Live();
+                  String out = Bg.sh(CMD_LIVE, 12000L);
+                  if (out == null) {
+                      return l;
+                  }
+                  int cut = out.indexOf("@@PS@@");
+                  String cpuPart = cut < 0 ? out : out.substring(0, cut);
+                  String psPart = cut < 0 ? "" : out.substring(cut + 6);
+                  HashMap<Integer, Integer> pidUid = new HashMap<>();
+                  for (String line : psPart.split("\n")) {
+                      String[] t = line.trim().split("\\s+");
+                      if (t.length < 3 || !t[0].matches("[0-9]+")) {
+                          continue;
+                      }
+                      int uid = userToUid(t[1]);
+                      if (uid < 0) {
+                          continue;
+                      }
+                      l.running.add(uid);
+                      pidUid.put(toInt(t[0], -1), uid);
+                  }
+                  for (String line : cpuPart.split("\n")) {
+                      Matcher m = CPU_RE.matcher(line);
+                      if (!m.find()) {
+                          continue;
+                      }
+                      Integer uid = pidUid.get(toInt(m.group(2), -1));
+                      double pct = d(m.group(1));
+                      if (uid == null || Double.isNaN(pct)) {
+                          continue;
+                      }
+                      Double old = l.cpu.get(uid);
+                      l.cpu.put(uid, old == null ? pct : old + pct);
+                  }
+                  l.ok = !pidUid.isEmpty();
+                  return l;
+              }
+
+              // ---------- names ----------
+
+              private static final HashMap<String, String> LABELS = new HashMap<>();
+
+              private static String osName(int appId) {
+                  switch (appId) {
+                      case 0: return "Android core (root)";
+                      case 1000: return "Android system";
+                      case 1001: return "Phone and mobile radio";
+                      case 1002: return "Bluetooth";
+                      case 1010: return "Wi-Fi";
+                      case 1013: return "Media server";
+                      case 1027: return "NFC";
+                      case 1041: return "Audio server";
+                      case 1047: return "Camera server";
+                      case 2000: return "Shell (adb)";
+                      default: return "Android service " + appId;
+                  }
+              }
+
+              static String compName(String c) {
+                  switch (c.toLowerCase(Locale.US)) {
+                      case "scrn": case "screen": return "Screen";
+                      case "cell": case "cell standby": case "mobile radio": return "Mobile network";
+                      case "idle": return "Phone idle";
+                      case "unacc": case "unaccounted": return "Unaccounted";
+                      case "over": case "over-counted": return "Over-counted";
+                      case "wifi": case "wi-fi": return "Wi-Fi";
+                      case "blue": case "bluetooth": return "Bluetooth";
+                      case "phone": case "phone calls": return "Phone calls";
+                      case "ambi": case "ambient display": return "Always-on display";
+                      case "flashlight": return "Flashlight";
+                      case "camera": return "Camera";
+                      case "memory": return "Memory";
+                      case "gnss": return "GPS";
+                      default: return c.isEmpty() ? c : Character.toUpperCase(c.charAt(0)) + c.substring(1);
+                  }
+              }
+
+              static synchronized String label(Context ctx, List<String> pkgs) {
+                  PackageManager pm = ctx.getPackageManager();
+                  for (String p : pkgs) {
+                      String c = LABELS.get(p);
+                      if (c != null) {
+                          return c;
+                      }
+                      try {
+                          ApplicationInfo ai = pm.getApplicationInfo(p, 0);
+                          CharSequence cs = pm.getApplicationLabel(ai);
+                          if (cs != null && cs.length() > 0) {
+                              LABELS.put(p, cs.toString());
+                              return cs.toString();
+                          }
+                      } catch (Throwable ignored) {
+                      }
+                  }
+                  return pkgs.isEmpty() ? "" : pkgs.get(0);
+              }
+
+              static String userLabel(Env env, int user) {
+                  if (user == 0) {
+                      return "";
+                  }
+                  String n = env.userNames.get(user);
+                  return n == null || n.isEmpty() ? "User " + user : n;
+              }
+
+              // ---------- protection ----------
+
+              private static Set<String> dynamicProtected(Context ctx) {
+                  Set<String> s = new HashSet<>();
+                  s.add(ctx.getPackageName());
+                  try {
+                      String ime = Settings.Secure.getString(ctx.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
+                      if (ime != null && ime.contains("/")) {
+                          s.add(ime.substring(0, ime.indexOf('/')));
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  try {
+                      Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+                      ResolveInfo ri = ctx.getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
+                      if (ri != null && ri.activityInfo != null) {
+                          s.add(ri.activityInfo.packageName);
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  return s;
+              }
+
+              private static boolean isProtected(Set<String> dyn, List<String> pkgs) {
+                  for (String p : pkgs) {
+                      if (PROTECTED.contains(p) || dyn.contains(p) || p.startsWith("com.android.providers.")
+                              || p.startsWith("com.android.inputmethod") || p.startsWith("com.android.internal.")) {
+                          return true;
+                      }
+                  }
+                  return false;
+              }
+
+              // ---------- the list ----------
+
+              static List<Item> rows(Context ctx, Snap cur, Snap base, Env env, Live live, Set<String> restricted) {
+                  ArrayList<Item> out = new ArrayList<>();
+                  Set<String> dyn = dynamicProtected(ctx);
+                  double sum = 0;
+                  for (Map.Entry<String, Double> e : cur.mah.entrySet()) {
+                      String key = e.getKey();
+                      if (cur.hidden.contains(key)) {
+                          continue;
+                      }
+                      double v = e.getValue();
+                      if (base != null) {
+                          Double b = base.mah.get(key);
+                          if (b != null) {
+                              v -= b;
+                          }
+                      }
+                      if (v < 0.005) {
+                          continue;
+                      }
+                      Item it = new Item();
+                      it.key = key;
+                      it.mah = v;
+                      if (key.startsWith("c:")) {
+                          it.kind = 3;
+                          it.title = compName(key.substring(2));
+                      } else {
+                          it.uid = toInt(key.substring(1), -1);
+                          if (it.uid < 0) {
+                              continue;
+                          }
+                          it.user = it.uid / 100000;
+                          int appId = it.uid % 100000;
+                          App a = env.apps.get(it.uid);
+                          it.userLabel = userLabel(env, it.user);
+                          it.running = live.running.contains(it.uid);
+                          Double c = live.cpu.get(it.uid);
+                          it.cpu = c == null ? 0 : c;
+                          if (a != null && !a.pkgs.isEmpty()) {
+                              it.pkgs.addAll(a.pkgs);
+                              it.pkg = a.pkgs.get(0);
+                              it.title = label(ctx, a.pkgs) + (a.pkgs.size() > 1 ? " +" + (a.pkgs.size() - 1) : "");
+                              it.kind = appId < 10000 ? 2 : (a.system ? 1 : 0);
+                          } else {
+                              it.kind = appId < 10000 ? 2 : 1;
+                              it.title = appId < 10000 ? osName(appId) : "App uid " + it.uid;
+                          }
+                          it.canStop = it.kind <= 1 && it.pkg != null && safe(it.pkg) && !isProtected(dyn, it.pkgs);
+                          it.restricted = it.pkg != null && restricted.contains(it.user + ":" + it.pkg);
+                      }
+                      out.add(it);
+                      sum += v;
+                  }
+                  Collections.sort(out, new Comparator<Item>() {
+                      @Override
+                      public int compare(Item a, Item b) {
+                          return Double.compare(b.mah, a.mah);
+                      }
+                  });
+                  for (Item it : out) {
+                      it.pct = sum > 0 ? it.mah * 100.0 / sum : 0;
+                  }
+                  return out;
+              }
+
+              // Sum of everything that is listed (not hidden), used to notice that Android reset its statistics.
+              static double visibleSum(Snap s) {
+                  double t = 0;
+                  for (Map.Entry<String, Double> e : s.mah.entrySet()) {
+                      if (!s.hidden.contains(e.getKey())) {
+                          t += e.getValue();
+                      }
+                  }
+                  return t;
+              }
+
+              // Power of the parts that Android shares between the apps (screen, idle, mobile standby).
+              static String sharedText(Snap cur, Snap base) {
+                  ArrayList<Map.Entry<String, Double>> list = new ArrayList<>();
+                  for (String k : cur.hidden) {
+                      if (!k.startsWith("c:")) {
+                          continue;
+                      }
+                      double v = cur.mah.get(k);
+                      if (base != null && base.mah.get(k) != null) {
+                          v -= base.mah.get(k);
+                      }
+                      if (v >= 0.5) {
+                          list.add(new java.util.AbstractMap.SimpleEntry<String, Double>(k.substring(2), v));
+                      }
+                  }
+                  Collections.sort(list, new Comparator<Map.Entry<String, Double>>() {
+                      @Override
+                      public int compare(Map.Entry<String, Double> a, Map.Entry<String, Double> b) {
+                          return Double.compare(b.getValue(), a.getValue());
+                      }
+                  });
+                  StringBuilder sb = new StringBuilder();
+                  for (int i = 0; i < list.size() && i < 4; i++) {
+                      if (sb.length() > 0) {
+                          sb.append(", ");
+                      }
+                      sb.append(compName(list.get(i).getKey())).append(' ')
+                              .append(String.format(Locale.US, "%.0f mAh", list.get(i).getValue()));
+                  }
+                  return sb.toString();
+              }
+
+              static double total(List<Item> rows) {
+                  double s = 0;
+                  for (Item i : rows) {
+                      s += i.mah;
+                  }
+                  return s;
+              }
+
+              // ---------- actions ----------
+
+              // Force-stops the app (all its packages) in its own user, then checks if it came back.
+              static String stop(Item it, boolean verify) {
+                  if (!it.canStop) {
+                      return "This app is protected and cannot be stopped from here.";
+                  }
+                  StringBuilder c = new StringBuilder();
+                  for (String p : it.pkgs) {
+                      if (safe(p)) {
+                          c.append("am force-stop --user ").append(it.user).append(' ').append(p).append("; ");
+                      }
+                  }
+                  Bg.sh(c.toString(), 15000L);
+                  if (!verify) {
+                      return "Stopped " + it.title;
+                  }
+                  try {
+                      Thread.sleep(900L);
+                  } catch (InterruptedException ignored) {
+                  }
+                  return running(it) ? "Stopped, but Android started it again. Use Keep stopped to block that."
+                          : "Stopped " + it.title;
+              }
+
+              static boolean running(Item it) {
+                  String ps = Bg.sh("ps -A -o USER,NAME 2>/dev/null", 8000L);
+                  if (ps == null) {
+                      return false;
+                  }
+                  for (String line : ps.split("\n")) {
+                      String[] t = line.trim().split("\\s+");
+                      if (t.length < 2 || userToUid(t[0]) != it.uid) {
+                          continue;
+                      }
+                      for (String p : it.pkgs) {
+                          if (t[1].equals(p) || t[1].startsWith(p + ":")) {
+                              return true;
+                          }
+                      }
+                  }
+                  return false;
+              }
+
+              // Blocks (on) or allows again (off) background activity of the app. It is stopped when blocked.
+              static String restrict(Context ctx, SharedPreferences prefs, Item it, boolean on) {
+                  if (it.pkg == null || (on && !it.canStop)) {
+                      return "This app is protected.";
+                  }
+                  String mode = on ? "ignore" : "default";
+                  StringBuilder c = new StringBuilder();
+                  for (String p : it.pkgs) {
+                      if (!safe(p)) {
+                          continue;
+                      }
+                      c.append("cmd appops set --user ").append(it.user).append(' ').append(p)
+                              .append(" RUN_ANY_IN_BACKGROUND ").append(mode).append("; ");
+                      c.append("cmd appops set --user ").append(it.user).append(' ').append(p)
+                              .append(" RUN_IN_BACKGROUND ").append(mode).append("; ");
+                      if (on) {
+                          c.append("am force-stop --user ").append(it.user).append(' ').append(p).append("; ");
+                      }
+                  }
+                  Bg.sh(c.toString(), 15000L);
+                  Set<String> cur = new HashSet<>(prefs.getStringSet("restricted", new HashSet<String>()));
+                  for (String p : it.pkgs) {
+                      if (on) {
+                          cur.add(it.user + ":" + p);
+                      } else {
+                          cur.remove(it.user + ":" + p);
+                      }
+                  }
+                  prefs.edit().putStringSet("restricted", cur).apply();
+                  return on ? "Kept stopped: " + it.title + " cannot run in the background now."
+                          : "Allowed again: " + it.title;
+              }
+
+              // Allows an entry of the saved list again ("<user>:<package>").
+              static void allowAgain(SharedPreferences prefs, String entry) {
+                  int i = entry.indexOf(':');
+                  if (i < 0) {
+                      return;
+                  }
+                  int user = toInt(entry.substring(0, i), 0);
+                  String pkg = entry.substring(i + 1);
+                  if (safe(pkg)) {
+                      Bg.sh("cmd appops set --user " + user + " " + pkg + " RUN_ANY_IN_BACKGROUND default; "
+                              + "cmd appops set --user " + user + " " + pkg + " RUN_IN_BACKGROUND default", 10000L);
+                  }
+                  Set<String> cur = new HashSet<>(prefs.getStringSet("restricted", new HashSet<String>()));
+                  cur.remove(entry);
+                  prefs.edit().putStringSet("restricted", cur).apply();
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/DrainUi.java <<'EOF'
+          package com.example.battmon;
+
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.content.IntentFilter;
+          import android.content.SharedPreferences;
+          import android.graphics.drawable.Drawable;
+          import android.graphics.drawable.GradientDrawable;
+          import android.net.Uri;
+          import android.os.BatteryManager;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.provider.Settings;
+          import android.text.SpannableStringBuilder;
+          import android.text.Spanned;
+          import android.text.style.ForegroundColorSpan;
+          import android.view.LayoutInflater;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.view.ViewOutlineProvider;
+          import android.widget.ImageView;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import androidx.core.graphics.ColorUtils;
+
+          import com.google.android.material.button.MaterialButton;
+          import com.google.android.material.chip.ChipGroup;
+          import com.google.android.material.color.MaterialColors;
+          import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+          import com.google.android.material.progressindicator.LinearProgressIndicator;
+
+          import java.text.SimpleDateFormat;
+          import java.util.ArrayList;
+          import java.util.Collections;
+          import java.util.Date;
+          import java.util.HashSet;
+          import java.util.LinkedHashMap;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.Set;
+          import java.util.concurrent.ConcurrentHashMap;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+
+          // The Drain tab: which apps (all users, including the work profile) use the battery, updated live,
+          // with buttons to stop them. Everything runs only while this tab is open on screen.
+          final class DrainUi {
+
+              private static final int[] PAL = {0xFF4DB6AC, 0xFF7986CB, 0xFFFFB74D, 0xFFE57373, 0xFFBA68C8};
+              private static final int OTHERS = 0xFF90A4AE;
+              private static final int SHOW_FIRST = 25;
+
+              private static final class Holder {
+                  View root;
+                  TextView avatar;
+                  ImageView icon;
+                  TextView name;
+                  TextView sub;
+                  TextView pct;
+                  LinearProgressIndicator bar;
+                  View actions;
+                  MaterialButton stop;
+                  MaterialButton keep;
+                  MaterialButton info;
+                  Drain.Item item;
+              }
+
+              private static final class Result {
+                  List<Drain.Item> rows = new ArrayList<>();
+                  double total;
+                  Drain.Snap cur;
+                  boolean liveMode;
+                  double measured = Double.NaN;
+                  long windowMs;
+                  boolean charging;
+                  String error;
+                  long time;
+                  String shared = "";
+              }
+
+              private final Activity act;
+              private final SharedPreferences prefs;
+              private final Handler handler = new Handler(Looper.getMainLooper());
+              private final ExecutorService scan = Executors.newSingleThreadExecutor();
+              private final ExecutorService actions = Executors.newSingleThreadExecutor();
+              private final ConcurrentHashMap<String, Drawable.ConstantState> icons = new ConcurrentHashMap<>();
+              private final Set<String> noIcon = ConcurrentHashMap.newKeySet();
+              private final LinkedHashMap<String, Holder> holders = new LinkedHashMap<>();
+
+              private final TextView tvBig;
+              private final TextView tvSub;
+              private final TextView tvLegend;
+              private final TextView tvStatus;
+              private final LinearLayout shareBar;
+              private final LinearLayout list;
+              private final ChipGroup chipMode;
+              private final ChipGroup chipFilter;
+              private final MaterialButton btnMore;
+
+              private int gen = 0;
+              private boolean active = false;
+              private volatile int mode = 0;
+              private volatile boolean resetLive = true;
+              private int filter = 0;
+              private boolean showAll = false;
+              private String expanded = null;
+              private Result last = null;
+
+              // Owned by the scan thread.
+              private Drain.Snap base = null;
+              private long baseTime = 0;
+
+              DrainUi(Activity a, SharedPreferences p) {
+                  act = a;
+                  prefs = p;
+                  tvBig = a.findViewById(R.id.tvDrainBig);
+                  tvSub = a.findViewById(R.id.tvDrainSub);
+                  tvLegend = a.findViewById(R.id.tvDrainLegend);
+                  tvStatus = a.findViewById(R.id.tvDrainStatus);
+                  shareBar = a.findViewById(R.id.shareBar);
+                  list = a.findViewById(R.id.drainList);
+                  chipMode = a.findViewById(R.id.chipDrainMode);
+                  chipFilter = a.findViewById(R.id.chipDrainFilter);
+                  btnMore = a.findViewById(R.id.btnDrainMore);
+
+                  GradientDrawable track = new GradientDrawable();
+                  track.setCornerRadius(dp(6));
+                  track.setColor(ColorUtils.setAlphaComponent(
+                          color(com.google.android.material.R.attr.colorOnPrimaryContainer, 0xFF000000), 45));
+                  shareBar.setBackground(track);
+                  shareBar.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
+                  shareBar.setClipToOutline(true);
+
+                  chipMode.setOnCheckedStateChangeListener((g, ids) -> {
+                      mode = g.getCheckedChipId() == R.id.chipDrainLive ? 1 : 0;
+                      resetLive = true;
+                      restart();
+                  });
+                  chipFilter.setOnCheckedStateChangeListener((g, ids) -> {
+                      int id = g.getCheckedChipId();
+                      filter = id == R.id.chipDrainUser ? 1
+                              : (id == R.id.chipDrainSystem ? 2 : (id == R.id.chipDrainWork ? 3 : 0));
+                      if (last != null) {
+                          render(last);
+                      }
+                  });
+                  a.findViewById(R.id.btnDrainReset).setOnClickListener(v -> {
+                      resetLive = true;
+                      if (mode != 1) {
+                          chipMode.check(R.id.chipDrainLive);
+                      } else {
+                          restart();
+                      }
+                  });
+                  btnMore.setOnClickListener(v -> {
+                      showAll = !showAll;
+                      if (last != null) {
+                          render(last);
+                      }
+                  });
+                  a.findViewById(R.id.btnStopAll).setOnClickListener(v -> stopAll());
+                  a.findViewById(R.id.btnKeptList).setOnClickListener(v -> manageKept());
+              }
+
+              // ---------- life cycle (only runs while the tab is visible) ----------
+
+              void start() {
+                  active = true;
+                  gen++;
+                  tick(gen);
+              }
+
+              void stop() {
+                  active = false;
+                  gen++;
+                  handler.removeCallbacksAndMessages(null);
+              }
+
+              void destroy() {
+                  stop();
+                  scan.shutdownNow();
+                  actions.shutdownNow();
+              }
+
+              private void restart() {
+                  if (!active) {
+                      return;
+                  }
+                  gen++;
+                  handler.removeCallbacksAndMessages(null);
+                  tick(gen);
+              }
+
+              private long intervalMs() {
+                  return Math.max(3, Math.min(60, prefs.getInt("drainSec", 10))) * 1000L;
+              }
+
+              private void tick(final int g) {
+                  if (g != gen || !active) {
+                      return;
+                  }
+                  try {
+                      scan.execute(() -> {
+                          Result r;
+                          try {
+                              r = compute();
+                          } catch (Throwable t) {
+                              r = new Result();
+                              r.error = "Could not read the battery statistics.";
+                          }
+                          final Result res = r;
+                          act.runOnUiThread(() -> {
+                              if (g != gen || !active) {
+                                  return;
+                              }
+                              render(res);
+                              handler.postDelayed(() -> tick(g), intervalMs());
+                          });
+                      });
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              // ---------- reading (scan thread) ----------
+
+              private Result compute() {
+                  Result r = new Result();
+                  r.time = System.currentTimeMillis();
+                  if (!Bg.shizukuReady()) {
+                      r.error = "The Drain tab needs Shizuku access. Open the Settings tab and grant it.";
+                      return r;
+                  }
+                  Drain.Env env = Drain.env(false);
+                  Drain.Snap cur = Drain.snapshot(act, prefs);
+                  if (cur.mah.isEmpty()) {
+                      r.error = "Could not read Android's battery statistics on this phone. In Settings, Diagnostics, "
+                              + "tap Copy drain debug data and send it to the developer.";
+                      return r;
+                  }
+                  Drain.Live live = Drain.live();
+                  Set<String> restricted = new HashSet<>(prefs.getStringSet("restricted", new HashSet<String>()));
+                  boolean liveMode = mode == 1;
+                  Drain.Snap use = null;
+                  if (liveMode) {
+                      // A full charge resets Android's statistics; start a new window when that happens.
+                      if (resetLive || base == null || cur.computed + 0.5 < base.computed
+                              || Drain.visibleSum(cur) + 0.5 < Drain.visibleSum(base)) {
+                          base = cur;
+                          baseTime = cur.time;
+                          resetLive = false;
+                      }
+                      use = base;
+                      r.windowMs = cur.time - baseTime;
+                      if (!Double.isNaN(base.chargeMah) && !Double.isNaN(cur.chargeMah)
+                              && base.chargeMah - cur.chargeMah > 0) {
+                          r.measured = base.chargeMah - cur.chargeMah;
+                      }
+                  }
+                  r.liveMode = liveMode;
+                  r.cur = cur;
+                  r.rows = Drain.rows(act, cur, use, env, live, restricted);
+                  r.total = Drain.total(r.rows);
+                  r.shared = Drain.sharedText(cur, use);
+                  try {
+                      Intent bi = act.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+                      r.charging = bi != null && bi.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0;
+                  } catch (Throwable ignored) {
+                  }
+                  int n = 0;
+                  for (Drain.Item it : r.rows) {
+                      if (n++ > 60) {
+                          break;
+                      }
+                      loadIcon(it);
+                  }
+                  return r;
+              }
+
+              private void loadIcon(Drain.Item it) {
+                  if (it.pkg == null || icons.containsKey(it.pkg) || noIcon.contains(it.pkg)) {
+                      return;
+                  }
+                  try {
+                      Drawable d = act.getPackageManager().getApplicationIcon(it.pkg);
+                      Drawable.ConstantState cs = d.getConstantState();
+                      if (cs != null) {
+                          icons.put(it.pkg, cs);
+                          return;
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  noIcon.add(it.pkg);
+              }
+
+              // ---------- drawing (UI thread) ----------
+
+              private int dp(int v) {
+                  return (int) (v * act.getResources().getDisplayMetrics().density);
+              }
+
+              private int color(int attr, int def) {
+                  return MaterialColors.getColor(act, attr, def);
+              }
+
+              private static String fmtMah(double v) {
+                  if (v >= 100) {
+                      return String.format(Locale.US, "%.0f mAh", v);
+                  }
+                  if (v >= 10) {
+                      return String.format(Locale.US, "%.1f mAh", v);
+                  }
+                  return String.format(Locale.US, "%.2f mAh", v);
+              }
+
+              private static String fmtPct(double p) {
+                  if (p >= 10) {
+                      return String.format(Locale.US, "%.0f%%", p);
+                  }
+                  if (p >= 0.1) {
+                      return String.format(Locale.US, "%.1f%%", p);
+                  }
+                  return "<0.1%";
+              }
+
+              private static String kindText(Drain.Item it) {
+                  switch (it.kind) {
+                      case 0: return "User app";
+                      case 1: return "System app";
+                      case 2: return "Android";
+                      default: return "Hardware";
+                  }
+              }
+
+              private boolean passes(Drain.Item it) {
+                  switch (filter) {
+                      case 1: return it.kind == 0;
+                      case 2: return it.kind != 0;
+                      case 3: return it.user != 0 && it.kind <= 1;
+                      default: return true;
+                  }
+              }
+
+              private void render(Result r) {
+                  last = r;
+                  SimpleDateFormat tf = new SimpleDateFormat("HH:mm:ss", Locale.US);
+                  if (r.error != null) {
+                      tvBig.setText("--");
+                      tvSub.setText(r.error);
+                      tvLegend.setText("");
+                      shareBar.removeAllViews();
+                      tvStatus.setText("");
+                      list.removeAllViews();
+                      holders.clear();
+                      btnMore.setVisibility(View.GONE);
+                      return;
+                  }
+
+                  // Header card
+                  tvBig.setText(fmtMah(r.total));
+                  StringBuilder sub = new StringBuilder();
+                  if (r.liveMode) {
+                      long s = r.windowMs / 1000;
+                      sub.append(String.format(Locale.US, "Live window %d:%02d. Android's estimate of what the apps used since it started.",
+                              s / 60, s % 60));
+                      if (!Double.isNaN(r.measured)) {
+                          sub.append(String.format(Locale.US, "\nThe battery gauge measured %.1f mAh drained in the same time.", r.measured));
+                      } else if (r.charging) {
+                          sub.append("\nThe phone is charging, so the gauge shows no net drain.");
+                      }
+                      if (r.total < 0.3 && r.windowMs < 90000L) {
+                          sub.append("\nCollecting data. Keep this tab open for a minute.");
+                      }
+                  } else {
+                      sub.append("Android's estimate since the last full charge.");
+                      if (r.cur != null && r.cur.minDrain > 0) {
+                          sub.append(String.format(Locale.US, "\nThe battery gauge measured %.0f to %.0f mAh drained in that time.",
+                                  r.cur.minDrain, Math.max(r.cur.minDrain, r.cur.maxDrain)));
+                      }
+                  }
+                  if (!r.shared.isEmpty()) {
+                      sub.append("\nAlso used, shared between apps and not in the list: ").append(r.shared).append('.');
+                  }
+                  tvSub.setText(sub.toString());
+                  renderShare(r);
+
+                  // List
+                  ArrayList<Drain.Item> shown = new ArrayList<>();
+                  int matched = 0;
+                  for (Drain.Item it : r.rows) {
+                      if (!passes(it)) {
+                          continue;
+                      }
+                      matched++;
+                      if (showAll || shown.size() < SHOW_FIRST) {
+                          shown.add(it);
+                      }
+                  }
+                  btnMore.setVisibility(matched > SHOW_FIRST ? View.VISIBLE : View.GONE);
+                  btnMore.setText(showAll ? "Show fewer" : "Show all " + matched);
+                  tvStatus.setText(String.format(Locale.US, "%d items, updated %s, every %d s",
+                          matched, tf.format(new Date(r.time)), intervalMs() / 1000));
+
+                  double top = shown.isEmpty() ? 1 : Math.max(0.0001, shown.get(0).pct);
+                  LinkedHashMap<String, Holder> next = new LinkedHashMap<>();
+                  list.removeAllViews();
+                  for (Drain.Item it : shown) {
+                      Holder h = holders.get(it.key);
+                      if (h == null) {
+                          h = newHolder();
+                      }
+                      bind(h, it, top);
+                      list.addView(h.root);
+                      next.put(it.key, h);
+                  }
+                  holders.clear();
+                  holders.putAll(next);
+              }
+
+              private void renderShare(Result r) {
+                  shareBar.removeAllViews();
+                  SpannableStringBuilder sb = new SpannableStringBuilder();
+                  double used = 0;
+                  int n = Math.min(PAL.length, r.rows.size());
+                  for (int k = 0; k < n; k++) {
+                      Drain.Item it = r.rows.get(k);
+                      addSegment(it.pct, PAL[k]);
+                      used += it.pct;
+                      if (sb.length() > 0) {
+                          sb.append("   ");
+                      }
+                      int st = sb.length();
+                      sb.append("\u25CF");
+                      sb.setSpan(new ForegroundColorSpan(PAL[k]), st, st + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                      sb.append(' ').append(it.title).append(' ').append(fmtPct(it.pct));
+                  }
+                  if (used < 99.5 && !r.rows.isEmpty()) {
+                      addSegment(100 - used, OTHERS);
+                      if (sb.length() > 0) {
+                          sb.append("   ");
+                      }
+                      int st = sb.length();
+                      sb.append("\u25CF");
+                      sb.setSpan(new ForegroundColorSpan(OTHERS), st, st + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                      sb.append(" Others ").append(fmtPct(100 - used));
+                  }
+                  tvLegend.setText(sb);
+              }
+
+              private void addSegment(double weight, int color) {
+                  if (weight <= 0) {
+                      return;
+                  }
+                  View v = new View(act);
+                  v.setBackgroundColor(color);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                          ViewGroup.LayoutParams.MATCH_PARENT, (float) weight);
+                  lp.setMarginEnd(dp(1));
+                  shareBar.addView(v, lp);
+              }
+
+              private Holder newHolder() {
+                  final Holder h = new Holder();
+                  h.root = LayoutInflater.from(act).inflate(R.layout.item_drain, list, false);
+                  h.avatar = h.root.findViewById(R.id.tvAvatar);
+                  h.icon = h.root.findViewById(R.id.ivIcon);
+                  h.name = h.root.findViewById(R.id.tvName);
+                  h.sub = h.root.findViewById(R.id.tvSub);
+                  h.pct = h.root.findViewById(R.id.tvPct);
+                  h.bar = h.root.findViewById(R.id.bar);
+                  h.actions = h.root.findViewById(R.id.actions);
+                  h.stop = h.root.findViewById(R.id.btnRowStop);
+                  h.keep = h.root.findViewById(R.id.btnRowKeep);
+                  h.info = h.root.findViewById(R.id.btnRowInfo);
+
+                  GradientDrawable circle = new GradientDrawable();
+                  circle.setShape(GradientDrawable.OVAL);
+                  circle.setColor(color(com.google.android.material.R.attr.colorPrimaryContainer, 0xFFD0BCFF));
+                  h.avatar.setBackground(circle);
+                  h.avatar.setTextColor(color(com.google.android.material.R.attr.colorOnPrimaryContainer, 0xFF21005D));
+
+                  h.root.setOnClickListener(v -> {
+                      String k = h.item == null ? null : h.item.key;
+                      expanded = (k != null && k.equals(expanded)) ? null : k;
+                      for (Holder o : holders.values()) {
+                          o.actions.setVisibility(showActions(o.item) && o.item.key.equals(expanded)
+                                  ? View.VISIBLE : View.GONE);
+                      }
+                  });
+                  h.stop.setOnClickListener(v -> confirmStop(h.item));
+                  h.keep.setOnClickListener(v -> confirmKeep(h.item));
+                  h.info.setOnClickListener(v -> openInfo(h.item));
+                  return h;
+              }
+
+              private static boolean showActions(Drain.Item it) {
+                  return it != null && it.kind <= 1 && it.pkg != null;
+              }
+
+              private void bind(Holder h, Drain.Item it, double top) {
+                  h.item = it;
+                  h.name.setText(it.title);
+
+                  StringBuilder s = new StringBuilder();
+                  if (!it.userLabel.isEmpty()) {
+                      s.append(it.userLabel).append(" - ");
+                  }
+                  s.append(kindText(it)).append(" - ").append(fmtMah(it.mah));
+                  if (it.kind != 3) {
+                      if (it.restricted) {
+                          s.append("\nKept stopped");
+                      } else if (it.cpu >= 1.0) {
+                          s.append(String.format(Locale.US, "\nActive now - %.0f%% CPU", it.cpu));
+                      } else if (it.running) {
+                          s.append("\nRunning in the background");
+                      } else {
+                          s.append("\nNot running");
+                      }
+                  }
+                  h.sub.setText(s.toString());
+
+                  String letter = it.title.isEmpty() ? "?" : it.title.substring(0, 1).toUpperCase(Locale.US);
+                  h.avatar.setText(letter);
+                  Drawable.ConstantState cs = it.pkg == null ? null : icons.get(it.pkg);
+                  if (cs != null) {
+                      h.icon.setImageDrawable(cs.newDrawable().mutate());
+                      h.icon.setVisibility(View.VISIBLE);
+                      h.avatar.setVisibility(View.GONE);
+                  } else {
+                      h.icon.setVisibility(View.GONE);
+                      h.avatar.setVisibility(View.VISIBLE);
+                  }
+
+                  h.pct.setText(fmtPct(it.pct));
+                  int bg;
+                  int fg;
+                  if (it.pct >= 15) {
+                      bg = color(com.google.android.material.R.attr.colorErrorContainer, 0xFFF9DEDC);
+                      fg = color(com.google.android.material.R.attr.colorOnErrorContainer, 0xFF410E0B);
+                  } else if (it.pct >= 5) {
+                      bg = color(com.google.android.material.R.attr.colorTertiaryContainer, 0xFFFFD8E4);
+                      fg = color(com.google.android.material.R.attr.colorOnTertiaryContainer, 0xFF31111D);
+                  } else {
+                      bg = color(com.google.android.material.R.attr.colorSecondaryContainer, 0xFFE8DEF8);
+                      fg = color(com.google.android.material.R.attr.colorOnSecondaryContainer, 0xFF1D192B);
+                  }
+                  GradientDrawable pill = new GradientDrawable();
+                  pill.setCornerRadius(dp(40));
+                  pill.setColor(bg);
+                  h.pct.setBackground(pill);
+                  h.pct.setTextColor(fg);
+
+                  h.bar.setProgressCompat((int) Math.round(Math.min(100.0, it.pct / top * 100.0)), true);
+
+                  boolean act2 = showActions(it);
+                  h.actions.setVisibility(act2 && it.key.equals(expanded) ? View.VISIBLE : View.GONE);
+                  h.stop.setEnabled(it.canStop);
+                  h.keep.setEnabled(it.canStop || it.restricted);
+                  h.keep.setText(it.restricted ? "Allow again" : "Keep stopped");
+              }
+
+              // ---------- actions ----------
+
+              private void toast(String m) {
+                  Toast.makeText(act, m, Toast.LENGTH_LONG).show();
+              }
+
+              private void confirmStop(final Drain.Item it) {
+                  if (it == null || !it.canStop) {
+                      toast("This app is protected and cannot be stopped from here.");
+                      return;
+                  }
+                  if (it.kind == 1) {
+                      new MaterialAlertDialogBuilder(act)
+                              .setTitle("Stop " + it.title + "?")
+                              .setMessage("This is a system app. Stopping it can pause some phone features until it "
+                                      + "starts again. Android restarts important ones by itself.")
+                              .setPositiveButton("Stop", (d, w) -> doStop(it))
+                              .setNegativeButton("Cancel", null)
+                              .show();
+                  } else {
+                      doStop(it);
+                  }
+              }
+
+              private void doStop(final Drain.Item it) {
+                  toast("Stopping " + it.title + "...");
+                  try {
+                      actions.execute(() -> {
+                          final String msg = Drain.stop(it, true);
+                          act.runOnUiThread(() -> {
+                              toast(msg);
+                              restart();
+                          });
+                      });
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private void confirmKeep(final Drain.Item it) {
+                  if (it == null) {
+                      return;
+                  }
+                  if (it.restricted) {
+                      runRestrict(it, false);
+                      return;
+                  }
+                  if (!it.canStop) {
+                      toast("This app is protected.");
+                      return;
+                  }
+                  new MaterialAlertDialogBuilder(act)
+                          .setTitle("Keep " + it.title + " stopped?")
+                          .setMessage("It is stopped now and blocked from running in the background (the same as "
+                                  + "Restricted in Android's battery settings). Its notifications may be late or missing. "
+                                  + "You can allow it again here at any time.")
+                          .setPositiveButton("Keep stopped", (d, w) -> runRestrict(it, true))
+                          .setNegativeButton("Cancel", null)
+                          .show();
+              }
+
+              private void runRestrict(final Drain.Item it, final boolean on) {
+                  try {
+                      actions.execute(() -> {
+                          final String msg = Drain.restrict(act, prefs, it, on);
+                          act.runOnUiThread(() -> {
+                              toast(msg);
+                              restart();
+                          });
+                      });
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private void openInfo(Drain.Item it) {
+                  if (it == null || it.pkg == null) {
+                      return;
+                  }
+                  if (it.user != 0) {
+                      toast("This app lives in another profile. Open that profile's Settings > Apps to see it.");
+                      return;
+                  }
+                  try {
+                      act.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                              Uri.parse("package:" + it.pkg)));
+                  } catch (Throwable t) {
+                      toast("Could not open the app page");
+                  }
+              }
+
+              private void stopAll() {
+                  if (last == null || last.rows == null) {
+                      toast("Wait for the first update.");
+                      return;
+                  }
+                  final ArrayList<Drain.Item> cand = new ArrayList<>();
+                  for (Drain.Item it : last.rows) {
+                      if (it.kind == 0 && it.canStop && it.running && !it.restricted && it.pct >= 1.0) {
+                          cand.add(it);
+                      }
+                  }
+                  if (cand.isEmpty()) {
+                      toast("No running user apps use 1% or more of the drain.");
+                      return;
+                  }
+                  String[] names = new String[cand.size()];
+                  final boolean[] checked = new boolean[cand.size()];
+                  for (int k = 0; k < names.length; k++) {
+                      Drain.Item it = cand.get(k);
+                      names[k] = it.title + (it.userLabel.isEmpty() ? "" : " (" + it.userLabel + ")")
+                              + "  " + fmtPct(it.pct);
+                      checked[k] = true;
+                  }
+                  new MaterialAlertDialogBuilder(act)
+                          .setTitle("Stop these apps?")
+                          .setMultiChoiceItems(names, checked, (d, which, isChecked) -> checked[which] = isChecked)
+                          .setPositiveButton("Stop selected", (d, w) -> {
+                              final ArrayList<Drain.Item> pick = new ArrayList<>();
+                              for (int k = 0; k < checked.length; k++) {
+                                  if (checked[k]) {
+                                      pick.add(cand.get(k));
+                                  }
+                              }
+                              if (pick.isEmpty()) {
+                                  return;
+                              }
+                              toast("Stopping " + pick.size() + " apps...");
+                              try {
+                                  actions.execute(() -> {
+                                      for (Drain.Item it : pick) {
+                                          Drain.stop(it, false);
+                                      }
+                                      act.runOnUiThread(() -> {
+                                          toast("Stopped " + pick.size() + " apps");
+                                          restart();
+                                      });
+                                  });
+                              } catch (Throwable ignored) {
+                              }
+                          })
+                          .setNegativeButton("Cancel", null)
+                          .show();
+              }
+
+              private void manageKept() {
+                  Set<String> set = prefs.getStringSet("restricted", new HashSet<String>());
+                  final ArrayList<String> entries = new ArrayList<>(set);
+                  Collections.sort(entries);
+                  if (entries.isEmpty()) {
+                      toast("No apps are kept stopped.");
+                      return;
+                  }
+                  String[] names = new String[entries.size()];
+                  final boolean[] checked = new boolean[entries.size()];
+                  for (int k = 0; k < names.length; k++) {
+                      String e = entries.get(k);
+                      int i = e.indexOf(':');
+                      String user = i > 0 ? e.substring(0, i) : "0";
+                      String pkg = i > 0 ? e.substring(i + 1) : e;
+                      names[k] = Drain.label(act, Collections.singletonList(pkg))
+                              + ("0".equals(user) ? "" : " (user " + user + ")");
+                  }
+                  new MaterialAlertDialogBuilder(act)
+                          .setTitle("Apps kept stopped")
+                          .setMultiChoiceItems(names, checked, (d, which, isChecked) -> checked[which] = isChecked)
+                          .setPositiveButton("Allow selected", (d, w) -> {
+                              final ArrayList<String> pick = new ArrayList<>();
+                              for (int k = 0; k < checked.length; k++) {
+                                  if (checked[k]) {
+                                      pick.add(entries.get(k));
+                                  }
+                              }
+                              if (pick.isEmpty()) {
+                                  return;
+                              }
+                              try {
+                                  actions.execute(() -> {
+                                      for (String e : pick) {
+                                          Drain.allowAgain(prefs, e);
+                                      }
+                                      act.runOnUiThread(() -> {
+                                          toast("Allowed " + pick.size() + " apps again");
+                                          restart();
+                                      });
+                                  });
+                              } catch (Throwable ignored) {
+                              }
+                          })
+                          .setNegativeButton("Close", null)
+                          .show();
               }
           }
           EOF
