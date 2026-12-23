@@ -207,6 +207,159 @@ jobs:
           </adaptive-icon>
           EOF
 
+          cat > app/src/main/res/layout/item_kv.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="2dp"
+              android:layout_marginBottom="2dp"
+              android:background="@drawable/bg_kv_row"
+              android:gravity="center_vertical"
+              android:minHeight="52dp"
+              android:orientation="horizontal"
+              android:paddingStart="16dp"
+              android:paddingTop="10dp"
+              android:paddingEnd="16dp"
+              android:paddingBottom="10dp">
+
+              <TextView
+                  android:id="@+id/tvKey"
+                  android:layout_width="0dp"
+                  android:layout_height="wrap_content"
+                  android:layout_weight="1"
+                  android:textAppearance="?attr/textAppearanceBodyMedium"
+                  android:textColor="?attr/colorOnSurfaceVariant" />
+
+              <TextView
+                  android:id="@+id/tvVal"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginStart="12dp"
+                  android:textAppearance="?attr/textAppearanceTitleSmall"
+                  android:textColor="?attr/colorOnSurface"
+                  android:textStyle="bold" />
+          </LinearLayout>
+          EOF
+
+          cat > app/src/main/res/drawable/bg_kv_row.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <solid android:color="?attr/colorSurfaceContainerHighest" />
+              <corners android:radius="18dp" />
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/bg_nav_bar.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <solid android:color="?attr/colorSurfaceContainerHigh" />
+              <corners android:radius="32dp" />
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/bg_nav_selected.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android"
+              android:shape="rectangle">
+              <solid android:color="?attr/colorSecondaryContainer" />
+              <corners android:radius="26dp" />
+          </shape>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_nav_live.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M11,21h-1l1,-7H7.5c-0.88,0 -0.33,-0.75 -0.31,-0.78C8.48,10.94 10.42,7.54 13.01,3h1l-1,7h3.51c0.4,0 0.62,0.19 0.4,0.66C12.97,17.55 11,21 11,21z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_nav_drain.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M15.67,4H14V2h-4v2H8.33C7.6,4 7,4.6 7,5.33v15.33C7,21.4 7.6,22 8.33,22h7.33c0.74,0 1.34,-0.6 1.34,-1.33V5.33C17,4.6 16.4,4 15.67,4zM13,18h-2v-2h2V18zM13,14h-2V9h2V14z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_nav_chart.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M3.5,18.49l6,-6.01 4,4L22,6.92l-1.41,-1.41 -7.09,7.97 -4,-4L2,16.99z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_nav_cool.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M22,11h-4.17l3.24,-3.24 -1.41,-1.42L15,11h-2V9l4.66,-4.66 -1.42,-1.41L13,6.17V2h-2v4.17L7.76,2.93 6.34,4.34 11,9v2H9L4.34,6.34 2.93,7.76 6.17,11H2v2h4.17l-3.24,3.24 1.41,1.42L9,13h2v2l-4.66,4.66 1.42,1.41L11,17.83V22h2v-4.17l3.24,3.24 1.42,-1.41L13,15v-2h2l4.66,4.66 1.41,-1.42L17.83,13H22z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_nav_history.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M13,3c-4.97,0 -9,4.03 -9,9H1l3.89,3.89 0.07,0.14L9,12H6c0,-3.87 3.13,-7 7,-7s7,3.13 7,7 -3.13,7 -7,7c-1.93,0 -3.68,-0.79 -4.94,-2.06l-1.42,1.42C8.27,19.99 10.51,21 13,21c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zM12,8v5l4.28,2.54 0.72,-1.21 -3.5,-2.08V8H12z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_nav_settings.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_refresh.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M17.65,6.35C16.2,4.9 14.21,4 12,4c-4.42,0 -7.99,3.58 -7.99,8s3.57,8 7.99,8c3.73,0 6.84,-2.55 7.73,-6h-2.08c-0.82,2.33 -3.04,4 -5.65,4 -3.31,0 -6,-2.69 -6,-6s2.69,-6 6,-6c1.66,0 3.14,0.69 4.22,1.78L13,11h7V4l-2.35,2.35z" />
+          </vector>
+          EOF
+
           cat > app/src/main/res/layout/item_drain.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -357,69 +510,49 @@ jobs:
               android:background="?attr/colorSurface"
               android:orientation="vertical">
 
-              <TextView
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:paddingStart="20dp"
-                  android:paddingTop="40dp"
-                  android:text="@string/app_name"
-                  android:textAppearance="?attr/textAppearanceHeadlineMedium"
-                  android:textColor="?attr/colorOnSurface" />
-
-              <TextView
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:paddingStart="20dp"
-                  android:text="by Danidu"
-                  android:textAppearance="?attr/textAppearanceLabelLarge"
-                  android:textColor="?attr/colorPrimary" />
-
-              <TextView
-                  android:id="@+id/tvTime"
-                  android:layout_width="wrap_content"
-                  android:layout_height="wrap_content"
-                  android:paddingStart="20dp"
-                  android:paddingBottom="8dp"
-                  android:textAppearance="?attr/textAppearanceBodyMedium"
-                  android:textColor="?attr/colorOnSurfaceVariant" />
-
-              <com.google.android.material.tabs.TabLayout
-                  android:id="@+id/tabs"
+              <LinearLayout
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:background="?attr/colorSurface"
-                  app:tabMode="scrollable">
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal"
+                  android:paddingStart="24dp"
+                  android:paddingTop="44dp"
+                  android:paddingEnd="16dp"
+                  android:paddingBottom="4dp">
 
-                  <com.google.android.material.tabs.TabItem
-                      android:layout_width="wrap_content"
+                  <LinearLayout
+                      android:layout_width="0dp"
                       android:layout_height="wrap_content"
-                      android:text="Live" />
+                      android:layout_weight="1"
+                      android:orientation="vertical">
 
-                  <com.google.android.material.tabs.TabItem
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="Drain" />
+                      <TextView
+                          android:id="@+id/tvAppTitle"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="oppo battmon"
+                          android:textColor="?attr/colorOnSurface"
+                          android:textSize="32sp"
+                          android:textStyle="bold" />
 
-                  <com.google.android.material.tabs.TabItem
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="Chart" />
+                      <TextView
+                          android:id="@+id/tvTime"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:text="by Danidu"
+                          android:textAppearance="?attr/textAppearanceBodyMedium"
+                          android:textColor="?attr/colorOnSurfaceVariant" />
+                  </LinearLayout>
 
-                  <com.google.android.material.tabs.TabItem
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="Cool" />
-
-                  <com.google.android.material.tabs.TabItem
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="History" />
-
-                  <com.google.android.material.tabs.TabItem
-                      android:layout_width="wrap_content"
-                      android:layout_height="wrap_content"
-                      android:text="Settings" />
-              </com.google.android.material.tabs.TabLayout>
+                  <ImageButton
+                      android:id="@+id/btnRefresh"
+                      android:layout_width="48dp"
+                      android:layout_height="48dp"
+                      android:background="@drawable/bg_nav_selected"
+                      android:contentDescription="Refresh"
+                      android:src="@drawable/ic_refresh"
+                      app:tint="?attr/colorOnSecondaryContainer" />
+              </LinearLayout>
 
               <FrameLayout
                   android:layout_width="match_parent"
@@ -485,6 +618,17 @@ jobs:
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Battery"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
                           <LinearLayout
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
@@ -498,7 +642,7 @@ jobs:
                                   android:layout_height="wrap_content"
                                   android:layout_margin="4dp"
                                   app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                                  app:cardCornerRadius="24dp">
+                                  app:cardCornerRadius="28dp">
 
                                   <LinearLayout
                                       android:layout_width="match_parent"
@@ -518,7 +662,7 @@ jobs:
                                           android:layout_width="wrap_content"
                                           android:layout_height="wrap_content"
                                           android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                                          android:textColor="?attr/colorOnSurface" />
+                                          android:textColor="?attr/colorPrimary" />
                                   </LinearLayout>
                               </com.google.android.material.card.MaterialCardView>
 
@@ -529,7 +673,7 @@ jobs:
                                   android:layout_height="wrap_content"
                                   android:layout_margin="4dp"
                                   app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                                  app:cardCornerRadius="24dp">
+                                  app:cardCornerRadius="28dp">
 
                                   <LinearLayout
                                       android:layout_width="match_parent"
@@ -549,7 +693,7 @@ jobs:
                                           android:layout_width="wrap_content"
                                           android:layout_height="wrap_content"
                                           android:textAppearance="?attr/textAppearanceTitleMedium"
-                                          android:textColor="?attr/colorOnSurface" />
+                                          android:textColor="?attr/colorPrimary" />
                                   </LinearLayout>
                               </com.google.android.material.card.MaterialCardView>
 
@@ -568,7 +712,7 @@ jobs:
                                   android:layout_height="wrap_content"
                                   android:layout_margin="4dp"
                                   app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                                  app:cardCornerRadius="24dp">
+                                  app:cardCornerRadius="28dp">
 
                                   <LinearLayout
                                       android:layout_width="match_parent"
@@ -588,7 +732,7 @@ jobs:
                                           android:layout_width="wrap_content"
                                           android:layout_height="wrap_content"
                                           android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                                          android:textColor="?attr/colorOnSurface" />
+                                          android:textColor="?attr/colorPrimary" />
                                   </LinearLayout>
                               </com.google.android.material.card.MaterialCardView>
 
@@ -599,7 +743,7 @@ jobs:
                                   android:layout_height="wrap_content"
                                   android:layout_margin="4dp"
                                   app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                                  app:cardCornerRadius="24dp">
+                                  app:cardCornerRadius="28dp">
 
                                   <LinearLayout
                                       android:layout_width="match_parent"
@@ -619,7 +763,7 @@ jobs:
                                           android:layout_width="wrap_content"
                                           android:layout_height="wrap_content"
                                           android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                                          android:textColor="?attr/colorOnSurface" />
+                                          android:textColor="?attr/colorPrimary" />
                                   </LinearLayout>
                               </com.google.android.material.card.MaterialCardView>
 
@@ -633,7 +777,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -653,9 +797,20 @@ jobs:
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
                                       android:textAppearance="?attr/textAppearanceTitleMedium"
-                                      android:textColor="?attr/colorOnSurface" />
+                                      android:textColor="?attr/colorPrimary" />
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Source"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
 
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
@@ -663,7 +818,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -683,7 +838,7 @@ jobs:
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
                                       android:textAppearance="?attr/textAppearanceTitleMedium"
-                                      android:textColor="?attr/colorOnSurface" />
+                                      android:textColor="?attr/colorPrimary" />
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
@@ -693,7 +848,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -713,9 +868,20 @@ jobs:
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
                                       android:textAppearance="?attr/textAppearanceTitleMedium"
-                                      android:textColor="?attr/colorOnSurface" />
+                                      android:textColor="?attr/colorPrimary" />
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Sessions"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
 
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
@@ -723,7 +889,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -894,6 +1060,13 @@ jobs:
                               android:layout_height="wrap_content"
                               android:text="Work" />
 
+                          <com.google.android.material.chip.Chip
+                              android:id="@+id/chipDrainBg"
+                              style="@style/Widget.Material3.Chip.Filter"
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:text="Background" />
+
                           </com.google.android.material.chip.ChipGroup>
 
                           <TextView
@@ -935,7 +1108,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -946,7 +1119,7 @@ jobs:
                                   <TextView
                                       android:layout_width="wrap_content"
                                       android:layout_height="wrap_content"
-                                      android:text="Stop running apps"
+                                      android:text="Stop apps"
                                       android:textAppearance="?attr/textAppearanceTitleMedium"
                                       android:textColor="?attr/colorOnSurface" />
 
@@ -958,6 +1131,12 @@ jobs:
                                       android:text="Tap an app above to stop it, or keep it stopped so it cannot run in the background. The buttons here handle many apps at once."
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnStopBg"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Stop all background apps" />
 
                                   <com.google.android.material.button.MaterialButton
                                       android:id="@+id/btnStopAll"
@@ -981,7 +1160,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1021,6 +1200,17 @@ jobs:
                           android:layout_height="wrap_content"
                           android:orientation="vertical"
                           android:padding="12dp">
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Live chart"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
 
                           <com.google.android.material.chip.ChipGroup
                               android:id="@+id/chipGroup"
@@ -1066,7 +1256,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <com.example.battmon.ChartView
                                   android:id="@+id/chart"
@@ -1104,7 +1294,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorPrimaryContainer"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1136,13 +1326,73 @@ jobs:
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Sensors"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Temperature sensors"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <LinearLayout
+                                      android:id="@+id/thermalList"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:orientation="vertical"
+                                      android:paddingTop="8dp" />
+
+                                  <TextView
+                                      android:id="@+id/tvThermalSrc"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      android:textAppearance="?attr/textAppearanceBodySmall"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Cool down"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1247,13 +1497,24 @@ jobs:
                           android:orientation="vertical"
                           android:padding="12dp">
 
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Health"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1293,13 +1554,24 @@ jobs:
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Chargers"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1325,13 +1597,24 @@ jobs:
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="History"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1380,13 +1663,24 @@ jobs:
                           android:orientation="vertical"
                           android:padding="12dp">
 
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Display"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1424,7 +1718,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1493,7 +1787,108 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:layout_width="wrap_content"
+                                      android:layout_height="wrap_content"
+                                      android:text="Colours"
+                                      android:textAppearance="?attr/textAppearanceTitleMedium"
+                                      android:textColor="?attr/colorOnSurface" />
+
+                                  <TextView
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="4dp"
+                                      android:text="System colours follow your wallpaper (Android 12 and newer). Or pick a fixed colour."
+                                      android:textAppearance="?attr/textAppearanceBodySmall"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.chip.ChipGroup
+                                      android:id="@+id/chipColor"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      app:selectionRequired="true"
+                                      app:singleSelection="true">
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipColor0"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content" android:checked="true"
+                                          android:text="System" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipColor1"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="App green" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipColor2"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Teal" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipColor3"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Blue" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipColor4"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Purple" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipColor5"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Orange" />
+
+                                      <com.google.android.material.chip.Chip
+                                          android:id="@+id/chipColor6"
+                                          style="@style/Widget.Material3.Chip.Filter"
+                                          android:layout_width="wrap_content"
+                                          android:layout_height="wrap_content"
+                                          android:text="Rose" />
+
+                                  </com.google.android.material.chip.ChipGroup>
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Shizuku"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1538,7 +1933,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1607,7 +2002,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1647,13 +2042,24 @@ jobs:
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Alerts and logging"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1701,7 +2107,7 @@ jobs:
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1741,13 +2147,24 @@ jobs:
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="Screen and drain"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
                               android:layout_margin="4dp"
                               app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
+                              app:cardCornerRadius="28dp">
 
                               <LinearLayout
                                   android:layout_width="match_parent"
@@ -1794,42 +2211,223 @@ jobs:
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
-                          <com.google.android.material.card.MaterialCardView
-                              style="?attr/materialCardViewFilledStyle"
+                          <TextView
+                              android:id="@+id/tvEnd"
                               android:layout_width="match_parent"
                               android:layout_height="wrap_content"
-                              android:layout_margin="4dp"
-                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
-                              app:cardCornerRadius="24dp">
-
-                              <LinearLayout
-                                  android:layout_width="match_parent"
-                                  android:layout_height="wrap_content"
-                                  android:orientation="vertical"
-                                  android:padding="16dp">
-
-                                  <TextView
-                                      android:layout_width="wrap_content"
-                                      android:layout_height="wrap_content"
-                                      android:text="About"
-                                      android:textAppearance="?attr/textAppearanceTitleMedium"
-                                      android:textColor="?attr/colorOnSurface" />
-
-                                  <TextView
-                                      android:layout_width="wrap_content"
-                                      android:layout_height="wrap_content"
-                                      android:paddingTop="4dp"
-                                      android:text="OPPO Battmon v4.0
-                                  Developed by Danidu"
-                                      android:textAppearance="?attr/textAppearanceBodyMedium"
-                                      android:textColor="?attr/colorOnSurfaceVariant" />
-                              </LinearLayout>
-                          </com.google.android.material.card.MaterialCardView>
-
+                              android:gravity="center"
+                              android:paddingStart="12dp"
+                              android:paddingTop="28dp"
+                              android:paddingEnd="12dp"
+                              android:paddingBottom="28dp"
+                              android:text="v4.0&#10;Made with 🤎 and 🖥️.&#10;Developed by Danidu."
+                              android:textAppearance="?attr/textAppearanceBodyMedium"
+                              android:textColor="?attr/colorOnSurfaceVariant" />
                       </LinearLayout>
                   </ScrollView>
 
               </FrameLayout>
+
+              <LinearLayout
+                  android:id="@+id/navBar"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginStart="14dp"
+                  android:layout_marginTop="4dp"
+                  android:layout_marginEnd="14dp"
+                  android:layout_marginBottom="2dp"
+                  android:background="@drawable/bg_nav_bar"
+                  android:elevation="6dp"
+                  android:gravity="center"
+                  android:orientation="horizontal"
+                  android:padding="6dp">
+
+                  <LinearLayout
+                      android:id="@+id/navLive"
+                      android:layout_width="0dp"
+                      android:layout_height="52dp"
+                      android:layout_weight="1"
+                      android:clickable="true"
+                      android:focusable="true"
+                      android:gravity="center"
+                      android:orientation="horizontal"
+                      android:paddingStart="6dp"
+                      android:paddingEnd="6dp">
+
+                      <ImageView
+                          android:id="@+id/navLiveIcon"
+                          android:layout_width="24dp"
+                          android:layout_height="24dp"
+                          android:contentDescription="Live"
+                          android:src="@drawable/ic_nav_live" />
+
+                      <TextView
+                          android:id="@+id/navLiveLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:text="Live"
+                          android:textColor="?attr/colorOnSecondaryContainer"
+                          android:textSize="13sp"
+                          android:textStyle="bold"
+                          android:visibility="gone" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:id="@+id/navDrain"
+                      android:layout_width="0dp"
+                      android:layout_height="52dp"
+                      android:layout_weight="1"
+                      android:clickable="true"
+                      android:focusable="true"
+                      android:gravity="center"
+                      android:orientation="horizontal"
+                      android:paddingStart="6dp"
+                      android:paddingEnd="6dp">
+
+                      <ImageView
+                          android:id="@+id/navDrainIcon"
+                          android:layout_width="24dp"
+                          android:layout_height="24dp"
+                          android:contentDescription="Drain"
+                          android:src="@drawable/ic_nav_drain" />
+
+                      <TextView
+                          android:id="@+id/navDrainLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:text="Drain"
+                          android:textColor="?attr/colorOnSecondaryContainer"
+                          android:textSize="13sp"
+                          android:textStyle="bold"
+                          android:visibility="gone" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:id="@+id/navChart"
+                      android:layout_width="0dp"
+                      android:layout_height="52dp"
+                      android:layout_weight="1"
+                      android:clickable="true"
+                      android:focusable="true"
+                      android:gravity="center"
+                      android:orientation="horizontal"
+                      android:paddingStart="6dp"
+                      android:paddingEnd="6dp">
+
+                      <ImageView
+                          android:id="@+id/navChartIcon"
+                          android:layout_width="24dp"
+                          android:layout_height="24dp"
+                          android:contentDescription="Chart"
+                          android:src="@drawable/ic_nav_chart" />
+
+                      <TextView
+                          android:id="@+id/navChartLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:text="Chart"
+                          android:textColor="?attr/colorOnSecondaryContainer"
+                          android:textSize="13sp"
+                          android:textStyle="bold"
+                          android:visibility="gone" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:id="@+id/navCool"
+                      android:layout_width="0dp"
+                      android:layout_height="52dp"
+                      android:layout_weight="1"
+                      android:clickable="true"
+                      android:focusable="true"
+                      android:gravity="center"
+                      android:orientation="horizontal"
+                      android:paddingStart="6dp"
+                      android:paddingEnd="6dp">
+
+                      <ImageView
+                          android:id="@+id/navCoolIcon"
+                          android:layout_width="24dp"
+                          android:layout_height="24dp"
+                          android:contentDescription="Cool"
+                          android:src="@drawable/ic_nav_cool" />
+
+                      <TextView
+                          android:id="@+id/navCoolLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:text="Cool"
+                          android:textColor="?attr/colorOnSecondaryContainer"
+                          android:textSize="13sp"
+                          android:textStyle="bold"
+                          android:visibility="gone" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:id="@+id/navHistory"
+                      android:layout_width="0dp"
+                      android:layout_height="52dp"
+                      android:layout_weight="1"
+                      android:clickable="true"
+                      android:focusable="true"
+                      android:gravity="center"
+                      android:orientation="horizontal"
+                      android:paddingStart="6dp"
+                      android:paddingEnd="6dp">
+
+                      <ImageView
+                          android:id="@+id/navHistoryIcon"
+                          android:layout_width="24dp"
+                          android:layout_height="24dp"
+                          android:contentDescription="History"
+                          android:src="@drawable/ic_nav_history" />
+
+                      <TextView
+                          android:id="@+id/navHistoryLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:text="History"
+                          android:textColor="?attr/colorOnSecondaryContainer"
+                          android:textSize="13sp"
+                          android:textStyle="bold"
+                          android:visibility="gone" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:id="@+id/navSettings"
+                      android:layout_width="0dp"
+                      android:layout_height="52dp"
+                      android:layout_weight="1"
+                      android:clickable="true"
+                      android:focusable="true"
+                      android:gravity="center"
+                      android:orientation="horizontal"
+                      android:paddingStart="6dp"
+                      android:paddingEnd="6dp">
+
+                      <ImageView
+                          android:id="@+id/navSettingsIcon"
+                          android:layout_width="24dp"
+                          android:layout_height="24dp"
+                          android:contentDescription="Settings"
+                          android:src="@drawable/ic_nav_settings" />
+
+                      <TextView
+                          android:id="@+id/navSettingsLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:text="Settings"
+                          android:textColor="?attr/colorOnSecondaryContainer"
+                          android:textSize="13sp"
+                          android:textStyle="bold"
+                          android:visibility="gone" />
+                  </LinearLayout>
+              </LinearLayout>
 
               <TextView
                   android:layout_width="match_parent"
@@ -2025,7 +2623,15 @@ jobs:
           import com.google.android.material.color.MaterialColors;
           import com.google.android.material.progressindicator.LinearProgressIndicator;
           import com.google.android.material.slider.Slider;
-          import com.google.android.material.tabs.TabLayout;
+          import android.animation.ObjectAnimator;
+          import android.graphics.Typeface;
+          import android.text.SpannableString;
+          import android.text.Spanned;
+          import android.text.style.ForegroundColorSpan;
+          import android.transition.TransitionManager;
+          import android.view.animation.DecelerateInterpolator;
+          import android.widget.ImageView;
+          import com.google.android.material.color.DynamicColorsOptions;
 
           import java.io.BufferedReader;
           import java.io.InputStreamReader;
@@ -2113,11 +2719,36 @@ jobs:
               private View pageLive, pageDrain, pageChart, pageCool, pageHistory, pageSettings;
               private View[] pages;
               private DrainUi drainUi;
+              private LinearLayout thermalList;
+              private TextView tvThermalSrc;
+              private volatile Thermal.Result thermalRes = null;
+              private volatile long thermalAt = 0;
+              private volatile boolean thermalBusy = false;
+              private View[] navItems;
+              private ImageView[] navIcons;
+              private TextView[] navLabels;
               private int curTab = 0;
               private boolean resumed = false;
 
               private final Shizuku.OnRequestPermissionResultListener permListener =
                       (requestCode, grantResult) -> runOnUiThread(() -> tvShizuku.setText(shizukuStatus()));
+
+              // Seed colours for the fixed palettes (colorMode 2 and up).
+              private static final int[] SEEDS = {0xFF00897B, 0xFF1E88E5, 0xFF8E24AA, 0xFFF4511E, 0xFFD81B60};
+
+              // colorMode: 0 = system dynamic colours, 1 = the app's own green, 2.. = a fixed seed colour.
+              private void applyColors() {
+                  int cm = prefs.getInt("colorMode", 0);
+                  try {
+                      if (cm == 0) {
+                          DynamicColors.applyToActivityIfAvailable(this);
+                      } else if (cm >= 2 && cm - 2 < SEEDS.length) {
+                          DynamicColors.applyToActivityIfAvailable(this,
+                                  new DynamicColorsOptions.Builder().setContentBasedSource(SEEDS[cm - 2]).build());
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
 
               @Override
               protected void onCreate(Bundle savedInstanceState) {
@@ -2127,7 +2758,7 @@ jobs:
                           ? AppCompatDelegate.MODE_NIGHT_NO
                           : (themeMode >= 2 ? AppCompatDelegate.MODE_NIGHT_YES
                           : AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
-                  DynamicColors.applyToActivityIfAvailable(this);
+                  applyColors();
                   if (themeMode == 3) {
                       getTheme().applyStyle(R.style.ThemeOverlay_Battmon_Amoled, true);
                   }
@@ -2189,43 +2820,24 @@ jobs:
                   int text = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFFCCCCCC);
                   chart.setColors(primary, grid, text);
 
-                  TabLayout tabs = findViewById(R.id.tabs);
-                  tabs.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
-                      @Override
-                      public void onTabSelected(TabLayout.Tab tab) {
-                          int p = tab.getPosition();
-                          curTab = p;
-                          for (int k = 0; k < pages.length; k++) {
-                              pages[k].setVisibility(k == p ? View.VISIBLE : View.GONE);
-                          }
-                          if (p == 1 && resumed) {
-                              drainUi.start();
-                          } else {
-                              drainUi.stop();
-                          }
-                          if (p == 4) {
-                              refreshHistory();
-                              refreshHealth();
-                          }
-                      }
-
-                      @Override
-                      public void onTabUnselected(TabLayout.Tab tab) {
-                      }
-
-                      @Override
-                      public void onTabReselected(TabLayout.Tab tab) {
+                  buildHeader();
+                  buildNav();
+                  thermalList = findViewById(R.id.thermalList);
+                  tvThermalSrc = findViewById(R.id.tvThermalSrc);
+                  findViewById(R.id.btnRefresh).setOnClickListener(v -> {
+                      ObjectAnimator.ofFloat(v, "rotation", 0f, 360f).setDuration(500).start();
+                      gen++;
+                      loop(gen);
+                      thermalAt = 0;
+                      if (curTab == 1) {
+                          drainUi.refresh();
                       }
                   });
-
                   int startTab = prefs.getInt("startTab", 0);
                   if (startTab > 0) {
                       prefs.edit().remove("startTab").apply();
-                      TabLayout.Tab st = tabs.getTabAt(startTab);
-                      if (st != null) {
-                          st.select();
-                      }
                   }
+                  selectTab(startTab >= 0 && startTab < pages.length ? startTab : 0);
 
                   chipGroup.setOnCheckedStateChangeListener((group, ids) -> {
                       int id = group.getCheckedChipId();
@@ -2267,6 +2879,25 @@ jobs:
                               : (id == R.id.chipThemeDark ? 2 : (id == R.id.chipThemeAmoled ? 3 : 0));
                       if (m != prefs.getInt("themeMode", 0)) {
                           prefs.edit().putInt("themeMode", m).putInt("startTab", 5).apply();
+                          recreate();
+                      }
+                  });
+
+                  ChipGroup chipColor = findViewById(R.id.chipColor);
+                  int colorMode = Math.max(0, Math.min(6, prefs.getInt("colorMode", 0)));
+                  int[] colorIds = {R.id.chipColor0, R.id.chipColor1, R.id.chipColor2, R.id.chipColor3,
+                          R.id.chipColor4, R.id.chipColor5, R.id.chipColor6};
+                  chipColor.check(colorIds[colorMode]);
+                  chipColor.setOnCheckedStateChangeListener((group, ids) -> {
+                      int id = group.getCheckedChipId();
+                      int m = 0;
+                      for (int k = 0; k < colorIds.length; k++) {
+                          if (colorIds[k] == id) {
+                              m = k;
+                          }
+                      }
+                      if (m != prefs.getInt("colorMode", 0)) {
+                          prefs.edit().putInt("colorMode", m).putInt("startTab", 5).apply();
                           recreate();
                       }
                   });
@@ -2416,6 +3047,113 @@ jobs:
                   refreshCoolButton();
                   if (coolActive) {
                       tvCoolStatus.setText("Cool-down is active. Open this tab when the phone is cool, or tap Stop and restore.");
+                  }
+              }
+
+              private void buildHeader() {
+                  TextView t = findViewById(R.id.tvAppTitle);
+                  int primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF2E7D32);
+                  SpannableString ss = new SpannableString("oppo battmon");
+                  ss.setSpan(new ForegroundColorSpan(primary), 5, ss.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                  t.setText(ss);
+              }
+
+              private static final int[] NAV_IDS = {R.id.navLive, R.id.navDrain, R.id.navChart, R.id.navCool,
+                      R.id.navHistory, R.id.navSettings};
+              private static final int[] NAV_ICON_IDS = {R.id.navLiveIcon, R.id.navDrainIcon, R.id.navChartIcon,
+                      R.id.navCoolIcon, R.id.navHistoryIcon, R.id.navSettingsIcon};
+              private static final int[] NAV_LABEL_IDS = {R.id.navLiveLabel, R.id.navDrainLabel, R.id.navChartLabel,
+                      R.id.navCoolLabel, R.id.navHistoryLabel, R.id.navSettingsLabel};
+
+              private void buildNav() {
+                  navItems = new View[NAV_IDS.length];
+                  navIcons = new ImageView[NAV_IDS.length];
+                  navLabels = new TextView[NAV_IDS.length];
+                  for (int k = 0; k < NAV_IDS.length; k++) {
+                      final int idx = k;
+                      navItems[k] = findViewById(NAV_IDS[k]);
+                      navIcons[k] = findViewById(NAV_ICON_IDS[k]);
+                      navLabels[k] = findViewById(NAV_LABEL_IDS[k]);
+                      navItems[k].setOnClickListener(v -> selectTab(idx));
+                  }
+              }
+
+              // Shows one page and highlights its item in the floating bottom bar.
+              private void selectTab(int p) {
+                  curTab = p;
+                  for (int k = 0; k < pages.length; k++) {
+                      pages[k].setVisibility(k == p ? View.VISIBLE : View.GONE);
+                  }
+                  try {
+                      TransitionManager.beginDelayedTransition((android.view.ViewGroup) findViewById(R.id.navBar));
+                  } catch (Throwable ignored) {
+                  }
+                  int onSel = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSecondaryContainer, 0xFF000000);
+                  int off = MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFF888888);
+                  float d = getResources().getDisplayMetrics().density;
+                  for (int k = 0; k < navItems.length; k++) {
+                      boolean sel = k == p;
+                      LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) navItems[k].getLayoutParams();
+                      lp.weight = sel ? 2.3f : 1f;
+                      navItems[k].setLayoutParams(lp);
+                      navItems[k].setBackgroundResource(sel ? R.drawable.bg_nav_selected : 0);
+                      navLabels[k].setVisibility(sel ? View.VISIBLE : View.GONE);
+                      navIcons[k].setColorFilter(sel ? onSel : off);
+                  }
+                  if (p == 1 && resumed) {
+                      drainUi.start();
+                  } else {
+                      drainUi.stop();
+                  }
+                  if (p == 3) {
+                      thermalAt = 0;
+                  }
+                  if (p == 4) {
+                      refreshHistory();
+                      refreshHealth();
+                  }
+              }
+
+              // Reads real sensors in the background: every 4 s on the Cool tab, otherwise every 10 s.
+              private void maybeReadThermal() {
+                  long every = curTab == 3 ? 4000L : 10000L;
+                  if (thermalBusy || System.currentTimeMillis() - thermalAt < every) {
+                      return;
+                  }
+                  thermalBusy = true;
+                  final boolean sh = shizukuReady();
+                  try {
+                      heavy.execute(() -> {
+                          Thermal.Result r = null;
+                          try {
+                              r = Thermal.read(getApplicationContext(), sh);
+                          } catch (Throwable ignored) {
+                          }
+                          final Thermal.Result res = r;
+                          thermalAt = System.currentTimeMillis();
+                          thermalBusy = false;
+                          runOnUiThread(() -> {
+                              if (res == null) {
+                                  return;
+                              }
+                              thermalRes = res;
+                              showThermal(res);
+                          });
+                      });
+                  } catch (Throwable t) {
+                      thermalBusy = false;
+                  }
+              }
+
+              private void showThermal(Thermal.Result r) {
+                  tvThermal.setText(Thermal.summary(r));
+                  if (thermalList != null) {
+                      ArrayList<String[]> rows = new ArrayList<>(Thermal.rows(r));
+                      if (rows.isEmpty()) {
+                          rows.add(new String[]{"No sensors readable", "grant Shizuku", "warn"});
+                      }
+                      Ui.rows(this, thermalList, rows);
+                      tvThermalSrc.setText("Source: " + r.source + ". Updates every few seconds while this tab is open.");
                   }
               }
 
@@ -3115,13 +3853,16 @@ jobs:
                   lastTempC = s.tempC;
                   tvSession.setText(Sessions.liveText(this));
 
-                  tvTime.setText(new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
+                  tvTime.setText("by Danidu  -  " + new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
+                  maybeReadThermal();
                   tvStatus.setText(s.state + " - " + s.powerLabel);
                   tvWatts.setText(String.format(Locale.US, "%.1f W", s.watts));
                   progress.setProgressCompat(Math.max(0, Math.min(100, s.pct)), true);
                   tvLevel.setText(s.pct < 0 ? "Battery ?" : String.format(Locale.US, "Battery %d%%", s.pct));
                   tvTemp.setText(String.format(Locale.US, "%.1f C", s.tempC));
-                  tvThermal.setText(s.thermal);
+                  Thermal.Result tr = thermalRes;
+                  tvThermal.setText(tr != null ? Thermal.summary(tr) : s.thermal);
+                  tvTemp.setTextColor(Ui.tempColor(s.tempC, MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF2E7D32)));
                   tvCurrent.setText(String.format(Locale.US, "%.2f A", s.ma / 1000.0));
                   tvVoltage.setText(String.format(Locale.US, "%.2f V", s.packMv / 1000.0));
                   cardCharger.setVisibility(s.charging ? View.VISIBLE : View.GONE);
@@ -3135,7 +3876,7 @@ jobs:
 
                   tvCoolTemp.setText(String.format(Locale.US, "%.1f C", s.tempC));
                   tvCoolInfo.setText(String.format(Locale.US, "Thermal: %s\nTarget: %.1f C%s",
-                          s.thermal, COOL_TARGET_C,
+                          tr != null ? Thermal.summary(tr) : s.thermal, COOL_TARGET_C,
                           s.charging ? "\nThe charger is connected. Unplug it for the fastest cooling." : ""));
 
                   // Auto-restore once the battery is cool enough (after a short minimum run time).
@@ -3886,6 +4627,8 @@ jobs:
               static final class Live {
                   final HashMap<Integer, Double> cpu = new HashMap<>();
                   final HashSet<Integer> running = new HashSet<>();
+                  // most important state of any process of the app (see Item.state)
+                  final HashMap<Integer, Integer> state = new HashMap<>();
                   boolean ok;
               }
 
@@ -3905,6 +4648,8 @@ jobs:
                   boolean running;
                   boolean canStop;
                   boolean restricted;
+                  // 0 foreground, 1 visible, 2 foreground service / perceptible, 3 background service, 4 cached, -1 unknown
+                  int state = -1;
               }
 
               // ---------- shell commands ----------
@@ -3919,7 +4664,10 @@ jobs:
                               + "pm list packages -3 -U --user $u 2>/dev/null | sed \"s/^/3 $u /\"; "
                               + "pm list packages -s -U --user $u 2>/dev/null | sed \"s/^/s $u /\"; done";
               private static final String CMD_LIVE =
-                      "dumpsys cpuinfo 2>/dev/null | head -n 90; echo @@PS@@; ps -A -o PID,USER,NAME 2>/dev/null";
+                      "dumpsys cpuinfo 2>/dev/null | head -n 90; echo @@PS@@; ps -A -o PID,USER,NAME 2>/dev/null; "
+                              + "echo @@ACT@@; dumpsys activity processes 2>/dev/null | grep -E '(PERS|Proc) *# *[0-9]+:' | head -n 500";
+              private static final Pattern ACT_RE = Pattern.compile(
+                      "#\\s*\\d+:\\s+([a-z]+)\\S*\\s+.*?\\b(\\d+):([^\\s/]+)/(u\\d+[ais]\\d+|\\d+)\\b");
 
               private static final Pattern USER_RE = Pattern.compile("UserInfo\\{(\\d+):([^:}]*)");
               private static final Pattern PKG_RE = Pattern.compile("^([3s]) (\\d+) package:(\\S+) uid:(\\d+)");
@@ -4270,15 +5018,58 @@ jobs:
 
               // ---------- what is running and using CPU right now ----------
 
+              // Importance from the process list label of "dumpsys activity processes".
+              static int stateFromLabel(String l) {
+                  switch (l) {
+                      case "ntv": case "sys": case "pers": case "psvc": case "fore":
+                          return 0;
+                      case "vis":
+                          return 1;
+                      case "prcp": case "prcl": case "bkup":
+                          return 2;
+                      case "hvy": case "svc": case "svcb":
+                          return 3;
+                      default:
+                          return 4;
+                  }
+              }
+
+              // Same idea from oom_score_adj (used only if the process list could not be read).
+              static int stateFromAdj(int adj) {
+                  if (adj <= 0) {
+                      return 0;
+                  }
+                  if (adj <= 100) {
+                      return 1;
+                  }
+                  if (adj <= 300) {
+                      return 2;
+                  }
+                  return (adj <= 500 || adj == 800) ? 3 : 4;
+              }
+
+              static String stateText(int st) {
+                  switch (st) {
+                      case 0: return "Foreground";
+                      case 1: return "Visible";
+                      case 2: return "Foreground service";
+                      case 3: return "Background service";
+                      case 4: return "Cached in background";
+                      default: return "";
+                  }
+              }
+
               static Live live() {
                   Live l = new Live();
-                  String out = Bg.sh(CMD_LIVE, 12000L);
+                  String out = Bg.sh(CMD_LIVE, 15000L);
                   if (out == null) {
                       return l;
                   }
-                  int cut = out.indexOf("@@PS@@");
-                  String cpuPart = cut < 0 ? out : out.substring(0, cut);
-                  String psPart = cut < 0 ? "" : out.substring(cut + 6);
+                  int c1 = out.indexOf("@@PS@@");
+                  int c2 = out.indexOf("@@ACT@@");
+                  String cpuPart = c1 < 0 ? out : out.substring(0, c1);
+                  String psPart = c1 < 0 ? "" : out.substring(c1 + 6, c2 < 0 ? out.length() : Math.max(c1 + 6, c2));
+                  String actPart = c2 < 0 ? "" : out.substring(c2 + 7);
                   HashMap<Integer, Integer> pidUid = new HashMap<>();
                   for (String line : psPart.split("\n")) {
                       String[] t = line.trim().split("\\s+");
@@ -4304,6 +5095,54 @@ jobs:
                       }
                       Double old = l.cpu.get(uid);
                       l.cpu.put(uid, old == null ? pct : old + pct);
+                  }
+                  for (String line : actPart.split("\n")) {
+                      Matcher m = ACT_RE.matcher(line);
+                      if (!m.find()) {
+                          continue;
+                      }
+                      int uid = uidFromToken(m.group(4));
+                      if (uid < 0) {
+                          continue;
+                      }
+                      int st = stateFromLabel(m.group(1));
+                      Integer old = l.state.get(uid);
+                      if (old == null || st < old) {
+                          l.state.put(uid, st);
+                      }
+                      l.running.add(uid);
+                  }
+                  if (l.state.isEmpty() && !pidUid.isEmpty()) {
+                      // Fallback: read oom_score_adj of the app processes.
+                      StringBuilder pids = new StringBuilder();
+                      HashMap<Integer, Integer> appPid = new HashMap<>();
+                      for (Map.Entry<Integer, Integer> e : pidUid.entrySet()) {
+                          if (e.getValue() >= 10000 && e.getKey() > 0) {
+                              pids.append(e.getKey()).append(' ');
+                              appPid.put(e.getKey(), e.getValue());
+                          }
+                      }
+                      if (pids.length() > 0) {
+                          String adj = Bg.sh("for p in " + pids + "; do echo \"$p $(cat /proc/$p/oom_score_adj 2>/dev/null)\"; done", 12000L);
+                          if (adj != null) {
+                              for (String line : adj.split("\n")) {
+                                  String[] t = line.trim().split("\\s+");
+                                  if (t.length < 2) {
+                                      continue;
+                                  }
+                                  Integer uid = appPid.get(toInt(t[0], -1));
+                                  int a = toInt(t[1], Integer.MIN_VALUE);
+                                  if (uid == null || a == Integer.MIN_VALUE) {
+                                      continue;
+                                  }
+                                  int st = stateFromAdj(a);
+                                  Integer old = l.state.get(uid);
+                                  if (old == null || st < old) {
+                                      l.state.put(uid, st);
+                                  }
+                              }
+                          }
+                      }
                   }
                   l.ok = !pidUid.isEmpty();
                   return l;
@@ -4411,6 +5250,35 @@ jobs:
 
               // ---------- the list ----------
 
+              private static Item appItem(Context ctx, int uid, double mah, Env env, Live live, Set<String> restricted,
+                                          Set<String> dyn) {
+                  Item it = new Item();
+                  it.key = "u" + uid;
+                  it.uid = uid;
+                  it.mah = mah;
+                  it.user = uid / 100000;
+                  int appId = uid % 100000;
+                  App a = env.apps.get(uid);
+                  it.userLabel = userLabel(env, it.user);
+                  it.running = live.running.contains(uid);
+                  Double c = live.cpu.get(uid);
+                  it.cpu = c == null ? 0 : c;
+                  Integer st = live.state.get(uid);
+                  it.state = st == null ? -1 : st;
+                  if (a != null && !a.pkgs.isEmpty()) {
+                      it.pkgs.addAll(a.pkgs);
+                      it.pkg = a.pkgs.get(0);
+                      it.title = label(ctx, a.pkgs) + (a.pkgs.size() > 1 ? " +" + (a.pkgs.size() - 1) : "");
+                      it.kind = appId < 10000 ? 2 : (a.system ? 1 : 0);
+                  } else {
+                      it.kind = appId < 10000 ? 2 : 1;
+                      it.title = appId < 10000 ? osName(appId) : "App uid " + uid;
+                  }
+                  it.canStop = it.kind <= 1 && it.pkg != null && safe(it.pkg) && !isProtected(dyn, it.pkgs);
+                  it.restricted = it.pkg != null && restricted.contains(it.user + ":" + it.pkg);
+                  return it;
+              }
+
               static List<Item> rows(Context ctx, Snap cur, Snap base, Env env, Live live, Set<String> restricted) {
                   ArrayList<Item> out = new ArrayList<>();
                   Set<String> dyn = dynamicProtected(ctx);
@@ -4430,35 +5298,19 @@ jobs:
                       if (v < 0.005) {
                           continue;
                       }
-                      Item it = new Item();
-                      it.key = key;
-                      it.mah = v;
+                      Item it;
                       if (key.startsWith("c:")) {
+                          it = new Item();
+                          it.key = key;
+                          it.mah = v;
                           it.kind = 3;
                           it.title = compName(key.substring(2));
                       } else {
-                          it.uid = toInt(key.substring(1), -1);
-                          if (it.uid < 0) {
+                          int uid = toInt(key.substring(1), -1);
+                          if (uid < 0) {
                               continue;
                           }
-                          it.user = it.uid / 100000;
-                          int appId = it.uid % 100000;
-                          App a = env.apps.get(it.uid);
-                          it.userLabel = userLabel(env, it.user);
-                          it.running = live.running.contains(it.uid);
-                          Double c = live.cpu.get(it.uid);
-                          it.cpu = c == null ? 0 : c;
-                          if (a != null && !a.pkgs.isEmpty()) {
-                              it.pkgs.addAll(a.pkgs);
-                              it.pkg = a.pkgs.get(0);
-                              it.title = label(ctx, a.pkgs) + (a.pkgs.size() > 1 ? " +" + (a.pkgs.size() - 1) : "");
-                              it.kind = appId < 10000 ? 2 : (a.system ? 1 : 0);
-                          } else {
-                              it.kind = appId < 10000 ? 2 : 1;
-                              it.title = appId < 10000 ? osName(appId) : "App uid " + it.uid;
-                          }
-                          it.canStop = it.kind <= 1 && it.pkg != null && safe(it.pkg) && !isProtected(dyn, it.pkgs);
-                          it.restricted = it.pkg != null && restricted.contains(it.user + ":" + it.pkg);
+                          it = appItem(ctx, uid, v, env, live, restricted, dyn);
                       }
                       out.add(it);
                       sum += v;
@@ -4472,6 +5324,41 @@ jobs:
                   for (Item it : out) {
                       it.pct = sum > 0 ? it.mah * 100.0 / sum : 0;
                   }
+                  return out;
+              }
+
+              // Apps that are running in the background right now (services or cached), also those with
+              // no measurable drain. Foreground, visible and foreground-service apps are left out.
+              static List<Item> background(Context ctx, Snap cur, Snap base, Env env, Live live, Set<String> restricted,
+                                           List<Item> rows) {
+                  HashMap<String, Item> byKey = new HashMap<>();
+                  for (Item r : rows) {
+                      byKey.put(r.key, r);
+                  }
+                  Set<String> dyn = dynamicProtected(ctx);
+                  ArrayList<Item> out = new ArrayList<>();
+                  for (Integer uid : live.running) {
+                      if (uid < 10000 || !env.apps.containsKey(uid)) {
+                          continue;
+                      }
+                      Integer st = live.state.get(uid);
+                      if (st != null && st < 3) {
+                          continue;
+                      }
+                      Item known = byKey.get("u" + uid);
+                      Item it = known != null ? known : appItem(ctx, uid, 0, env, live, restricted, dyn);
+                      if (it.kind > 1) {
+                          continue;
+                      }
+                      out.add(it);
+                  }
+                  Collections.sort(out, new Comparator<Item>() {
+                      @Override
+                      public int compare(Item a, Item b) {
+                          int c = Double.compare(b.mah, a.mah);
+                          return c != 0 ? c : Double.compare(b.cpu, a.cpu);
+                      }
+                  });
                   return out;
               }
 
@@ -4585,11 +5472,13 @@ jobs:
                               .append(" RUN_ANY_IN_BACKGROUND ").append(mode).append("; ");
                       c.append("cmd appops set --user ").append(it.user).append(' ').append(p)
                               .append(" RUN_IN_BACKGROUND ").append(mode).append("; ");
+                      c.append("am set-standby-bucket --user ").append(it.user).append(' ').append(p)
+                              .append(on ? " restricted; " : " working_set; ");
                       if (on) {
                           c.append("am force-stop --user ").append(it.user).append(' ').append(p).append("; ");
                       }
                   }
-                  Bg.sh(c.toString(), 15000L);
+                  Bg.sh(c.toString(), 20000L);
                   Set<String> cur = new HashSet<>(prefs.getStringSet("restricted", new HashSet<String>()));
                   for (String p : it.pkgs) {
                       if (on) {
@@ -4613,7 +5502,8 @@ jobs:
                   String pkg = entry.substring(i + 1);
                   if (safe(pkg)) {
                       Bg.sh("cmd appops set --user " + user + " " + pkg + " RUN_ANY_IN_BACKGROUND default; "
-                              + "cmd appops set --user " + user + " " + pkg + " RUN_IN_BACKGROUND default", 10000L);
+                              + "cmd appops set --user " + user + " " + pkg + " RUN_IN_BACKGROUND default; "
+                              + "am set-standby-bucket --user " + user + " " + pkg + " working_set", 10000L);
                   }
                   Set<String> cur = new HashSet<>(prefs.getStringSet("restricted", new HashSet<String>()));
                   cur.remove(entry);
@@ -4694,6 +5584,7 @@ jobs:
 
               private static final class Result {
                   List<Drain.Item> rows = new ArrayList<>();
+                  List<Drain.Item> bg = new ArrayList<>();
                   double total;
                   Drain.Snap cur;
                   boolean liveMode;
@@ -4766,7 +5657,7 @@ jobs:
                   chipFilter.setOnCheckedStateChangeListener((g, ids) -> {
                       int id = g.getCheckedChipId();
                       filter = id == R.id.chipDrainUser ? 1
-                              : (id == R.id.chipDrainSystem ? 2 : (id == R.id.chipDrainWork ? 3 : 0));
+                              : (id == R.id.chipDrainSystem ? 2 : (id == R.id.chipDrainWork ? 3 : (id == R.id.chipDrainBg ? 4 : 0)));
                       if (last != null) {
                           render(last);
                       }
@@ -4786,6 +5677,7 @@ jobs:
                       }
                   });
                   a.findViewById(R.id.btnStopAll).setOnClickListener(v -> stopAll());
+                  a.findViewById(R.id.btnStopBg).setOnClickListener(v -> stopBackground());
                   a.findViewById(R.id.btnKeptList).setOnClickListener(v -> manageKept());
               }
 
@@ -4816,6 +5708,11 @@ jobs:
                   gen++;
                   handler.removeCallbacksAndMessages(null);
                   tick(gen);
+              }
+
+              // Reads again right now (the refresh button in the header).
+              void refresh() {
+                  restart();
               }
 
               private long intervalMs() {
@@ -4886,6 +5783,7 @@ jobs:
                   r.liveMode = liveMode;
                   r.cur = cur;
                   r.rows = Drain.rows(act, cur, use, env, live, restricted);
+                  r.bg = Drain.background(act, cur, use, env, live, restricted, r.rows);
                   r.total = Drain.total(r.rows);
                   r.shared = Drain.sharedText(cur, use);
                   try {
@@ -4895,6 +5793,13 @@ jobs:
                   }
                   int n = 0;
                   for (Drain.Item it : r.rows) {
+                      if (n++ > 60) {
+                          break;
+                      }
+                      loadIcon(it);
+                  }
+                  n = 0;
+                  for (Drain.Item it : r.bg) {
                       if (n++ > 60) {
                           break;
                       }
@@ -4963,6 +5868,7 @@ jobs:
                       case 1: return it.kind == 0;
                       case 2: return it.kind != 0;
                       case 3: return it.user != 0 && it.kind <= 1;
+                      case 4: return true;
                       default: return true;
                   }
               }
@@ -5013,7 +5919,7 @@ jobs:
                   // List
                   ArrayList<Drain.Item> shown = new ArrayList<>();
                   int matched = 0;
-                  for (Drain.Item it : r.rows) {
+                  for (Drain.Item it : (filter == 4 ? r.bg : r.rows)) {
                       if (!passes(it)) {
                           continue;
                       }
@@ -5024,7 +5930,9 @@ jobs:
                   }
                   btnMore.setVisibility(matched > SHOW_FIRST ? View.VISIBLE : View.GONE);
                   btnMore.setText(showAll ? "Show fewer" : "Show all " + matched);
-                  tvStatus.setText(String.format(Locale.US, "%d items, updated %s, every %d s",
+                  tvStatus.setText(String.format(Locale.US, filter == 4
+                                  ? "%d apps running in the background, updated %s, every %d s"
+                                  : "%d items, updated %s, every %d s",
                           matched, tf.format(new Date(r.time)), intervalMs() / 1000));
 
                   double top = shown.isEmpty() ? 1 : Math.max(0.0001, shown.get(0).pct);
@@ -5135,6 +6043,11 @@ jobs:
                   if (it.kind != 3) {
                       if (it.restricted) {
                           s.append("\nKept stopped");
+                      } else if (it.state >= 0) {
+                          s.append('\n').append(Drain.stateText(it.state));
+                          if (it.cpu >= 1.0) {
+                              s.append(String.format(Locale.US, " - %.0f%% CPU", it.cpu));
+                          }
                       } else if (it.cpu >= 1.0) {
                           s.append(String.format(Locale.US, "\nActive now - %.0f%% CPU", it.cpu));
                       } else if (it.running) {
@@ -5326,6 +6239,69 @@ jobs:
                           })
                           .setNegativeButton("Cancel", null)
                           .show();
+              }
+
+              // Stops everything that runs in the background (services and cached apps), after a check list.
+              private void stopBackground() {
+                  if (last == null || last.bg == null) {
+                      toast("Wait for the first update.");
+                      return;
+                  }
+                  final ArrayList<Drain.Item> cand = new ArrayList<>();
+                  for (Drain.Item it : last.bg) {
+                      if (it.kind == 0 && it.canStop && !it.restricted) {
+                          cand.add(it);
+                      }
+                  }
+                  if (cand.isEmpty()) {
+                      toast("No stoppable apps are running in the background.");
+                      return;
+                  }
+                  String[] names = new String[cand.size()];
+                  final boolean[] checked = new boolean[cand.size()];
+                  for (int k = 0; k < names.length; k++) {
+                      Drain.Item it = cand.get(k);
+                      names[k] = it.title + (it.userLabel.isEmpty() ? "" : " (" + it.userLabel + ")")
+                              + "  " + (it.state == 3 ? "service" : (it.state == 4 ? "cached" : "bg"))
+                              + (it.pct >= 0.05 ? "  " + fmtPct(it.pct) : "");
+                      checked[k] = true;
+                  }
+                  new MaterialAlertDialogBuilder(act)
+                          .setTitle("Stop " + cand.size() + " background apps?")
+                          .setMultiChoiceItems(names, checked, (d, which, isChecked) -> checked[which] = isChecked)
+                          .setPositiveButton("Stop selected", (d, w) -> runBg(cand, checked, false))
+                          .setNeutralButton("Stop and keep stopped", (d, w) -> runBg(cand, checked, true))
+                          .setNegativeButton("Cancel", null)
+                          .show();
+              }
+
+              private void runBg(final List<Drain.Item> cand, final boolean[] checked, final boolean keep) {
+                  final ArrayList<Drain.Item> pick = new ArrayList<>();
+                  for (int k = 0; k < checked.length; k++) {
+                      if (checked[k]) {
+                          pick.add(cand.get(k));
+                      }
+                  }
+                  if (pick.isEmpty()) {
+                      return;
+                  }
+                  toast("Stopping " + pick.size() + " apps...");
+                  try {
+                      actions.execute(() -> {
+                          for (Drain.Item it : pick) {
+                              if (keep) {
+                                  Drain.restrict(act, prefs, it, true);
+                              } else {
+                                  Drain.stop(it, false);
+                              }
+                          }
+                          act.runOnUiThread(() -> {
+                              toast((keep ? "Stopped and restricted " : "Stopped ") + pick.size() + " apps");
+                              restart();
+                          });
+                      });
+                  } catch (Throwable ignored) {
+                  }
               }
 
               private void manageKept() {
@@ -6375,6 +7351,377 @@ jobs:
                   r.state = p.getString("l_state", "");
                   r.plugName = p.getString("l_plug", "");
                   return r;
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/Thermal.java <<'EOF'
+          package com.example.battmon;
+
+          import android.content.Context;
+          import android.os.Build;
+          import android.os.PowerManager;
+
+          import java.util.ArrayList;
+          import java.util.LinkedHashMap;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.Map;
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          // Real temperatures and thermal state. Android's own "thermal status" often stays at 0 on OPPO
+          // phones, so with Shizuku this also reads the thermal service and the kernel thermal zones.
+          final class Thermal {
+              private Thermal() {
+              }
+
+              static final class Result {
+                  int status = -1;
+                  double headroom = Double.NaN;
+                  // friendly name -> highest temperature in C, in display order
+                  final LinkedHashMap<String, Double> temps = new LinkedHashMap<>();
+                  String source = "";
+                  long time;
+
+                  double cpu() {
+                      Double v = temps.get("CPU");
+                      return v == null ? Double.NaN : v;
+                  }
+              }
+
+              private static final String CMD =
+                      "dumpsys thermalservice 2>/dev/null | head -n 400; echo @@ZONES@@; "
+                              + "for z in /sys/class/thermal/thermal_zone*; do t=$(cat $z/type 2>/dev/null); "
+                              + "v=$(cat $z/temp 2>/dev/null); [ -n \"$v\" ] && echo \"$t=$v\"; done";
+
+              private static final Pattern TEMP_RE = Pattern.compile(
+                      "Temperature\\{mValue=(-?[0-9.]+), mType=(\\d+), mName=([^,}]+), mStatus=(\\d+)\\}");
+              private static final Pattern STATUS_RE = Pattern.compile("Thermal Status:\\s*(\\d)");
+
+              // Display order of the groups.
+              private static final String[] ORDER = {"Battery", "CPU", "GPU", "Body (skin)", "Modem", "Power IC",
+                      "USB port", "Memory", "Display", "Camera", "Wi-Fi", "DSP / NPU", "Other"};
+
+              static String statusName(int s) {
+                  switch (s) {
+                      case 0: return "None";
+                      case 1: return "Light";
+                      case 2: return "Moderate";
+                      case 3: return "Severe";
+                      case 4: return "Critical";
+                      case 5: return "Emergency";
+                      case 6: return "Shutdown";
+                      default: return "Unknown";
+                  }
+              }
+
+              // Groups a sensor name into something readable (null = not a temperature we want to show).
+              static String group(String raw) {
+                  String n = raw.toLowerCase(Locale.US);
+                  if (n.contains("vbat") || n.contains("ibat") || n.contains("bcl") || n.contains("soc")
+                          && !n.contains("therm")) {
+                      return null;
+                  }
+                  if (n.contains("batt") || n.equals("bat")) {
+                      return "Battery";
+                  }
+                  if (n.contains("gpu")) {
+                      return "GPU";
+                  }
+                  if (n.contains("cpu") || n.contains("apc") || n.contains("kryo") || n.contains("cluster")
+                          || n.contains("big") || n.contains("little")) {
+                      return "CPU";
+                  }
+                  if (n.contains("skin") || n.contains("quiet") || n.contains("xo-therm") || n.contains("xo_therm")
+                          || n.contains("shell") || n.contains("back") || n.contains("front")) {
+                      return "Body (skin)";
+                  }
+                  if (n.contains("pa-therm") || n.contains("pa_therm") || n.contains("modem") || n.contains("mdm")
+                          || n.contains("mdmss") || n.contains("qmi")) {
+                      return "Modem";
+                  }
+                  if (n.contains("usb")) {
+                      return "USB port";
+                  }
+                  if (n.contains("pmic") || n.contains("pmi") || n.startsWith("pm") || n.contains("pm8")) {
+                      return "Power IC";
+                  }
+                  if (n.contains("ddr") || n.contains("mem")) {
+                      return "Memory";
+                  }
+                  if (n.contains("display") || n.contains("lcd") || n.contains("panel")) {
+                      return "Display";
+                  }
+                  if (n.contains("cam")) {
+                      return "Camera";
+                  }
+                  if (n.contains("wlan") || n.contains("wifi")) {
+                      return "Wi-Fi";
+                  }
+                  if (n.contains("nsp") || n.contains("npu") || n.contains("dsp") || n.contains("cdsp")
+                          || n.contains("adsp")) {
+                      return "DSP / NPU";
+                  }
+                  return "Other";
+              }
+
+              private static double normalize(double v) {
+                  double a = Math.abs(v);
+                  if (a >= 1000) {
+                      return v / 1000.0;
+                  }
+                  if (a >= 200) {
+                      return v / 10.0;
+                  }
+                  return v;
+              }
+
+              private static void put(Result r, String name, double c) {
+                  if (Double.isNaN(c) || c < 5 || c > 130) {
+                      return;
+                  }
+                  String g = group(name);
+                  if (g == null) {
+                      return;
+                  }
+                  Double old = r.temps.get(g);
+                  if (old == null || c > old) {
+                      r.temps.put(g, c);
+                  }
+              }
+
+              // Parses the output of CMD. Public for tests.
+              static Result parse(String out) {
+                  Result r = new Result();
+                  r.time = System.currentTimeMillis();
+                  if (out == null) {
+                      return r;
+                  }
+                  int cut = out.indexOf("@@ZONES@@");
+                  String svc = cut < 0 ? out : out.substring(0, cut);
+                  String zones = cut < 0 ? "" : out.substring(cut + 9);
+
+                  Matcher sm = STATUS_RE.matcher(svc);
+                  if (sm.find()) {
+                      try {
+                          r.status = Integer.parseInt(sm.group(1));
+                      } catch (Exception ignored) {
+                      }
+                  }
+                  // Prefer the live HAL list, otherwise the cached one.
+                  ArrayList<String[]> hal = new ArrayList<>();
+                  ArrayList<String[]> cached = new ArrayList<>();
+                  int sec = 0;
+                  for (String line : svc.split("\n")) {
+                      String t = line.trim();
+                      if (t.startsWith("Current temperatures from HAL")) {
+                          sec = 1;
+                          continue;
+                      }
+                      if (t.startsWith("Cached temperatures")) {
+                          sec = 2;
+                          continue;
+                      }
+                      if (t.startsWith("Current cooling devices") || t.startsWith("Temperature static thresholds")
+                              || t.startsWith("HAL Ready") || t.startsWith("HAL connection")) {
+                          sec = 0;
+                          continue;
+                      }
+                      Matcher m = TEMP_RE.matcher(t);
+                      if (m.find() && sec != 0) {
+                          (sec == 1 ? hal : cached).add(new String[]{m.group(3), m.group(1)});
+                      }
+                  }
+                  ArrayList<String[]> use = hal.isEmpty() ? cached : hal;
+                  for (String[] e : use) {
+                      try {
+                          put(r, e[0], Double.parseDouble(e[1]));
+                      } catch (Exception ignored) {
+                      }
+                  }
+                  if (!use.isEmpty()) {
+                      r.source = "thermal service";
+                  }
+                  int zoneCount = 0;
+                  for (String line : zones.split("\n")) {
+                      int eq = line.indexOf('=');
+                      if (eq < 0) {
+                          continue;
+                      }
+                      String name = line.substring(0, eq).trim();
+                      try {
+                          put(r, name, normalize(Double.parseDouble(line.substring(eq + 1).trim())));
+                          zoneCount++;
+                      } catch (Exception ignored) {
+                      }
+                  }
+                  if (zoneCount > 0) {
+                      r.source = r.source.isEmpty() ? "kernel thermal zones" : r.source + " + kernel zones";
+                  }
+
+                  // Sort into display order.
+                  LinkedHashMap<String, Double> sorted = new LinkedHashMap<>();
+                  for (String g : ORDER) {
+                      Double v = r.temps.get(g);
+                      if (v != null) {
+                          sorted.put(g, v);
+                      }
+                  }
+                  r.temps.clear();
+                  r.temps.putAll(sorted);
+                  return r;
+              }
+
+              static Result read(Context ctx, boolean shell) {
+                  Result r;
+                  if (shell) {
+                      r = parse(Bg.sh(CMD, 12000L));
+                  } else {
+                      r = new Result();
+                      r.time = System.currentTimeMillis();
+                  }
+                  try {
+                      PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+                      if (Build.VERSION.SDK_INT >= 29) {
+                          r.status = Math.max(r.status, pm.getCurrentThermalStatus());
+                      }
+                      if (Build.VERSION.SDK_INT >= 30) {
+                          float h = pm.getThermalHeadroom(10);
+                          if (!Float.isNaN(h) && h >= 0) {
+                              r.headroom = h;
+                          }
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  if (r.source.isEmpty()) {
+                      r.source = shell ? "Android API only (no sensors readable)" : "Android API (grant Shizuku for sensors)";
+                  }
+                  return r;
+              }
+
+              // Rows for the screen: {label, value, level}. level is good, warn or bad.
+              static List<String[]> rows(Result r) {
+                  ArrayList<String[]> out = new ArrayList<>();
+                  for (Map.Entry<String, Double> e : r.temps.entrySet()) {
+                      double c = e.getValue();
+                      String lvl = c >= 45 ? "bad" : (c >= 39 ? "warn" : "good");
+                      out.add(new String[]{e.getKey(), String.format(Locale.US, "%.1f C", c), lvl});
+                  }
+                  if (r.status >= 0) {
+                      out.add(new String[]{"Thermal status", r.status + " - " + statusName(r.status),
+                              r.status >= 3 ? "bad" : (r.status >= 1 ? "warn" : "good")});
+                  }
+                  if (!Double.isNaN(r.headroom)) {
+                      out.add(new String[]{"Thermal headroom", String.format(Locale.US, "%.2f (1.00 = throttling)", r.headroom),
+                              r.headroom >= 0.9 ? "bad" : (r.headroom >= 0.7 ? "warn" : "good")});
+                  }
+                  return out;
+              }
+
+              // Short text for the Live tab.
+              static String summary(Result r) {
+                  if (r == null) {
+                      return "--";
+                  }
+                  StringBuilder sb = new StringBuilder();
+                  sb.append(r.status >= 0 ? statusName(r.status) : "n/a");
+                  double cpu = r.cpu();
+                  if (!Double.isNaN(cpu)) {
+                      sb.append(String.format(Locale.US, " - CPU %.0f C", cpu));
+                  }
+                  return sb.toString();
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/Ui.java <<'EOF'
+          package com.example.battmon;
+
+          import android.app.Activity;
+          import android.content.res.ColorStateList;
+          import android.graphics.drawable.GradientDrawable;
+          import android.view.LayoutInflater;
+          import android.view.View;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+
+          import com.google.android.material.chip.Chip;
+          import com.google.android.material.chip.ChipGroup;
+          import com.google.android.material.color.MaterialColors;
+
+          import java.util.List;
+
+          // Small helpers for the key / value rows and pills used on every page.
+          final class Ui {
+              private Ui() {
+              }
+
+              static final int GOOD = 0xFF9CCC65;
+              static final int WARN = 0xFFFFD54F;
+              static final int BAD = 0xFFFF8A80;
+
+              static int level(String lvl, int def) {
+                  if ("good".equals(lvl)) {
+                      return GOOD;
+                  }
+                  if ("warn".equals(lvl)) {
+                      return WARN;
+                  }
+                  if ("bad".equals(lvl)) {
+                      return BAD;
+                  }
+                  return def;
+              }
+
+              static int tempColor(double c, int def) {
+                  if (Double.isNaN(c)) {
+                      return def;
+                  }
+                  return c >= 42 ? BAD : (c >= 38 ? WARN : GOOD);
+              }
+
+              // Fills a vertical box with rows {label, value[, level]}, re-using the views of the last update.
+              static void rows(Activity a, LinearLayout box, List<String[]> rows) {
+                  while (box.getChildCount() > rows.size()) {
+                      box.removeViewAt(box.getChildCount() - 1);
+                  }
+                  while (box.getChildCount() < rows.size()) {
+                      box.addView(LayoutInflater.from(a).inflate(R.layout.item_kv, box, false));
+                  }
+                  int def = MaterialColors.getColor(a, com.google.android.material.R.attr.colorOnSurface, 0xFFFFFFFF);
+                  for (int i = 0; i < rows.size(); i++) {
+                      View v = box.getChildAt(i);
+                      String[] r = rows.get(i);
+                      ((TextView) v.findViewById(R.id.tvKey)).setText(r[0]);
+                      TextView val = v.findViewById(R.id.tvVal);
+                      val.setText(r[1]);
+                      val.setTextColor(level(r.length > 2 ? r[2] : "", def));
+                  }
+              }
+
+              // Replaces the pills in a ChipGroup (small read-only tags, like "VoLTE on").
+              static void pills(Activity a, ChipGroup g, List<String> texts) {
+                  g.removeAllViews();
+                  int bg = MaterialColors.getColor(a, com.google.android.material.R.attr.colorSurfaceContainerHighest, 0xFF333333);
+                  int fg = MaterialColors.getColor(a, com.google.android.material.R.attr.colorOnSurfaceVariant, 0xFFCCCCCC);
+                  for (String t : texts) {
+                      Chip c = new Chip(a);
+                      c.setText(t);
+                      c.setClickable(false);
+                      c.setCheckable(false);
+                      c.setChipBackgroundColor(ColorStateList.valueOf(bg));
+                      c.setTextColor(fg);
+                      c.setChipStrokeWidth(0f);
+                      g.addView(c);
+                  }
+              }
+
+              static GradientDrawable pillBg(int color, float radiusPx) {
+                  GradientDrawable d = new GradientDrawable();
+                  d.setCornerRadius(radiusPx);
+                  d.setColor(color);
+                  return d;
               }
           }
           EOF
