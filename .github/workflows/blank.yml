@@ -65,8 +65,8 @@ jobs:
                   applicationId 'com.battmon.sccss'
                   minSdk 26
                   targetSdk 34
-                  versionCode 12
-                  versionName '4.0'
+                  versionCode 13
+                  versionName '4.2'
               }
 
               compileOptions {
@@ -269,6 +269,14 @@ jobs:
           </shape>
           EOF
 
+          cat > app/src/main/res/layout/chip_filter.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android"
+              style="@style/Widget.Material3.Chip.Filter"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content" />
+          EOF
+
           cat > app/src/main/res/drawable/ic_nav_live.xml <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -344,6 +352,32 @@ jobs:
               <path
                   android:fillColor="#FFFFFFFF"
                   android:pathData="M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94zM12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_back.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M20,11H7.83l5.59,-5.59L12,4l-8,8 8,8 1.41,-1.41L7.83,13H20v-2z" />
+          </vector>
+          EOF
+
+          cat > app/src/main/res/drawable/ic_nav_tools.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFFFF"
+                  android:pathData="M22.7,19l-9.1,-9.1c0.9,-2.3 0.4,-5 -1.5,-6.9 -2,-2 -5,-2.4 -7.4,-1.3L9,6 6,9 1.6,4.7C0.4,7.1 0.9,10.1 2.9,12.1c1.9,1.9 4.6,2.4 6.9,1.5l9.1,9.1c0.4,0.4 1,0.4 1.4,0l2.3,-2.3c0.5,-0.4 0.5,-1.1 0.1,-1.4z" />
           </vector>
           EOF
 
@@ -516,7 +550,7 @@ jobs:
                   android:gravity="center_vertical"
                   android:orientation="horizontal"
                   android:paddingStart="24dp"
-                  android:paddingTop="44dp"
+                  android:paddingTop="12dp"
                   android:paddingEnd="16dp"
                   android:paddingBottom="4dp">
 
@@ -570,6 +604,33 @@ jobs:
                           android:layout_height="wrap_content"
                           android:orientation="vertical"
                           android:padding="12dp">
+
+                          <com.google.android.material.card.MaterialCardView
+                              android:id="@+id/cardBanner"
+                              android:visibility="gone"
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorErrorContainer"
+                              app:cardCornerRadius="28dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <TextView
+                                      android:id="@+id/tvBanner"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Shizuku is not connected. Tap here to open Settings and give access, so thermal sensors, health and the Drain and Tools tabs work."
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnErrorContainer" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
 
                           <com.google.android.material.card.MaterialCardView
                               style="?attr/materialCardViewFilledStyle"
@@ -911,6 +972,39 @@ jobs:
                                       android:paddingTop="8dp"
                                       android:textAppearance="?attr/textAppearanceBodyMedium"
                                       android:textColor="?attr/colorOnSurfaceVariant" />
+                              </LinearLayout>
+                          </com.google.android.material.card.MaterialCardView>
+
+                          <TextView
+                              android:layout_width="wrap_content"
+                              android:layout_height="wrap_content"
+                              android:paddingStart="10dp"
+                              android:paddingTop="16dp"
+                              android:paddingBottom="4dp"
+                              android:text="This phone"
+                              android:textAppearance="?attr/textAppearanceTitleMedium"
+                              android:textColor="?attr/colorPrimary"
+                              android:textStyle="bold" />
+
+                          <com.google.android.material.card.MaterialCardView
+                              style="?attr/materialCardViewFilledStyle"
+                              android:layout_width="match_parent"
+                              android:layout_height="wrap_content"
+                              android:layout_margin="4dp"
+                              app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+                              app:cardCornerRadius="28dp">
+
+                              <LinearLayout
+                                  android:layout_width="match_parent"
+                                  android:layout_height="wrap_content"
+                                  android:orientation="vertical"
+                                  android:padding="16dp">
+
+                                  <LinearLayout
+                                      android:id="@+id/deviceList"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:orientation="vertical" />
                               </LinearLayout>
                           </com.google.android.material.card.MaterialCardView>
 
@@ -1651,6 +1745,21 @@ jobs:
                   </ScrollView>
 
                   <ScrollView
+                      android:id="@+id/pageTools"
+                      android:layout_width="match_parent"
+                      android:layout_height="match_parent"
+                      android:fillViewport="true"
+                      android:visibility="gone">
+
+                      <LinearLayout
+                          android:id="@+id/toolsRoot"
+                          android:layout_width="match_parent"
+                          android:layout_height="wrap_content"
+                          android:orientation="vertical"
+                          android:padding="12dp" />
+                  </ScrollView>
+
+                  <ScrollView
                       android:id="@+id/pageSettings"
                       android:layout_width="match_parent"
                       android:layout_height="match_parent"
@@ -2090,7 +2199,22 @@ jobs:
                                       android:layout_width="match_parent"
                                       android:layout_height="wrap_content"
                                       android:checked="false"
-                                      android:text="Use the loud alarm sound" />
+                                      android:text="Use the alarm volume (also plays in silent mode)" />
+
+                                  <TextView
+                                      android:id="@+id/tvHotSound"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:paddingTop="8dp"
+                                      android:textAppearance="?attr/textAppearanceBodyMedium"
+                                      android:textColor="?attr/colorOnSurfaceVariant" />
+
+                                  <com.google.android.material.button.MaterialButton
+                                      android:id="@+id/btnHotSound"
+                                      style="?attr/materialButtonOutlinedStyle"
+                                      android:layout_width="match_parent"
+                                      android:layout_height="wrap_content"
+                                      android:text="Choose the alert sound" />
 
                                   <com.google.android.material.button.MaterialButton
                                       android:id="@+id/btnHotTest"
@@ -2220,7 +2344,7 @@ jobs:
                               android:paddingTop="28dp"
                               android:paddingEnd="12dp"
                               android:paddingBottom="28dp"
-                              android:text="v4.0&#10;Made with 🤎 and 🖥️.&#10;Developed by Danidu."
+                              android:text="v4.2&#10;Made with 🤎 and 🖥️.&#10;Developed by Danidu."
                               android:textAppearance="?attr/textAppearanceBodyMedium"
                               android:textColor="?attr/colorOnSurfaceVariant" />
                       </LinearLayout>
@@ -2232,15 +2356,15 @@ jobs:
                   android:id="@+id/navBar"
                   android:layout_width="match_parent"
                   android:layout_height="wrap_content"
-                  android:layout_marginStart="14dp"
+                  android:layout_marginStart="10dp"
                   android:layout_marginTop="4dp"
-                  android:layout_marginEnd="14dp"
+                  android:layout_marginEnd="10dp"
                   android:layout_marginBottom="2dp"
                   android:background="@drawable/bg_nav_bar"
                   android:elevation="6dp"
                   android:gravity="center"
                   android:orientation="horizontal"
-                  android:padding="6dp">
+                  android:padding="5dp">
 
                   <LinearLayout
                       android:id="@+id/navLive"
@@ -2251,8 +2375,8 @@ jobs:
                       android:focusable="true"
                       android:gravity="center"
                       android:orientation="horizontal"
-                      android:paddingStart="6dp"
-                      android:paddingEnd="6dp">
+                      android:paddingStart="3dp"
+                      android:paddingEnd="3dp">
 
                       <ImageView
                           android:id="@+id/navLiveIcon"
@@ -2265,10 +2389,11 @@ jobs:
                           android:id="@+id/navLiveLabel"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:layout_marginStart="6dp"
+                          android:layout_marginStart="4dp"
+                          android:maxLines="1"
                           android:text="Live"
                           android:textColor="?attr/colorOnSecondaryContainer"
-                          android:textSize="13sp"
+                          android:textSize="12sp"
                           android:textStyle="bold"
                           android:visibility="gone" />
                   </LinearLayout>
@@ -2282,8 +2407,8 @@ jobs:
                       android:focusable="true"
                       android:gravity="center"
                       android:orientation="horizontal"
-                      android:paddingStart="6dp"
-                      android:paddingEnd="6dp">
+                      android:paddingStart="3dp"
+                      android:paddingEnd="3dp">
 
                       <ImageView
                           android:id="@+id/navDrainIcon"
@@ -2296,10 +2421,11 @@ jobs:
                           android:id="@+id/navDrainLabel"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:layout_marginStart="6dp"
+                          android:layout_marginStart="4dp"
+                          android:maxLines="1"
                           android:text="Drain"
                           android:textColor="?attr/colorOnSecondaryContainer"
-                          android:textSize="13sp"
+                          android:textSize="12sp"
                           android:textStyle="bold"
                           android:visibility="gone" />
                   </LinearLayout>
@@ -2313,8 +2439,8 @@ jobs:
                       android:focusable="true"
                       android:gravity="center"
                       android:orientation="horizontal"
-                      android:paddingStart="6dp"
-                      android:paddingEnd="6dp">
+                      android:paddingStart="3dp"
+                      android:paddingEnd="3dp">
 
                       <ImageView
                           android:id="@+id/navChartIcon"
@@ -2327,10 +2453,11 @@ jobs:
                           android:id="@+id/navChartLabel"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:layout_marginStart="6dp"
+                          android:layout_marginStart="4dp"
+                          android:maxLines="1"
                           android:text="Chart"
                           android:textColor="?attr/colorOnSecondaryContainer"
-                          android:textSize="13sp"
+                          android:textSize="12sp"
                           android:textStyle="bold"
                           android:visibility="gone" />
                   </LinearLayout>
@@ -2344,8 +2471,8 @@ jobs:
                       android:focusable="true"
                       android:gravity="center"
                       android:orientation="horizontal"
-                      android:paddingStart="6dp"
-                      android:paddingEnd="6dp">
+                      android:paddingStart="3dp"
+                      android:paddingEnd="3dp">
 
                       <ImageView
                           android:id="@+id/navCoolIcon"
@@ -2358,10 +2485,11 @@ jobs:
                           android:id="@+id/navCoolLabel"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:layout_marginStart="6dp"
+                          android:layout_marginStart="4dp"
+                          android:maxLines="1"
                           android:text="Cool"
                           android:textColor="?attr/colorOnSecondaryContainer"
-                          android:textSize="13sp"
+                          android:textSize="12sp"
                           android:textStyle="bold"
                           android:visibility="gone" />
                   </LinearLayout>
@@ -2375,8 +2503,8 @@ jobs:
                       android:focusable="true"
                       android:gravity="center"
                       android:orientation="horizontal"
-                      android:paddingStart="6dp"
-                      android:paddingEnd="6dp">
+                      android:paddingStart="3dp"
+                      android:paddingEnd="3dp">
 
                       <ImageView
                           android:id="@+id/navHistoryIcon"
@@ -2389,10 +2517,43 @@ jobs:
                           android:id="@+id/navHistoryLabel"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:layout_marginStart="6dp"
+                          android:layout_marginStart="4dp"
+                          android:maxLines="1"
                           android:text="History"
                           android:textColor="?attr/colorOnSecondaryContainer"
-                          android:textSize="13sp"
+                          android:textSize="12sp"
+                          android:textStyle="bold"
+                          android:visibility="gone" />
+                  </LinearLayout>
+
+                  <LinearLayout
+                      android:id="@+id/navTools"
+                      android:layout_width="0dp"
+                      android:layout_height="52dp"
+                      android:layout_weight="1"
+                      android:clickable="true"
+                      android:focusable="true"
+                      android:gravity="center"
+                      android:orientation="horizontal"
+                      android:paddingStart="3dp"
+                      android:paddingEnd="3dp">
+
+                      <ImageView
+                          android:id="@+id/navToolsIcon"
+                          android:layout_width="24dp"
+                          android:layout_height="24dp"
+                          android:contentDescription="Tools"
+                          android:src="@drawable/ic_nav_tools" />
+
+                      <TextView
+                          android:id="@+id/navToolsLabel"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="4dp"
+                          android:maxLines="1"
+                          android:text="Tools"
+                          android:textColor="?attr/colorOnSecondaryContainer"
+                          android:textSize="12sp"
                           android:textStyle="bold"
                           android:visibility="gone" />
                   </LinearLayout>
@@ -2406,8 +2567,8 @@ jobs:
                       android:focusable="true"
                       android:gravity="center"
                       android:orientation="horizontal"
-                      android:paddingStart="6dp"
-                      android:paddingEnd="6dp">
+                      android:paddingStart="3dp"
+                      android:paddingEnd="3dp">
 
                       <ImageView
                           android:id="@+id/navSettingsIcon"
@@ -2420,10 +2581,11 @@ jobs:
                           android:id="@+id/navSettingsLabel"
                           android:layout_width="wrap_content"
                           android:layout_height="wrap_content"
-                          android:layout_marginStart="6dp"
+                          android:layout_marginStart="4dp"
+                          android:maxLines="1"
                           android:text="Settings"
                           android:textColor="?attr/colorOnSecondaryContainer"
-                          android:textSize="13sp"
+                          android:textSize="12sp"
                           android:textStyle="bold"
                           android:visibility="gone" />
                   </LinearLayout>
@@ -2693,6 +2855,7 @@ jobs:
               };
               private TextView tvSession;
               private static final int REQ_CSV = 300;
+              private static final int REQ_SOUND = 301;
               private TextView tvHealth, tvCompare;
               private LinearLayout historyList;
               private boolean coolBusy = false;
@@ -2716,7 +2879,11 @@ jobs:
               private MaterialButton btnCool, btnScreenOff;
               private Slider slider;
               private View cardCharger;
-              private View pageLive, pageDrain, pageChart, pageCool, pageHistory, pageSettings;
+              private View pageLive, pageDrain, pageChart, pageCool, pageHistory, pageTools, pageSettings;
+              private ToolsUi toolsUi;
+              private LinearLayout deviceList;
+              private View cardBanner;
+              private long deviceAt = 0;
               private View[] pages;
               private DrainUi drainUi;
               private LinearLayout thermalList;
@@ -2764,6 +2931,7 @@ jobs:
                   }
                   super.onCreate(savedInstanceState);
                   setContentView(R.layout.activity_main);
+                  applySystemBars();
                   applyKeepOn(prefs.getBoolean("keepOn", true));
 
                   intervalSec = Math.max(1, Math.min(30, prefs.getInt("interval", 2)));
@@ -2809,10 +2977,15 @@ jobs:
                   pageChart = findViewById(R.id.pageChart);
                   pageCool = findViewById(R.id.pageCool);
                   pageHistory = findViewById(R.id.pageHistory);
+                  pageTools = findViewById(R.id.pageTools);
                   pageSettings = findViewById(R.id.pageSettings);
                   pageDrain = findViewById(R.id.pageDrain);
                   // Same order as the tabs: Live, Drain, Chart, Cool, History, Settings.
-                  pages = new View[]{pageLive, pageDrain, pageChart, pageCool, pageHistory, pageSettings};
+                  pages = new View[]{pageLive, pageDrain, pageChart, pageCool, pageHistory, pageTools, pageSettings};
+                  toolsUi = new ToolsUi(this, prefs, (LinearLayout) findViewById(R.id.toolsRoot));
+                  deviceList = findViewById(R.id.deviceList);
+                  cardBanner = findViewById(R.id.cardBanner);
+                  cardBanner.setOnClickListener(v -> selectTab(6));
                   drainUi = new DrainUi(this, prefs);
 
                   int primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF2E7D32);
@@ -2878,7 +3051,7 @@ jobs:
                       int m = id == R.id.chipThemeLight ? 1
                               : (id == R.id.chipThemeDark ? 2 : (id == R.id.chipThemeAmoled ? 3 : 0));
                       if (m != prefs.getInt("themeMode", 0)) {
-                          prefs.edit().putInt("themeMode", m).putInt("startTab", 5).apply();
+                          prefs.edit().putInt("themeMode", m).putInt("startTab", 6).apply();
                           recreate();
                       }
                   });
@@ -2897,7 +3070,7 @@ jobs:
                           }
                       }
                       if (m != prefs.getInt("colorMode", 0)) {
-                          prefs.edit().putInt("colorMode", m).putInt("startTab", 5).apply();
+                          prefs.edit().putInt("colorMode", m).putInt("startTab", 6).apply();
                           recreate();
                       }
                   });
@@ -3020,6 +3193,9 @@ jobs:
                   });
                   switchAlarm.setChecked(prefs.getBoolean("hotAlarm", false));
                   switchAlarm.setOnCheckedChangeListener((btn, on) -> prefs.edit().putBoolean("hotAlarm", on).apply());
+                  final TextView tvHotSound = findViewById(R.id.tvHotSound);
+                  tvHotSound.setText("Sound: " + Alerts.soundName(this));
+                  findViewById(R.id.btnHotSound).setOnClickListener(v -> pickHotSound());
                   findViewById(R.id.btnHotTest).setOnClickListener(v -> {
                       askNotifications();
                       Alerts.sendTest(getApplicationContext());
@@ -3050,6 +3226,67 @@ jobs:
                   }
               }
 
+              // Status bar and navigation bar take the colour of the page (pure black in AMOLED mode).
+              private void applySystemBars() {
+                  try {
+                      int bg = MaterialColors.getColor(this, com.google.android.material.R.attr.colorSurface, 0xFF000000);
+                      if (prefs.getInt("themeMode", 0) == 3) {
+                          bg = 0xFF000000;
+                      }
+                      getWindow().setStatusBarColor(bg);
+                      getWindow().setNavigationBarColor(bg);
+                      boolean light = androidx.core.graphics.ColorUtils.calculateLuminance(bg) > 0.5;
+                      androidx.core.view.WindowInsetsControllerCompat c =
+                              androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+                      if (c != null) {
+                          c.setAppearanceLightStatusBars(light);
+                          c.setAppearanceLightNavigationBars(light);
+                      }
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              // Shizuku warning on the Live tab, and the "This phone" card.
+              private void updateBannerAndDevice() {
+                  boolean sh = shizukuReady();
+                  cardBanner.setVisibility(sh ? View.GONE : View.VISIBLE);
+                  long now = System.currentTimeMillis();
+                  if (curTab != 0 || now - deviceAt < 5000L) {
+                      return;
+                  }
+                  deviceAt = now;
+                  ArrayList<String[]> rows = new ArrayList<>();
+                  rows.add(new String[]{"Device", Build.MANUFACTURER + " " + Build.MODEL});
+                  rows.add(new String[]{"Android", Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + "), patch "
+                          + Build.VERSION.SECURITY_PATCH});
+                  rows.add(new String[]{"System version", Build.DISPLAY});
+                  String kernel = System.getProperty("os.version");
+                  rows.add(new String[]{"Kernel", kernel == null ? "--" : kernel});
+                  try {
+                      android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+                      android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+                      am.getMemoryInfo(mi);
+                      double tot = mi.totalMem / 1073741824.0;
+                      double used = (mi.totalMem - mi.availMem) / 1073741824.0;
+                      String lvl = used / tot > 0.9 ? "bad" : (used / tot > 0.8 ? "warn" : "good");
+                      rows.add(new String[]{"RAM used", String.format(Locale.US, "%.1f / %.1f GB (%.0f%%)", used, tot,
+                              100.0 * used / tot), lvl});
+                  } catch (Throwable ignored) {
+                  }
+                  try {
+                      android.os.StatFs sf = new android.os.StatFs(android.os.Environment.getDataDirectory().getPath());
+                      double tot = sf.getTotalBytes() / 1073741824.0;
+                      double free = sf.getAvailableBytes() / 1073741824.0;
+                      rows.add(new String[]{"Storage free", String.format(Locale.US, "%.1f / %.0f GB", free, tot),
+                              free / tot < 0.1 ? "bad" : (free / tot < 0.2 ? "warn" : "good")});
+                  } catch (Throwable ignored) {
+                  }
+                  long up = android.os.SystemClock.elapsedRealtime() / 60000L;
+                  rows.add(new String[]{"Uptime", (up / 60) + " h " + (up % 60) + " min"});
+                  rows.add(new String[]{"Shizuku", sh ? "Connected" : "Not connected", sh ? "good" : "bad"});
+                  Ui.rows(this, deviceList, rows);
+              }
+
               private void buildHeader() {
                   TextView t = findViewById(R.id.tvAppTitle);
                   int primary = MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF2E7D32);
@@ -3059,11 +3296,11 @@ jobs:
               }
 
               private static final int[] NAV_IDS = {R.id.navLive, R.id.navDrain, R.id.navChart, R.id.navCool,
-                      R.id.navHistory, R.id.navSettings};
+                      R.id.navHistory, R.id.navTools, R.id.navSettings};
               private static final int[] NAV_ICON_IDS = {R.id.navLiveIcon, R.id.navDrainIcon, R.id.navChartIcon,
-                      R.id.navCoolIcon, R.id.navHistoryIcon, R.id.navSettingsIcon};
+                      R.id.navCoolIcon, R.id.navHistoryIcon, R.id.navToolsIcon, R.id.navSettingsIcon};
               private static final int[] NAV_LABEL_IDS = {R.id.navLiveLabel, R.id.navDrainLabel, R.id.navChartLabel,
-                      R.id.navCoolLabel, R.id.navHistoryLabel, R.id.navSettingsLabel};
+                      R.id.navCoolLabel, R.id.navHistoryLabel, R.id.navToolsLabel, R.id.navSettingsLabel};
 
               private void buildNav() {
                   navItems = new View[NAV_IDS.length];
@@ -3094,7 +3331,7 @@ jobs:
                   for (int k = 0; k < navItems.length; k++) {
                       boolean sel = k == p;
                       LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) navItems[k].getLayoutParams();
-                      lp.weight = sel ? 2.3f : 1f;
+                      lp.weight = sel ? 2.7f : 1f;
                       navItems[k].setLayoutParams(lp);
                       navItems[k].setBackgroundResource(sel ? R.drawable.bg_nav_selected : 0);
                       navLabels[k].setVisibility(sel ? View.VISIBLE : View.GONE);
@@ -3108,6 +3345,14 @@ jobs:
                   if (p == 3) {
                       thermalAt = 0;
                   }
+                  if (p == 5) {
+                      toolsUi.show();
+                  } else {
+                      toolsUi.stop();
+                  }
+                  if (p == 0) {
+                      deviceAt = 0;
+                  }
                   if (p == 4) {
                       refreshHistory();
                       refreshHealth();
@@ -3116,7 +3361,7 @@ jobs:
 
               // Reads real sensors in the background: every 4 s on the Cool tab, otherwise every 10 s.
               private void maybeReadThermal() {
-                  long every = curTab == 3 ? 4000L : 10000L;
+                  long every = curTab == 3 ? 5000L : 20000L;
                   if (thermalBusy || System.currentTimeMillis() - thermalAt < every) {
                       return;
                   }
@@ -3146,9 +3391,10 @@ jobs:
               }
 
               private void showThermal(Thermal.Result r) {
-                  tvThermal.setText(Thermal.summary(r));
+                  tvThermal.setText(Thermal.summary(r, lastTempC));
                   if (thermalList != null) {
-                      ArrayList<String[]> rows = new ArrayList<>(Thermal.rows(r));
+                      ArrayList<String[]> rows = new ArrayList<>(Thermal.levelRows(r, lastTempC));
+                      rows.addAll(Thermal.rows(r));
                       if (rows.isEmpty()) {
                           rows.add(new String[]{"No sensors readable", "grant Shizuku", "warn"});
                       }
@@ -3166,6 +3412,17 @@ jobs:
                   if (curTab == 1) {
                       drainUi.start();
                   }
+                  if (curTab == 5) {
+                      toolsUi.show();
+                  }
+              }
+
+              @Override
+              public void onBackPressed() {
+                  if (curTab == 5 && toolsUi != null && toolsUi.back()) {
+                      return;
+                  }
+                  super.onBackPressed();
               }
 
               @Override
@@ -3175,6 +3432,7 @@ jobs:
                   gen++;
                   handler.removeCallbacksAndMessages(null);
                   drainUi.stop();
+                  toolsUi.stop();
               }
 
               @Override
@@ -3189,6 +3447,7 @@ jobs:
                   } catch (Throwable ignored) {
                   }
                   drainUi.destroy();
+                  toolsUi.destroy();
                   io.shutdownNow();
                   heavy.shutdownNow();
               }
@@ -3450,7 +3709,9 @@ jobs:
                               ma = Math.abs(curMa);
                               usedShizuku = true;
                               Bg.learnUnit(prefs, rawAbs, ma);
-                              prefs.edit().putBoolean("shellEver", true).apply();
+                              if (!prefs.getBoolean("shellEver", false)) {
+                                  prefs.edit().putBoolean("shellEver", true).apply();
+                              }
                           }
                           if (!Double.isNaN(dumpMv) && dumpMv > 0) {
                               battMv = dumpMv;
@@ -3683,9 +3944,40 @@ jobs:
                   }
               }
 
+              // Lets the user choose any sound of the phone for the hot-battery alert.
+              private void pickHotSound() {
+                  try {
+                      Intent in = new Intent(android.media.RingtoneManager.ACTION_RINGTONE_PICKER);
+                      in.putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TYPE, android.media.RingtoneManager.TYPE_ALL);
+                      in.putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_TITLE, "Hot battery alert sound");
+                      in.putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true);
+                      in.putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true);
+                      Uri existing = Alerts.soundUri(prefs);
+                      in.putExtra(android.media.RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, existing);
+                      startActivityForResult(in, REQ_SOUND);
+                  } catch (Throwable t) {
+                      toast("Could not open the sound list");
+                  }
+              }
+
               @Override
               protected void onActivityResult(int req, int res, Intent data) {
                   super.onActivityResult(req, res, data);
+                  if (req == REQ_SOUND && res == RESULT_OK && data != null) {
+                      Uri picked = data.getParcelableExtra(android.media.RingtoneManager.EXTRA_RINGTONE_PICKED_URI);
+                      String store;
+                      if (picked == null) {
+                          store = "silent";
+                      } else if (picked.equals(android.media.RingtoneManager.getDefaultUri(
+                              android.media.RingtoneManager.TYPE_NOTIFICATION))) {
+                          store = "";
+                      } else {
+                          store = picked.toString();
+                      }
+                      prefs.edit().putString("hotSound", store).apply();
+                      Alerts.ensureChannels(this);
+                      ((TextView) findViewById(R.id.tvHotSound)).setText("Sound: " + Alerts.soundName(this));
+                  }
                   if (req == REQ_CSV && res == RESULT_OK && data != null && data.getData() != null) {
                       final Uri uri = data.getData();
                       heavy.execute(() -> {
@@ -3855,13 +4147,14 @@ jobs:
 
                   tvTime.setText("by Danidu  -  " + new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()));
                   maybeReadThermal();
+                  updateBannerAndDevice();
                   tvStatus.setText(s.state + " - " + s.powerLabel);
                   tvWatts.setText(String.format(Locale.US, "%.1f W", s.watts));
                   progress.setProgressCompat(Math.max(0, Math.min(100, s.pct)), true);
                   tvLevel.setText(s.pct < 0 ? "Battery ?" : String.format(Locale.US, "Battery %d%%", s.pct));
                   tvTemp.setText(String.format(Locale.US, "%.1f C", s.tempC));
                   Thermal.Result tr = thermalRes;
-                  tvThermal.setText(tr != null ? Thermal.summary(tr) : s.thermal);
+                  tvThermal.setText(Thermal.summary(tr, s.tempC));
                   tvTemp.setTextColor(Ui.tempColor(s.tempC, MaterialColors.getColor(this, androidx.appcompat.R.attr.colorPrimary, 0xFF2E7D32)));
                   tvCurrent.setText(String.format(Locale.US, "%.2f A", s.ma / 1000.0));
                   tvVoltage.setText(String.format(Locale.US, "%.2f V", s.packMv / 1000.0));
@@ -3876,7 +4169,7 @@ jobs:
 
                   tvCoolTemp.setText(String.format(Locale.US, "%.1f C", s.tempC));
                   tvCoolInfo.setText(String.format(Locale.US, "Thermal: %s\nTarget: %.1f C%s",
-                          tr != null ? Thermal.summary(tr) : s.thermal, COOL_TARGET_C,
+                          Thermal.summary(tr, s.tempC), COOL_TARGET_C,
                           s.charging ? "\nThe charger is connected. Unplug it for the fastest cooling." : ""));
 
                   // Auto-restore once the battery is cool enough (after a short minimum run time).
@@ -3943,7 +4236,9 @@ jobs:
           import android.content.Intent;
           import android.content.SharedPreferences;
           import android.media.AudioAttributes;
+          import android.media.Ringtone;
           import android.media.RingtoneManager;
+          import android.net.Uri;
 
           import java.util.Locale;
 
@@ -3952,34 +4247,83 @@ jobs:
               private Alerts() {
               }
 
-              static final String CH_HOT = "hot_alert";
-              static final String CH_ALARM = "hot_alarm";
               private static final int NOTE_ID = 1001;
               private static final long REPEAT_MS = 5 * 60 * 1000L;
+              private static final String CH_PREFIX = "hot3_";
+
+              // The chosen alert sound: "" = the phone's default notification sound, "silent", or a content uri.
+              static Uri soundUri(SharedPreferences p) {
+                  String u = p.getString("hotSound", "");
+                  if ("silent".equals(u)) {
+                      return null;
+                  }
+                  if (u == null || u.isEmpty()) {
+                      return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                  }
+                  try {
+                      return Uri.parse(u);
+                  } catch (Throwable t) {
+                      return RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                  }
+              }
+
+              static String soundName(Context ctx) {
+                  SharedPreferences p = ctx.getSharedPreferences("battmon", Context.MODE_PRIVATE);
+                  String u = p.getString("hotSound", "");
+                  if ("silent".equals(u)) {
+                      return "Silent (vibration only)";
+                  }
+                  if (u == null || u.isEmpty()) {
+                      return "Default notification sound";
+                  }
+                  try {
+                      Ringtone r = RingtoneManager.getRingtone(ctx, Uri.parse(u));
+                      String t = r == null ? null : r.getTitle(ctx);
+                      return t == null || t.isEmpty() ? "Custom sound" : t;
+                  } catch (Throwable t) {
+                      return "Custom sound";
+                  }
+              }
+
+              // A channel keeps its sound for ever, so every sound / volume choice gets a channel of its own.
+              private static String channelFor(Context ctx, NotificationManager nm, SharedPreferences p) {
+                  boolean alarm = p.getBoolean("hotAlarm", false);
+                  String u = p.getString("hotSound", "");
+                  String id = CH_PREFIX + (alarm ? "a" : "n") + "_" + Integer.toHexString(u == null ? 0 : u.hashCode());
+                  try {
+                      if (nm.getNotificationChannel(id) == null) {
+                          NotificationChannel c = new NotificationChannel(id,
+                                  alarm ? "Hot battery alert (alarm volume)" : "Hot battery alert",
+                                  NotificationManager.IMPORTANCE_HIGH);
+                          c.setDescription("Sound and vibration when the battery gets hot");
+                          AudioAttributes aa = new AudioAttributes.Builder()
+                                  .setUsage(alarm ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_NOTIFICATION)
+                                  .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                  .build();
+                          c.setSound(soundUri(p), aa);
+                          c.enableVibration(true);
+                          c.setVibrationPattern(new long[]{0, 250, 150, 250});
+                          nm.createNotificationChannel(c);
+                      }
+                      // remove channels of sounds that are no longer used (and the old v4.0 ones)
+                      for (NotificationChannel old : nm.getNotificationChannels()) {
+                          String oid = old.getId();
+                          if ((oid.startsWith(CH_PREFIX) && !oid.equals(id)) || oid.equals("hot_alert")
+                                  || oid.equals("hot_alarm")) {
+                              nm.deleteNotificationChannel(oid);
+                          }
+                      }
+                  } catch (Throwable ignored) {
+                  }
+                  return id;
+              }
 
               static void ensureChannels(Context ctx) {
                   try {
                       NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-                      if (nm == null) {
-                          return;
+                      if (nm != null) {
+                          channelFor(ctx, nm, ctx.getSharedPreferences("battmon", Context.MODE_PRIVATE));
                       }
-                      NotificationChannel c1 = new NotificationChannel(CH_HOT, "Hot battery alert",
-                              NotificationManager.IMPORTANCE_HIGH);
-                      c1.setDescription("Sound and vibration when the battery gets hot");
-                      c1.enableVibration(true);
-                      nm.createNotificationChannel(c1);
-
-                      NotificationChannel c2 = new NotificationChannel(CH_ALARM, "Hot battery alarm (loud)",
-                              NotificationManager.IMPORTANCE_HIGH);
-                      c2.setDescription("Loud alarm sound when the battery gets hot");
-                      AudioAttributes aa = new AudioAttributes.Builder()
-                              .setUsage(AudioAttributes.USAGE_ALARM)
-                              .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                              .build();
-                      c2.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM), aa);
-                      c2.enableVibration(true);
-                      c2.setVibrationPattern(new long[]{0, 500, 300, 500, 300, 500});
-                      nm.createNotificationChannel(c2);
                   } catch (Throwable ignored) {
                   }
               }
@@ -4008,9 +4352,7 @@ jobs:
 
               private static void send(Context ctx, double tempC, int limit, boolean test) {
                   try {
-                      ensureChannels(ctx);
                       SharedPreferences p = ctx.getSharedPreferences("battmon", Context.MODE_PRIVATE);
-                      boolean alarm = p.getBoolean("hotAlarm", false);
                       NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
                       if (nm == null) {
                           return;
@@ -4021,7 +4363,7 @@ jobs:
                       String text = String.format(Locale.US,
                               "%s%.1f C (limit %d C). Unplug the charger and close heavy apps.",
                               test ? "Test: " : "", tempC, limit);
-                      Notification.Builder b = new Notification.Builder(ctx, alarm ? CH_ALARM : CH_HOT)
+                      Notification.Builder b = new Notification.Builder(ctx, channelFor(ctx, nm, p))
                               .setSmallIcon(R.drawable.ic_stat_battery)
                               .setContentTitle("Battery is hot")
                               .setContentText(text)
@@ -4648,6 +4990,8 @@ jobs:
                   boolean running;
                   boolean canStop;
                   boolean restricted;
+                  // on the user's never-stop list: skipped by the stop-many buttons
+                  boolean never;
                   // 0 foreground, 1 visible, 2 foreground service / perceptible, 3 background service, 4 cached, -1 unknown
                   int state = -1;
               }
@@ -4722,6 +5066,23 @@ jobs:
                   }
               }
 
+              // The never-stop list (package names) kept in the app settings.
+              static Set<String> neverStop(Context ctx) {
+                  try {
+                      return new HashSet<>(ctx.getSharedPreferences("battmon", Context.MODE_PRIVATE)
+                              .getStringSet("neverStop", new HashSet<String>()));
+                  } catch (Throwable t) {
+                      return new HashSet<>();
+                  }
+              }
+
+              // True for packages that must never be stopped, disabled or restricted from this app.
+              static boolean protectedPkg(Context ctx, String pkg) {
+                  ArrayList<String> one = new ArrayList<>();
+                  one.add(pkg);
+                  return isProtected(dynamicProtected(ctx), one);
+              }
+
               static boolean safe(String pkg) {
                   return pkg != null && pkg.matches("[A-Za-z0-9._]+");
               }
@@ -4750,7 +5111,7 @@ jobs:
                   }
               }
 
-              private static int uidFromToken(String t) {
+              static int uidFromToken(String t) {
                   if (t == null) {
                       return -1;
                   }
@@ -5276,6 +5637,12 @@ jobs:
                   }
                   it.canStop = it.kind <= 1 && it.pkg != null && safe(it.pkg) && !isProtected(dyn, it.pkgs);
                   it.restricted = it.pkg != null && restricted.contains(it.user + ":" + it.pkg);
+                  Set<String> nv = neverStop(ctx);
+                  for (String q : it.pkgs) {
+                      if (nv.contains(q)) {
+                          it.never = true;
+                      }
+                  }
                   return it;
               }
 
@@ -6194,7 +6561,7 @@ jobs:
                   }
                   final ArrayList<Drain.Item> cand = new ArrayList<>();
                   for (Drain.Item it : last.rows) {
-                      if (it.kind == 0 && it.canStop && it.running && !it.restricted && it.pct >= 1.0) {
+                      if (it.kind == 0 && it.canStop && !it.never && it.running && !it.restricted && it.pct >= 1.0) {
                           cand.add(it);
                       }
                   }
@@ -6249,7 +6616,7 @@ jobs:
                   }
                   final ArrayList<Drain.Item> cand = new ArrayList<>();
                   for (Drain.Item it : last.bg) {
-                      if (it.kind == 0 && it.canStop && !it.restricted) {
+                      if (it.kind == 0 && it.canStop && !it.never && !it.restricted) {
                           cand.add(it);
                       }
                   }
@@ -6399,6 +6766,19 @@ jobs:
                   return Double.NaN;
               }
 
+              // Battery capacity the phone maker put in the power profile (works without Shizuku on most phones).
+              private static double profileDesign(Context ctx) {
+                  try {
+                      Class<?> c = Class.forName("com.android.internal.os.PowerProfile");
+                      Object pp = c.getConstructor(Context.class).newInstance(ctx);
+                      Object v = c.getMethod("getBatteryCapacity").invoke(pp);
+                      double d = v instanceof Number ? ((Number) v).doubleValue() : Double.NaN;
+                      return (d >= 1000 && d <= 20000) ? d : Double.NaN;
+                  } catch (Throwable t) {
+                      return Double.NaN;
+                  }
+              }
+
               private static double toMah(double v) {
                   double mah = v > 100000 ? v / 1000.0 : v;
                   return (mah >= 1000 && mah <= 20000) ? mah : Double.NaN;
@@ -6461,6 +6841,8 @@ jobs:
                               if (name.contains("soh")) {
                                   if (num >= 1 && num <= 100) {
                                       hwSoh = num;
+                                  } else if (num > 100 && num <= 10000) {
+                                      hwSoh = num / 100.0;
                                   }
                               } else if (name.contains("design")) {
                                   double m = toMah(num);
@@ -6521,11 +6903,15 @@ jobs:
                   // Design capacity: your value, else the hardware value, else the one Android reports.
                   double design = p.getInt("designMah", 0);
                   String designSrc = "set by you";
+                  double profile = profileDesign(ctx);
                   if (design <= 0 && !Double.isNaN(hwDesign)) {
                       design = hwDesign;
                       designSrc = "from the battery hardware";
                   } else if (design <= 0 && !Double.isNaN(estimated) && estimated > 0) {
                       design = estimated;
+                      designSrc = "from the phone (power profile)";
+                  } else if (design <= 0 && !Double.isNaN(profile)) {
+                      design = profile;
                       designSrc = "from the phone (power profile)";
                   }
 
@@ -6560,8 +6946,14 @@ jobs:
                       fullMah = counter;
                       best = "charge counter estimate (rough)";
                   }
+                  String warn = "";
                   if (Double.isNaN(healthPct) && !Double.isNaN(fullMah) && design > 0) {
-                      healthPct = Math.min(100.0, fullMah * 100.0 / design);
+                      double raw = fullMah * 100.0 / design;
+                      healthPct = Math.min(100.0, raw);
+                      if (raw > 115 || raw < 40) {
+                          warn = "The full capacity and the design capacity do not fit together "
+                                  + "(for example a two-cell battery counted per cell). Check Set design capacity and the cell setting.\n";
+                      }
                   }
 
                   StringBuilder sb = new StringBuilder();
@@ -6588,6 +6980,9 @@ jobs:
                   }
                   if (!best.isEmpty()) {
                       sb.append("Main source: ").append(best).append('\n');
+                  }
+                  if (!warn.isEmpty()) {
+                      sb.append(warn);
                   }
 
                   sb.append("\nAll sources\n");
@@ -7321,7 +7716,16 @@ jobs:
 
               // ---------- last reading cache (used by the widget) ----------
 
+              private static long lastCacheAt = 0;
+
+              // The widget and the background job only need a reading every few seconds, so the file is not
+              // rewritten on every sample.
               static void cacheLast(Context c, Bg.Reading r) {
+                  long now = System.currentTimeMillis();
+                  if (now - lastCacheAt < 10000L) {
+                      return;
+                  }
+                  lastCacheAt = now;
                   prefs(c).edit()
                           .putLong("l_ts", System.currentTimeMillis())
                           .putInt("l_pct", r.pct)
@@ -7619,18 +8023,2236 @@ jobs:
                   return out;
               }
 
-              // Short text for the Live tab.
-              static String summary(Result r) {
-                  if (r == null) {
-                      return "--";
+              // Worst temperature level of all sensors: 0 normal, 1 warm, 2 hot, 3 very hot.
+              static int level(Result r, double batteryC) {
+                  int lv = 0;
+                  if (!Double.isNaN(batteryC) && batteryC > 0) {
+                      lv = Math.max(lv, batteryC >= 46 ? 3 : (batteryC >= 43 ? 2 : (batteryC >= 39 ? 1 : 0)));
                   }
-                  StringBuilder sb = new StringBuilder();
-                  sb.append(r.status >= 0 ? statusName(r.status) : "n/a");
-                  double cpu = r.cpu();
-                  if (!Double.isNaN(cpu)) {
-                      sb.append(String.format(Locale.US, " - CPU %.0f C", cpu));
+                  if (r != null) {
+                      for (Map.Entry<String, Double> e : r.temps.entrySet()) {
+                          String k = e.getKey();
+                          double c = e.getValue();
+                          if (k.equals("CPU") || k.equals("GPU") || k.equals("DSP / NPU") || k.equals("Memory")
+                                  || k.equals("Modem") || k.equals("Power IC") || k.equals("Other")) {
+                              lv = Math.max(lv, c >= 90 ? 3 : (c >= 75 ? 2 : (c >= 62 ? 1 : 0)));
+                          } else if (k.equals("Body (skin)") || k.equals("USB port")) {
+                              lv = Math.max(lv, c >= 46 ? 3 : (c >= 43 ? 2 : (c >= 39 ? 1 : 0)));
+                          } else {
+                              lv = Math.max(lv, c >= 46 ? 3 : (c >= 43 ? 2 : (c >= 39 ? 1 : 0)));
+                          }
+                      }
+                      if (r.status >= 3) {
+                          lv = Math.max(lv, 3);
+                      } else if (r.status == 2) {
+                          lv = Math.max(lv, 2);
+                      } else if (r.status == 1) {
+                          lv = Math.max(lv, 1);
+                      }
+                  }
+                  return lv;
+              }
+
+              static String levelName(int lv) {
+                  switch (lv) {
+                      case 0: return "Normal";
+                      case 1: return "Warm";
+                      case 2: return "Hot";
+                      default: return "Very hot";
+                  }
+              }
+
+              // Short text for the Live tab: our own level (works without the Android status) and the CPU temperature.
+              static String summary(Result r, double batteryC) {
+                  StringBuilder sb = new StringBuilder(levelName(level(r, batteryC)));
+                  if (r != null) {
+                      double cpu = r.cpu();
+                      if (!Double.isNaN(cpu)) {
+                          sb.append(String.format(Locale.US, " - CPU %.0f C", cpu));
+                      }
                   }
                   return sb.toString();
+              }
+
+              // Short text for the Live tab.
+              static String summary(Result r) {
+                  return summary(r, Double.NaN);
+              }
+
+              // Extra rows for the Cool tab: our level first, then what Android itself reports.
+              static List<String[]> levelRows(Result r, double batteryC) {
+                  ArrayList<String[]> out = new ArrayList<>();
+                  int lv = level(r, batteryC);
+                  out.add(new String[]{"Thermal level", levelName(lv), lv >= 2 ? "bad" : (lv == 1 ? "warn" : "good")});
+                  return out;
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/Tools.java <<'EOF'
+          package com.example.battmon;
+
+          import android.content.Context;
+
+          import java.util.ArrayList;
+          import java.util.Collections;
+          import java.util.Comparator;
+          import java.util.HashMap;
+          import java.util.HashSet;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.Map;
+          import java.util.Set;
+          import java.util.regex.Matcher;
+          import java.util.regex.Pattern;
+
+          // Shell logic of the Tools tab (no views here, so it can be tested on a computer).
+          final class Tools {
+              private Tools() {
+              }
+
+              // ---------- apps ----------
+
+              static final class AppRef {
+                  int user;
+                  String pkg = "";
+                  String label = "";
+                  boolean system;
+                  boolean disabled;
+                  // 0 suggested, 1 normal, 2 risky (only for the bloat list)
+                  int tier = 1;
+              }
+
+              // All apps of all users, from the cached package scan of the Drain tab.
+              static List<AppRef> apps(Context ctx, boolean force) {
+                  ArrayList<AppRef> out = new ArrayList<>();
+                  Drain.Env env = Drain.env(force);
+                  HashSet<String> seen = new HashSet<>();
+                  for (Drain.App a : env.apps.values()) {
+                      if (a.uid % 100000 < 10000) {
+                          continue;
+                      }
+                      for (String p : a.pkgs) {
+                          if (!Drain.safe(p) || !seen.add(a.user + ":" + p)) {
+                              continue;
+                          }
+                          AppRef r = new AppRef();
+                          r.user = a.user;
+                          r.pkg = p;
+                          r.system = a.system;
+                          ArrayList<String> one = new ArrayList<>();
+                          one.add(p);
+                          r.label = Drain.label(ctx, one);
+                          if (a.user != 0) {
+                              r.label += " (" + Drain.userLabel(env, a.user) + ")";
+                          }
+                          out.add(r);
+                      }
+                  }
+                  sortByLabel(out);
+                  return out;
+              }
+
+              static void sortByLabel(List<AppRef> l) {
+                  Collections.sort(l, new Comparator<AppRef>() {
+                      @Override
+                      public int compare(AppRef a, AppRef b) {
+                          return a.label.compareToIgnoreCase(b.label);
+                      }
+                  });
+              }
+
+              // ---------- bloat apps ----------
+
+              private static final String[] SUGGESTED = {
+                      "com.facebook.appmanager", "com.facebook.services", "com.facebook.system", "com.facebook.katana",
+                      "com.google.android.videos", "com.google.android.music", "com.google.android.apps.tachyon",
+                      "com.google.android.apps.podcasts", "com.google.android.apps.youtube.music",
+                      "com.netflix.mediaclient", "com.netflix.partner.activation", "com.spotify.music",
+                      "com.amazon.mShop.android.shopping", "com.linkedin.android", "com.opera.max.oem",
+                      "com.opera.browser", "com.opera.mini.native", "com.zhiliaoapp.musically",
+                      "com.heytap.music", "com.heytap.browser", "com.heytap.yoli", "com.heytap.pictorial",
+                      "com.heytap.quicksearchbox", "com.nearme.instant.platform", "com.opos.ads",
+                      "com.oppo.quicksearchbox", "com.coloros.video"};
+
+              // Android parts that may be disabled safely; every other com.android.* package is never offered.
+              private static final String[] ANDROID_OK = {
+                      "com.android.chrome", "com.android.vending", "com.android.calendar", "com.android.email",
+                      "com.android.egg", "com.android.bips", "com.android.htmlviewer", "com.android.stk",
+                      "com.android.wallpaper.livepicker", "com.android.dreams.basic", "com.android.dreams.phototable",
+                      "com.android.musicfx", "com.android.traceur", "com.android.bookmarkprovider",
+                      "com.android.printspooler"};
+
+              // Never offered: the phone can stop working or not start.
+              private static final String[] HARD_PREFIX = {
+                      "com.qualcomm.", "qualcomm.", "org.codeaurora.", "vendor.", "com.mediatek.", "com.google.mainline.",
+                      "com.google.android.networkstack", "com.google.android.trichromelibrary",
+                      "com.google.android.permissioncontroller", "com.google.android.packageinstaller",
+                      "com.google.android.ext.", "com.google.android.modulemetadata", "com.google.android.webview",
+                      "com.google.android.documentsui", "com.google.android.cellbroadcast",
+                      "com.google.android.gsf", "com.oplus.launcher", "com.android.launcher", "com.oplus.systemui",
+                      "com.oplus.phone", "com.oplus.telephony", "com.oplus.cellular", "com.oplus.bluetooth",
+                      "com.oplus.wifi", "com.oplus.nfc", "com.oplus.ims", "com.oplus.engineermode"};
+
+              // Shown only when the user turns on "risky": ColorOS core and Google services.
+              private static final String[] RISKY_PREFIX = {
+                      "com.oplus.", "com.coloros.", "com.oppo.", "com.heytap.", "com.nearme.", "com.google.android.gms",
+                      "com.google.android.apps.", "com.google.android.inputmethod", "com.google.android.tts"};
+
+              private static boolean starts(String p, String[] list) {
+                  for (String s : list) {
+                      if (p.startsWith(s)) {
+                          return true;
+                      }
+                  }
+                  return false;
+              }
+
+              private static boolean has(String p, String[] list) {
+                  for (String s : list) {
+                      if (p.equals(s)) {
+                          return true;
+                      }
+                  }
+                  return false;
+              }
+
+              // 0 suggested, 1 normal, 2 risky, -1 never offered
+              static int bloatTier(Context ctx, String pkg) {
+                  if (!Drain.safe(pkg) || Drain.protectedPkg(ctx, pkg)) {
+                      return -1;
+                  }
+                  if (has(pkg, SUGGESTED)) {
+                      return 0;
+                  }
+                  if (pkg.startsWith("com.android.") && !has(pkg, ANDROID_OK)) {
+                      return -1;
+                  }
+                  if (starts(pkg, HARD_PREFIX)) {
+                      return -1;
+                  }
+                  if (starts(pkg, RISKY_PREFIX)) {
+                      return 2;
+                  }
+                  return 1;
+              }
+
+              private static List<String> pkgLines(String out) {
+                  ArrayList<String> l = new ArrayList<>();
+                  if (out == null) {
+                      return l;
+                  }
+                  for (String line : out.split("\n")) {
+                      String t = line.trim();
+                      if (t.startsWith("package:")) {
+                          String p = t.substring(8).trim();
+                          int sp = p.indexOf(' ');
+                          if (sp > 0) {
+                              p = p.substring(0, sp);
+                          }
+                          if (Drain.safe(p)) {
+                              l.add(p);
+                          }
+                      }
+                  }
+                  return l;
+              }
+
+              // System apps of the main user, with the disabled ones marked. Sorted: suggested first.
+              static List<AppRef> bloat(Context ctx) {
+                  ArrayList<AppRef> out = new ArrayList<>();
+                  List<String> sys = pkgLines(Bg.sh("pm list packages -s --user 0", 20000L));
+                  Set<String> dis = new HashSet<>(pkgLines(Bg.sh("pm list packages -d --user 0", 20000L)));
+                  for (String p : sys) {
+                      int t = bloatTier(ctx, p);
+                      if (t < 0) {
+                          continue;
+                      }
+                      AppRef r = new AppRef();
+                      r.user = 0;
+                      r.pkg = p;
+                      r.system = true;
+                      r.tier = t;
+                      r.disabled = dis.contains(p);
+                      ArrayList<String> one = new ArrayList<>();
+                      one.add(p);
+                      r.label = Drain.label(ctx, one);
+                      out.add(r);
+                  }
+                  Collections.sort(out, new Comparator<AppRef>() {
+                      @Override
+                      public int compare(AppRef a, AppRef b) {
+                          if (a.tier != b.tier) {
+                              return a.tier - b.tier;
+                          }
+                          return a.label.compareToIgnoreCase(b.label);
+                      }
+                  });
+                  return out;
+              }
+
+              // Disabled apps (any app), so they can be switched on again. Includes apps that left the normal list.
+              static List<AppRef> disabled(Context ctx) {
+                  ArrayList<AppRef> out = new ArrayList<>();
+                  for (String p : pkgLines(Bg.sh("pm list packages -d --user 0", 20000L))) {
+                      AppRef r = new AppRef();
+                      r.pkg = p;
+                      r.disabled = true;
+                      ArrayList<String> one = new ArrayList<>();
+                      one.add(p);
+                      r.label = Drain.label(ctx, one);
+                      out.add(r);
+                  }
+                  sortByLabel(out);
+                  return out;
+              }
+
+              // Disables (on = false) or enables an app for the main user. Returns an error text or null.
+              static String setEnabled(Context ctx, String pkg, boolean enable) {
+                  if (!Drain.safe(pkg)) {
+                      return "Bad package name";
+                  }
+                  if (!enable && Drain.protectedPkg(ctx, pkg)) {
+                      return "Protected app";
+                  }
+                  String out = Bg.sh(enable ? "pm enable --user 0 " + pkg
+                          : "am force-stop --user 0 " + pkg + "; pm disable-user --user 0 " + pkg, 15000L);
+                  if (out == null) {
+                      return "No answer from Shizuku";
+                  }
+                  String o = out.toLowerCase(Locale.US);
+                  if (enable ? o.contains("new state: enabled") || o.contains("enabled")
+                          : o.contains("new state: disabled")) {
+                      return null;
+                  }
+                  if (o.contains("exception") || o.contains("error") || o.contains("unknown") || o.contains("not found")) {
+                      return firstLine(out);
+                  }
+                  return null;
+              }
+
+              static String firstLine(String s) {
+                  if (s == null) {
+                      return "";
+                  }
+                  for (String l : s.split("\n")) {
+                      String t = l.trim();
+                      if (!t.isEmpty()) {
+                          return t.length() > 140 ? t.substring(0, 140) : t;
+                      }
+                  }
+                  return "";
+              }
+
+              // ---------- permissions and app ops ----------
+
+              static final class Perm {
+                  String name = "";
+                  boolean granted;
+                  boolean fixed;
+              }
+
+              private static final Pattern PERM_RE = Pattern.compile(
+                      "^\\s+([A-Za-z0-9_.]+): granted=(true|false)(?:, flags=\\[(.*?)\\])?");
+              private static final Pattern USERBLK_RE = Pattern.compile("^\\s{2,6}User (\\d+):");
+
+              // Runtime permissions of an app for one user, from "dumpsys package".
+              static List<Perm> permissions(String pkg, int user) {
+                  ArrayList<Perm> out = new ArrayList<>();
+                  if (!Drain.safe(pkg)) {
+                      return out;
+                  }
+                  String d = Bg.sh("dumpsys package " + pkg, 20000L);
+                  return parsePermissions(d, user);
+              }
+
+              static List<Perm> parsePermissions(String d, int user) {
+                  ArrayList<Perm> out = new ArrayList<>();
+                  if (d == null) {
+                      return out;
+                  }
+                  boolean inUser = false;
+                  boolean sawUserBlock = false;
+                  boolean collect = false;
+                  boolean done = false;
+                  HashSet<String> seen = new HashSet<>();
+                  for (String line : d.split("\n")) {
+                      Matcher ub = USERBLK_RE.matcher(line);
+                      if (ub.find()) {
+                          sawUserBlock = true;
+                          inUser = Integer.parseInt(ub.group(1)) == user;
+                          collect = false;
+                          continue;
+                      }
+                      String t = line.trim();
+                      if (t.equals("runtime permissions:")) {
+                          collect = inUser || !sawUserBlock;
+                          continue;
+                      }
+                      if (collect) {
+                          Matcher m = PERM_RE.matcher(line);
+                          if (m.find()) {
+                              if (seen.add(m.group(1))) {
+                                  Perm p = new Perm();
+                                  p.name = m.group(1);
+                                  p.granted = "true".equals(m.group(2));
+                                  String fl = m.group(3) == null ? "" : m.group(3);
+                                  p.fixed = fl.contains("POLICY_FIXED") || fl.contains("SYSTEM_FIXED");
+                                  out.add(p);
+                              }
+                          } else {
+                              collect = false;
+                              if (!out.isEmpty() && !sawUserBlock) {
+                                  done = true;
+                              }
+                          }
+                      }
+                      if (done) {
+                          break;
+                      }
+                  }
+                  return out;
+              }
+
+              static String setPermission(String pkg, int user, String perm, boolean grant) {
+                  if (!Drain.safe(pkg) || !Drain.safe(perm)) {
+                      return "Bad name";
+                  }
+                  String out = Bg.sh("pm " + (grant ? "grant" : "revoke") + " --user " + user + " " + pkg + " " + perm, 15000L);
+                  if (out == null) {
+                      return "No answer from Shizuku";
+                  }
+                  String t = firstLine(out);
+                  String o = out.toLowerCase(Locale.US);
+                  if (o.contains("exception") || o.contains("error") || o.contains("not allowed") || o.contains("fixed")) {
+                      return t;
+                  }
+                  return null;
+              }
+
+              // App ops shown for every app even when the phone does not list them.
+              static final String[] BG_OPS = {"RUN_IN_BACKGROUND", "RUN_ANY_IN_BACKGROUND", "WAKE_LOCK", "BOOT_COMPLETED"};
+              private static final String[] OTHER_OPS = {"POST_NOTIFICATION", "SCHEDULE_EXACT_ALARM", "START_FOREGROUND",
+                      "CAMERA", "RECORD_AUDIO", "FINE_LOCATION", "COARSE_LOCATION", "READ_CLIPBOARD",
+                      "SYSTEM_ALERT_WINDOW", "GET_USAGE_STATS", "ACCESS_NOTIFICATIONS", "READ_CONTACTS", "READ_SMS",
+                      "READ_EXTERNAL_STORAGE", "MANAGE_EXTERNAL_STORAGE", "REQUEST_INSTALL_PACKAGES"};
+              private static final Pattern OP_RE = Pattern.compile("^\\s*([A-Z][A-Z0-9_]+): (allow|ignore|deny|foreground|default|errored)");
+
+              // op name -> allowed? (in a stable order: background ops first, then the ones the phone lists)
+              static LinkedMap ops(String pkg, int user) {
+                  LinkedMap m = new LinkedMap();
+                  if (!Drain.safe(pkg)) {
+                      return m;
+                  }
+                  return parseOps(Bg.sh("cmd appops get --user " + user + " " + pkg, 15000L));
+              }
+
+              static final class LinkedMap {
+                  final ArrayList<String> keys = new ArrayList<>();
+                  final HashMap<String, Boolean> vals = new HashMap<>();
+
+                  void put(String k, boolean v) {
+                      if (!vals.containsKey(k)) {
+                          keys.add(k);
+                      }
+                      vals.put(k, v);
+                  }
+              }
+
+              static LinkedMap parseOps(String out) {
+                  LinkedMap m = new LinkedMap();
+                  HashMap<String, Boolean> got = new HashMap<>();
+                  if (out != null) {
+                      for (String line : out.split("\n")) {
+                          Matcher mm = OP_RE.matcher(line);
+                          if (mm.find()) {
+                              String mode = mm.group(2);
+                              got.put(mm.group(1), mode.equals("allow") || mode.equals("default") || mode.equals("foreground"));
+                          }
+                      }
+                  }
+                  for (String op : BG_OPS) {
+                      Boolean b = got.get(op);
+                      m.put(op, b == null ? true : b);
+                  }
+                  for (String op : OTHER_OPS) {
+                      Boolean b = got.get(op);
+                      if (b != null) {
+                          m.put(op, b);
+                      }
+                  }
+                  return m;
+              }
+
+              static String setOp(String pkg, int user, String op, boolean allow) {
+                  if (!Drain.safe(pkg) || !Drain.safe(op)) {
+                      return "Bad name";
+                  }
+                  String out = Bg.sh("cmd appops set --user " + user + " " + pkg + " " + op + " " + (allow ? "allow" : "ignore"),
+                          10000L);
+                  if (out == null) {
+                      return "No answer from Shizuku";
+                  }
+                  String o = out.toLowerCase(Locale.US);
+                  if (o.contains("exception") || o.contains("error") || o.contains("unknown")) {
+                      return firstLine(out);
+                  }
+                  return null;
+              }
+
+              // ---------- standby bucket ----------
+
+              static final String[] BUCKETS = {"active", "working_set", "frequent", "rare", "restricted"};
+
+              static String getBucket(String pkg, int user) {
+                  if (!Drain.safe(pkg)) {
+                      return "";
+                  }
+                  String o = Bg.sh("am get-standby-bucket --user " + user + " " + pkg, 8000L);
+                  if (o == null) {
+                      return "";
+                  }
+                  String t = firstLine(o).toLowerCase(Locale.US);
+                  if (t.equals("10") || t.contains("active")) {
+                      return "active";
+                  }
+                  if (t.equals("20") || t.contains("working")) {
+                      return "working_set";
+                  }
+                  if (t.equals("30") || t.contains("frequent")) {
+                      return "frequent";
+                  }
+                  if (t.equals("40") || t.contains("rare")) {
+                      return "rare";
+                  }
+                  if (t.equals("45") || t.contains("restricted")) {
+                      return "restricted";
+                  }
+                  return t;
+              }
+
+              static String setBucket(String pkg, int user, String bucket) {
+                  if (!Drain.safe(pkg) || !Drain.safe(bucket)) {
+                      return "Bad name";
+                  }
+                  String o = Bg.sh("am set-standby-bucket --user " + user + " " + pkg + " " + bucket, 8000L);
+                  String t = firstLine(o);
+                  return t.toLowerCase(Locale.US).contains("exception") || t.toLowerCase(Locale.US).contains("error") ? t : null;
+              }
+
+              // ---------- wakelocks, alarms, battery stats ----------
+
+              static final class Wake {
+                  String who = "";
+                  int uid = -1;
+                  String pkg = "";
+                  String tag = "";
+                  long ms;
+                  int times;
+              }
+
+              private static final Pattern DUR_PART = Pattern.compile("(\\d+)(ms|d|h|m|s)");
+
+              static long parseDur(String s) {
+                  long ms = 0;
+                  if (s == null) {
+                      return 0;
+                  }
+                  Matcher m = DUR_PART.matcher(s);
+                  while (m.find()) {
+                      long v = Long.parseLong(m.group(1));
+                      switch (m.group(2)) {
+                          case "d": ms += v * 86400000L; break;
+                          case "h": ms += v * 3600000L; break;
+                          case "m": ms += v * 60000L; break;
+                          case "s": ms += v * 1000L; break;
+                          default: ms += v; break;
+                      }
+                  }
+                  return ms;
+              }
+
+              static String fmtDur(long ms) {
+                  if (ms >= 3600000L) {
+                      return String.format(Locale.US, "%dh %dm", ms / 3600000L, (ms / 60000L) % 60);
+                  }
+                  if (ms >= 60000L) {
+                      return String.format(Locale.US, "%dm %ds", ms / 60000L, (ms / 1000L) % 60);
+                  }
+                  if (ms >= 1000L) {
+                      return String.format(Locale.US, "%.1f s", ms / 1000.0);
+                  }
+                  return ms + " ms";
+              }
+
+              private static final Pattern WAKE_RE = Pattern.compile(
+                      "^\\s*Wake lock (\\S+) (.+?): (.+?) \\((\\d+) times\\)");
+              private static final Pattern KWAKE_RE = Pattern.compile(
+                      "^\\s*Kernel wake lock (.+?): (.+?) \\((\\d+) times\\)");
+
+              // Partial wake locks of apps, longest first.
+              static List<Wake> parseWakelocks(String out, Drain.Env env) {
+                  ArrayList<Wake> l = new ArrayList<>();
+                  HashMap<String, Wake> byKey = new HashMap<>();
+                  if (out == null) {
+                      return l;
+                  }
+                  for (String line : out.split("\n")) {
+                      Matcher m = WAKE_RE.matcher(line);
+                      if (!m.find()) {
+                          continue;
+                      }
+                      String who = m.group(1);
+                      String tag = m.group(2);
+                      long ms = parseDur(m.group(3));
+                      if (ms <= 0) {
+                          continue;
+                      }
+                      int times = Integer.parseInt(m.group(4));
+                      String key = who + "|" + tag;
+                      Wake prev = byKey.get(key);
+                      if (prev != null) {
+                          if (ms > prev.ms) {
+                              prev.ms = ms;
+                              prev.times = times;
+                          }
+                          continue;
+                      }
+                      Wake w = new Wake();
+                      w.who = who;
+                      w.tag = tag;
+                      w.ms = ms;
+                      w.times = times;
+                      w.uid = Drain.uidFromToken(who);
+                      if (env != null && w.uid >= 0) {
+                          Drain.App a = env.apps.get(w.uid);
+                          if (a != null && !a.pkgs.isEmpty()) {
+                              w.pkg = a.pkgs.get(0);
+                          }
+                      }
+                      byKey.put(key, w);
+                      l.add(w);
+                  }
+                  sortWakes(l);
+                  return l;
+              }
+
+              static List<Wake> parseKernelWakelocks(String out) {
+                  ArrayList<Wake> l = new ArrayList<>();
+                  if (out == null) {
+                      return l;
+                  }
+                  for (String line : out.split("\n")) {
+                      Matcher m = KWAKE_RE.matcher(line);
+                      if (!m.find()) {
+                          continue;
+                      }
+                      Wake w = new Wake();
+                      w.tag = m.group(1);
+                      w.ms = parseDur(m.group(2));
+                      w.times = Integer.parseInt(m.group(3));
+                      if (w.ms > 0) {
+                          l.add(w);
+                      }
+                  }
+                  sortWakes(l);
+                  return l;
+              }
+
+              private static void sortWakes(List<Wake> l) {
+                  Collections.sort(l, new Comparator<Wake>() {
+                      @Override
+                      public int compare(Wake a, Wake b) {
+                          return Long.compare(b.ms, a.ms);
+                      }
+                  });
+              }
+
+              static final class Alarm {
+                  String pkg = "";
+                  int uid = -1;
+                  long runMs;
+                  int wakeups;
+              }
+
+              private static final Pattern ALARM_RE = Pattern.compile(
+                      "^\\s*(?:(\\S+):)?([A-Za-z0-9._]+) \\+(.+?) running, (\\d+) wakeups");
+
+              // "Alarm Stats" of dumpsys alarm: how often each app woke the phone up.
+              static List<Alarm> parseAlarms(String out) {
+                  ArrayList<Alarm> l = new ArrayList<>();
+                  if (out == null) {
+                      return l;
+                  }
+                  boolean in = false;
+                  for (String line : out.split("\n")) {
+                      String t = line.trim();
+                      if (t.startsWith("Alarm Stats")) {
+                          in = true;
+                          continue;
+                      }
+                      if (!in) {
+                          continue;
+                      }
+                      Matcher m = ALARM_RE.matcher(line);
+                      if (m.find()) {
+                          Alarm a = new Alarm();
+                          a.pkg = m.group(2);
+                          a.runMs = parseDur(m.group(3));
+                          a.wakeups = Integer.parseInt(m.group(4));
+                          if (m.group(1) != null) {
+                              a.uid = Drain.uidFromToken(m.group(1));
+                          }
+                          l.add(a);
+                      }
+                  }
+                  Collections.sort(l, new Comparator<Alarm>() {
+                      @Override
+                      public int compare(Alarm a, Alarm b) {
+                          return b.wakeups - a.wakeups;
+                      }
+                  });
+                  return l;
+              }
+
+              static String wakelockDump() {
+                  return Bg.sh("dumpsys batterystats | grep -E \"Wake lock|Kernel wake lock\" | head -n 400", 40000L);
+              }
+
+              static String alarmDump() {
+                  return Bg.sh("dumpsys alarm | sed -n '/Alarm Stats/,$p' | head -n 300", 30000L);
+              }
+
+              private static final String[] STAT_KEYS = {"Time on battery", "Time on battery screen off", "Total run time",
+                      "Screen on", "Screen dozing", "Mobile radio active", "Wifi on", "Wifi running", "Bluetooth on",
+                      "Discharge", "Screen on discharge", "Screen off discharge", "Screen doze discharge",
+                      "Estimated battery capacity", "Last learned battery capacity", "Min learned battery capacity",
+                      "Max learned battery capacity", "Computed drain", "Actual drain"};
+
+              // label -> value rows, in a fixed order.
+              static List<String[]> parseBatteryStats(String out) {
+                  ArrayList<String[]> rows = new ArrayList<>();
+                  if (out == null) {
+                      return rows;
+                  }
+                  HashMap<String, String> found = new HashMap<>();
+                  for (String line : out.split("\n")) {
+                      String t = line.trim();
+                      int c = t.indexOf(':');
+                      if (c <= 0) {
+                          continue;
+                      }
+                      String key = t.substring(0, c).trim();
+                      for (String k : STAT_KEYS) {
+                          if (key.equalsIgnoreCase(k) && !found.containsKey(k)) {
+                              String v = t.substring(c + 1).trim();
+                              if (v.length() > 70) {
+                                  v = v.substring(0, 70);
+                              }
+                              found.put(k, v);
+                          }
+                      }
+                  }
+                  for (String k : STAT_KEYS) {
+                      String v = found.get(k);
+                      if (v != null && !v.isEmpty()) {
+                          rows.add(new String[]{k, v});
+                      }
+                  }
+                  return rows;
+              }
+
+              static String batteryStatsDump() {
+                  return Bg.sh("dumpsys batterystats | head -n 900", 40000L);
+              }
+
+              // ---------- Doze and battery saver ----------
+
+              static String dozeState(String kind) {
+                  String o = Bg.sh("dumpsys deviceidle get " + kind, 8000L);
+                  String t = firstLine(o);
+                  return t.isEmpty() ? "unknown" : t;
+              }
+
+              static List<String> dozeWhitelist() {
+                  ArrayList<String> out = new ArrayList<>();
+                  String o = Bg.sh("dumpsys deviceidle whitelist", 10000L);
+                  if (o == null) {
+                      return out;
+                  }
+                  for (String line : o.split("\n")) {
+                      String[] t = line.trim().split(",");
+                      if (t.length >= 2 && t[0].equals("user") && Drain.safe(t[1])) {
+                          out.add(t[1]);
+                      }
+                  }
+                  return out;
+              }
+
+              static String forceDoze(boolean on) {
+                  String o = on ? Bg.sh("dumpsys deviceidle enable deep; dumpsys deviceidle force-idle deep", 15000L)
+                          : Bg.sh("dumpsys deviceidle unforce", 10000L);
+                  return firstLine(o);
+              }
+
+              static String doze(String pkg, boolean add) {
+                  if (!Drain.safe(pkg)) {
+                      return "Bad name";
+                  }
+                  return firstLine(Bg.sh("dumpsys deviceidle whitelist " + (add ? "+" : "-") + pkg, 10000L));
+              }
+
+              static String getSetting(String ns, String key) {
+                  String o = Bg.sh("settings get " + ns + " " + key, 6000L);
+                  String t = firstLine(o);
+                  return t.isEmpty() ? "null" : t;
+              }
+
+              static void putSetting(String ns, String key, String val) {
+                  if (!Drain.safe(ns) || !key.matches("[A-Za-z0-9_.]+") || !val.matches("[A-Za-z0-9_.\\-]+")) {
+                      return;
+                  }
+                  if ("null".equals(val)) {
+                      Bg.sh("settings delete " + ns + " " + key, 6000L);
+                  } else {
+                      Bg.sh("settings put " + ns + " " + key + " " + val, 6000L);
+                  }
+              }
+
+              // ---------- CPU and GPU ----------
+
+              static final String CMD_CPU =
+                      "for c in /sys/devices/system/cpu/cpu[0-9]*; do n=${c##*/}; "
+                              + "echo \"$n $(cat $c/online 2>/dev/null || echo 1) $(cat $c/cpufreq/scaling_cur_freq 2>/dev/null) "
+                              + "$(cat $c/cpufreq/cpuinfo_max_freq 2>/dev/null) $(cat $c/cpufreq/scaling_governor 2>/dev/null)\"; done; "
+                              + "echo @@GPU@@; for f in /sys/class/kgsl/kgsl-3d0/gpuclk /sys/class/kgsl/kgsl-3d0/max_gpuclk "
+                              + "/sys/class/kgsl/kgsl-3d0/gpu_busy_percentage; do echo \"$f=$(cat $f 2>/dev/null)\"; done; "
+                              + "echo @@STAT@@; grep '^cpu' /proc/stat";
+
+              static final class Core {
+                  int n;
+                  boolean online = true;
+                  long cur;
+                  long max;
+                  String gov = "";
+                  double load = Double.NaN;
+                  long total;
+                  long idle;
+              }
+
+              static final class CpuInfo {
+                  final ArrayList<Core> cores = new ArrayList<>();
+                  double gpuMhz = Double.NaN;
+                  double gpuMaxMhz = Double.NaN;
+                  double gpuBusy = Double.NaN;
+                  double totalLoad = Double.NaN;
+                  long totTotal;
+                  long totIdle;
+              }
+
+              static CpuInfo parseCpu(String out, CpuInfo prev) {
+                  CpuInfo r = new CpuInfo();
+                  if (out == null) {
+                      return r;
+                  }
+                  int sec = 0;
+                  HashMap<Integer, long[]> stat = new HashMap<>();
+                  for (String line : out.split("\n")) {
+                      String t = line.trim();
+                      if (t.equals("@@GPU@@")) {
+                          sec = 1;
+                          continue;
+                      }
+                      if (t.equals("@@STAT@@")) {
+                          sec = 2;
+                          continue;
+                      }
+                      if (sec == 0) {
+                          String[] p = t.split("\\s+");
+                          if (p.length >= 2 && p[0].startsWith("cpu")) {
+                              Core c = new Core();
+                              try {
+                                  c.n = Integer.parseInt(p[0].substring(3));
+                              } catch (Exception e) {
+                                  continue;
+                              }
+                              c.online = !p[1].equals("0");
+                              if (p.length >= 3) {
+                                  c.cur = num(p[2]);
+                              }
+                              if (p.length >= 4) {
+                                  c.max = num(p[3]);
+                              }
+                              if (p.length >= 5) {
+                                  c.gov = p[4];
+                              }
+                              r.cores.add(c);
+                          }
+                      } else if (sec == 1) {
+                          int eq = t.indexOf('=');
+                          if (eq > 0 && eq + 1 < t.length()) {
+                              String f = t.substring(0, eq);
+                              double v = num(t.substring(eq + 1));
+                              if (f.endsWith("gpuclk") && !f.contains("max")) {
+                                  r.gpuMhz = v / 1000000.0;
+                              } else if (f.endsWith("max_gpuclk")) {
+                                  r.gpuMaxMhz = v / 1000000.0;
+                              } else if (f.endsWith("gpu_busy_percentage")) {
+                                  r.gpuBusy = v;
+                              }
+                          }
+                      } else {
+                          String[] p = t.split("\\s+");
+                          if (p.length >= 5 && p[0].startsWith("cpu")) {
+                              long[] v = new long[2];
+                              long tot = 0;
+                              for (int i = 1; i < p.length && i <= 8; i++) {
+                                  tot += num(p[i]);
+                              }
+                              v[0] = tot;
+                              v[1] = num(p[4]) + (p.length > 5 ? num(p[5]) : 0);
+                              if (p[0].equals("cpu")) {
+                                  r.totTotal = v[0];
+                                  r.totIdle = v[1];
+                              } else {
+                                  try {
+                                      stat.put(Integer.parseInt(p[0].substring(3)), v);
+                                  } catch (Exception ignored) {
+                                  }
+                              }
+                          }
+                      }
+                  }
+                  for (Core c : r.cores) {
+                      long[] v = stat.get(c.n);
+                      if (v != null) {
+                          c.total = v[0];
+                          c.idle = v[1];
+                      }
+                  }
+                  if (prev != null) {
+                      for (Core c : r.cores) {
+                          for (Core o : prev.cores) {
+                              if (o.n == c.n && c.total > o.total) {
+                                  c.load = 100.0 * (1.0 - (double) (c.idle - o.idle) / (double) (c.total - o.total));
+                                  c.load = Math.max(0, Math.min(100, c.load));
+                              }
+                          }
+                      }
+                      if (r.totTotal > prev.totTotal) {
+                          r.totalLoad = 100.0 * (1.0 - (double) (r.totIdle - prev.totIdle) / (double) (r.totTotal - prev.totTotal));
+                          r.totalLoad = Math.max(0, Math.min(100, r.totalLoad));
+                      }
+                  }
+                  return r;
+              }
+
+              private static long num(String s) {
+                  try {
+                      return Long.parseLong(s.trim());
+                  } catch (Exception e) {
+                      return 0;
+                  }
+              }
+
+              // ---------- display ----------
+
+              // {physical, override} of "wm size" or "wm density" (override may be empty).
+              static String[] wmValues(String out) {
+                  String phys = "";
+                  String over = "";
+                  if (out != null) {
+                      for (String line : out.split("\n")) {
+                          String t = line.trim();
+                          int c = t.indexOf(':');
+                          if (c < 0) {
+                              continue;
+                          }
+                          if (t.startsWith("Physical")) {
+                              phys = t.substring(c + 1).trim();
+                          } else if (t.startsWith("Override")) {
+                              over = t.substring(c + 1).trim();
+                          }
+                      }
+                  }
+                  return new String[]{phys, over};
+              }
+
+              static int currentDensity() {
+                  String[] v = wmValues(Bg.sh("wm density", 6000L));
+                  String s = v[1].isEmpty() ? v[0] : v[1];
+                  try {
+                      return Integer.parseInt(s.replaceAll("[^0-9]", ""));
+                  } catch (Exception e) {
+                      return 0;
+                  }
+              }
+
+              static void setDensity(int dpi) {
+                  if (dpi >= 200 && dpi <= 640) {
+                      Bg.sh("wm density " + dpi, 8000L);
+                  }
+              }
+
+              static void resetDensity() {
+                  Bg.sh("wm density reset", 8000L);
+              }
+
+              static void setRefresh(String hz) {
+                  if (hz == null || "auto".equals(hz)) {
+                      putSetting("system", "peak_refresh_rate", "null");
+                      putSetting("system", "min_refresh_rate", "null");
+                  } else if (hz.matches("[0-9]+")) {
+                      putSetting("system", "peak_refresh_rate", hz + ".0");
+                      putSetting("system", "min_refresh_rate", hz + ".0");
+                  }
+              }
+
+              static void setAnimations(String scale) {
+                  if (scale == null || !scale.matches("[0-9.]+")) {
+                      return;
+                  }
+                  putSetting("global", "window_animation_scale", scale);
+                  putSetting("global", "transition_animation_scale", scale);
+                  putSetting("global", "animator_duration_scale", scale);
+              }
+
+              static String animationScale() {
+                  return getSetting("global", "window_animation_scale");
+              }
+
+              static String refreshSetting() {
+                  return getSetting("system", "peak_refresh_rate") + " / " + getSetting("system", "min_refresh_rate");
+              }
+
+              static boolean mapHas(Map<String, String> m, String k) {
+                  return m.containsKey(k);
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/battmon/ToolsUi.java <<'EOF'
+          package com.example.battmon;
+
+          import android.app.Activity;
+          import android.content.ClipData;
+          import android.content.ClipboardManager;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.content.res.ColorStateList;
+          import android.net.Uri;
+          import android.os.Handler;
+          import android.os.Looper;
+          import android.provider.Settings;
+          import android.text.Editable;
+          import android.text.TextWatcher;
+          import android.view.LayoutInflater;
+          import android.view.View;
+          import android.view.ViewGroup;
+          import android.widget.CompoundButton;
+          import android.widget.EditText;
+          import android.widget.ImageButton;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          import androidx.appcompat.app.AlertDialog;
+
+          import com.google.android.material.button.MaterialButton;
+          import com.google.android.material.card.MaterialCardView;
+          import com.google.android.material.checkbox.MaterialCheckBox;
+          import com.google.android.material.chip.Chip;
+          import com.google.android.material.chip.ChipGroup;
+          import com.google.android.material.color.MaterialColors;
+          import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+          import com.google.android.material.materialswitch.MaterialSwitch;
+
+          import java.util.ArrayList;
+          import java.util.HashSet;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.Set;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+
+          // The Tools tab: power-user tools that need Shizuku. Every screen is built in code inside one scroll page.
+          final class ToolsUi {
+              private final Activity act;
+              private final SharedPreferences prefs;
+              private final LinearLayout root;
+              private final Handler ui = new Handler(Looper.getMainLooper());
+              // separate so leaving the page never cancels the automatic display-size revert
+              private final Handler safety = new Handler(Looper.getMainLooper());
+              private final ExecutorService io = Executors.newSingleThreadExecutor();
+              // changes on every screen change, so late answers of the old screen are dropped
+              private volatile int gen = 0;
+              private int screen = 0;
+              private volatile boolean cpuRun = false;
+              private Tools.CpuInfo cpuPrev;
+              private volatile boolean densityKept = false;
+              private String lastRaw = "";
+
+              ToolsUi(Activity act, SharedPreferences prefs, LinearLayout root) {
+                  this.act = act;
+                  this.prefs = prefs;
+                  this.root = root;
+              }
+
+              // ---------- plumbing ----------
+
+              private interface Work<T> {
+                  T run();
+              }
+
+              private interface Done<T> {
+                  void done(T r);
+              }
+
+              private <T> void async(final Work<T> w, final Done<T> d) {
+                  final int g = gen;
+                  try {
+                      io.execute(() -> {
+                          T r = null;
+                          try {
+                              r = w.run();
+                          } catch (Throwable ignored) {
+                          }
+                          final T rr = r;
+                          act.runOnUiThread(() -> {
+                              if (g == gen) {
+                                  try {
+                                      d.done(rr);
+                                  } catch (Throwable ignored) {
+                                  }
+                              }
+                          });
+                      });
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              private int dp(int v) {
+                  return Math.round(v * act.getResources().getDisplayMetrics().density);
+              }
+
+              private int col(int attr, int def) {
+                  return MaterialColors.getColor(act, attr, def);
+              }
+
+              private void toast(String m) {
+                  Toast.makeText(act, m, Toast.LENGTH_SHORT).show();
+              }
+
+              private TextView tv(String text, int style, int colorAttr) {
+                  TextView t = new TextView(act);
+                  t.setText(text);
+                  t.setTextAppearance(style);
+                  t.setTextColor(col(colorAttr, 0xFFFFFFFF));
+                  return t;
+              }
+
+              private TextView body(String text) {
+                  TextView t = tv(text, com.google.android.material.R.style.TextAppearance_Material3_BodyMedium,
+                          com.google.android.material.R.attr.colorOnSurfaceVariant);
+                  t.setPadding(dp(10), dp(4), dp(10), dp(8));
+                  return t;
+              }
+
+              private TextView section(String text) {
+                  TextView t = tv(text, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium,
+                          com.google.android.material.R.attr.colorPrimary);
+                  t.setPadding(dp(10), dp(16), dp(10), dp(4));
+                  t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
+                  return t;
+              }
+
+              private MaterialButton button(String text, boolean outlined, View.OnClickListener l) {
+                  MaterialButton b = outlined
+                          ? new MaterialButton(act, null, com.google.android.material.R.attr.materialButtonOutlinedStyle)
+                          : new MaterialButton(act);
+                  b.setText(text);
+                  b.setAllCaps(false);
+                  b.setOnClickListener(l);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                          ViewGroup.LayoutParams.WRAP_CONTENT);
+                  lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                  b.setLayoutParams(lp);
+                  return b;
+              }
+
+              private LinearLayout card(LinearLayout parent) {
+                  MaterialCardView c = new MaterialCardView(act);
+                  c.setCardBackgroundColor(col(com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF222222));
+                  c.setRadius(dp(28));
+                  c.setCardElevation(0f);
+                  c.setStrokeWidth(0);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                          ViewGroup.LayoutParams.WRAP_CONTENT);
+                  lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                  c.setLayoutParams(lp);
+                  LinearLayout in = new LinearLayout(act);
+                  in.setOrientation(LinearLayout.VERTICAL);
+                  in.setPadding(dp(18), dp(16), dp(18), dp(16));
+                  c.addView(in);
+                  parent.addView(c);
+                  return in;
+              }
+
+              private void menuCard(String title, String sub, final Runnable open) {
+                  MaterialCardView c = new MaterialCardView(act);
+                  c.setCardBackgroundColor(col(com.google.android.material.R.attr.colorSurfaceContainerHigh, 0xFF222222));
+                  c.setRadius(dp(28));
+                  c.setCardElevation(0f);
+                  c.setStrokeWidth(0);
+                  c.setClickable(true);
+                  c.setFocusable(true);
+                  LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                          ViewGroup.LayoutParams.WRAP_CONTENT);
+                  lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+                  c.setLayoutParams(lp);
+                  LinearLayout in = new LinearLayout(act);
+                  in.setOrientation(LinearLayout.VERTICAL);
+                  in.setPadding(dp(20), dp(16), dp(20), dp(16));
+                  in.addView(tv(title, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium,
+                          com.google.android.material.R.attr.colorOnSurface));
+                  TextView s = tv(sub, com.google.android.material.R.style.TextAppearance_Material3_BodySmall,
+                          com.google.android.material.R.attr.colorOnSurfaceVariant);
+                  s.setPadding(0, dp(2), 0, 0);
+                  in.addView(s);
+                  c.addView(in);
+                  c.setOnClickListener(v -> open.run());
+                  root.addView(c);
+              }
+
+              // Clears the page and adds the header (back arrow + title).
+              private LinearLayout clear(String title, boolean back) {
+                  gen++;
+                  cpuRun = false;
+                  ui.removeCallbacksAndMessages(null);
+                  root.removeAllViews();
+                  LinearLayout h = new LinearLayout(act);
+                  h.setOrientation(LinearLayout.HORIZONTAL);
+                  h.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                  h.setPadding(dp(4), dp(8), dp(4), dp(4));
+                  if (back) {
+                      ImageButton ib = new ImageButton(act);
+                      ib.setImageResource(R.drawable.ic_back);
+                      ib.setBackgroundResource(R.drawable.bg_nav_selected);
+                      ib.setColorFilter(col(com.google.android.material.R.attr.colorOnSecondaryContainer, 0xFF000000));
+                      ib.setContentDescription("Back");
+                      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(44), dp(44));
+                      lp.setMargins(0, 0, dp(12), 0);
+                      ib.setLayoutParams(lp);
+                      ib.setOnClickListener(v -> home());
+                      h.addView(ib);
+                  }
+                  h.addView(tv(title, com.google.android.material.R.style.TextAppearance_Material3_HeadlineSmall,
+                          com.google.android.material.R.attr.colorOnSurface));
+                  root.addView(h);
+                  LinearLayout box = new LinearLayout(act);
+                  box.setOrientation(LinearLayout.VERTICAL);
+                  root.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                          ViewGroup.LayoutParams.WRAP_CONTENT));
+                  return box;
+              }
+
+              private boolean needShizuku(LinearLayout box) {
+                  if (Bg.shizukuReady()) {
+                      return false;
+                  }
+                  LinearLayout c = card(box);
+                  c.addView(tv("Shizuku is not connected", com.google.android.material.R.style.TextAppearance_Material3_TitleMedium,
+                          com.google.android.material.R.attr.colorOnSurface));
+                  c.addView(body("These tools run commands through Shizuku. Start Shizuku, then give this app access in Settings."));
+                  return true;
+              }
+
+              private View kv(String key, String val, final Runnable click) {
+                  View v = LayoutInflater.from(act).inflate(R.layout.item_kv, root, false);
+                  ((TextView) v.findViewById(R.id.tvKey)).setText(key);
+                  TextView t = v.findViewById(R.id.tvVal);
+                  t.setText(val);
+                  if (click != null) {
+                      v.setClickable(true);
+                      v.setOnClickListener(x -> click.run());
+                  }
+                  return v;
+              }
+
+              private Chip chip(ChipGroup g, String text, boolean checked) {
+                  Chip c = (Chip) LayoutInflater.from(act).inflate(R.layout.chip_filter, g, false);
+                  c.setId(View.generateViewId());
+                  c.setText(text);
+                  c.setChecked(checked);
+                  g.addView(c);
+                  return c;
+              }
+
+              private void copy(String text) {
+                  try {
+                      ClipboardManager cm = (ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);
+                      cm.setPrimaryClip(ClipData.newPlainText("battmon", text));
+                      toast("Copied");
+                  } catch (Throwable t) {
+                      toast("Could not copy");
+                  }
+              }
+
+              // ---------- navigation ----------
+
+              // Back button of the phone: true when a sub screen was closed.
+              boolean back() {
+                  if (screen != 0) {
+                      home();
+                      return true;
+                  }
+                  return false;
+              }
+
+              void stop() {
+                  cpuRun = false;
+                  ui.removeCallbacksAndMessages(null);
+                  gen++;
+              }
+
+              void destroy() {
+                  stop();
+                  try {
+                      io.shutdownNow();
+                  } catch (Throwable ignored) {
+                  }
+              }
+
+              void show() {
+                  if (root.getChildCount() == 0) {
+                      home();
+                  }
+              }
+
+              private void home() {
+                  screen = 0;
+                  clear("Tools", false);
+                  root.addView(body("Power tools that use Shizuku. They only run when you tap them."));
+                  root.addView(section("Apps"));
+                  menuCard("Bloat apps", "Disable apps you never use. You can switch them on again.", this::bloatScreen);
+                  menuCard("Permissions", "Change the permissions and app settings of any app.", this::permsPicker);
+                  menuCard("App control", "Stop, block background, standby bucket, block wakelocks.", this::appPicker);
+                  menuCard("Never-stop list", prefs.getStringSet("neverStop", new HashSet<String>()).size()
+                          + " apps are skipped by the stop buttons.", this::neverScreen);
+                  root.addView(section("Battery"));
+                  menuCard("Wakelocks and alarms", "Who keeps the phone awake and wakes it up.", this::wakeScreen);
+                  menuCard("Battery stats", "Screen on time, screen off drain, reset.", this::statsScreen);
+                  menuCard("Doze and battery saver", "Force deep sleep, whitelist, battery saver switch.", this::dozeScreen);
+                  menuCard("Saver profile", "One tap to save battery, and one tap to undo it.", this::profileScreen);
+                  root.addView(section("Phone"));
+                  menuCard("CPU and GPU live", "Core speeds, load and throttling.", this::cpuScreen);
+                  menuCard("Display", "Refresh rate, animation speed, display size.", this::displayScreen);
+              }
+
+              // ---------- app picker ----------
+
+              private interface AppCb {
+                  void pick(Tools.AppRef r);
+              }
+
+              private List<Tools.AppRef> pickCache;
+
+              private void picker(final String title, final boolean withSystem, final AppCb cb) {
+                  screen = 1;
+                  final LinearLayout box = clear(title, true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  final EditText search = new EditText(act);
+                  search.setHint("Search apps");
+                  search.setSingleLine(true);
+                  box.addView(search, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                          ViewGroup.LayoutParams.WRAP_CONTENT));
+                  final MaterialCheckBox sys = new MaterialCheckBox(act);
+                  sys.setText("Include system apps");
+                  sys.setChecked(withSystem);
+                  box.addView(sys);
+                  final LinearLayout list = new LinearLayout(act);
+                  list.setOrientation(LinearLayout.VERTICAL);
+                  box.addView(list);
+                  list.addView(body("Loading..."));
+                  final Runnable fill = () -> {
+                      list.removeAllViews();
+                      if (pickCache == null) {
+                          return;
+                      }
+                      String q = search.getText().toString().trim().toLowerCase(Locale.US);
+                      int n = 0;
+                      for (final Tools.AppRef r : pickCache) {
+                          if (r.system && !sys.isChecked()) {
+                              continue;
+                          }
+                          if (!q.isEmpty() && !r.label.toLowerCase(Locale.US).contains(q)
+                                  && !r.pkg.toLowerCase(Locale.US).contains(q)) {
+                              continue;
+                          }
+                          if (n++ >= 150) {
+                              list.addView(body("More apps match. Type to search."));
+                              break;
+                          }
+                          list.addView(kv(r.label, r.system ? "system" : "", () -> cb.pick(r)));
+                      }
+                      if (n == 0) {
+                          list.addView(body("No apps found."));
+                      }
+                  };
+                  search.addTextChangedListener(new TextWatcher() {
+                      @Override
+                      public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+                      }
+
+                      @Override
+                      public void onTextChanged(CharSequence s, int a, int b, int c) {
+                          fill.run();
+                      }
+
+                      @Override
+                      public void afterTextChanged(Editable s) {
+                      }
+                  });
+                  sys.setOnCheckedChangeListener((b, on) -> fill.run());
+                  async(() -> Tools.apps(act, false), r -> {
+                      pickCache = r;
+                      fill.run();
+                  });
+              }
+
+              private Tools.AppRef refOf(String pkg, int user) {
+                  Tools.AppRef r = new Tools.AppRef();
+                  r.pkg = pkg;
+                  r.user = user;
+                  ArrayList<String> one = new ArrayList<>();
+                  one.add(pkg);
+                  r.label = Drain.label(act, one);
+                  return r;
+              }
+
+              private Drain.Item itemOf(Tools.AppRef r) {
+                  Drain.Item it = new Drain.Item();
+                  it.user = r.user;
+                  it.pkg = r.pkg;
+                  it.pkgs.add(r.pkg);
+                  it.title = r.label;
+                  it.kind = r.system ? 1 : 0;
+                  it.canStop = Drain.safe(r.pkg) && !Drain.protectedPkg(act, r.pkg);
+                  return it;
+              }
+
+              // ---------- bloat apps ----------
+
+              private int bloatMode = 0;
+              private final Set<String> bloatPick = new HashSet<>();
+
+              private void bloatScreen() {
+                  screen = 2;
+                  final LinearLayout box = clear("Bloat apps", true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  bloatPick.clear();
+                  box.addView(body("Disabling hides an app and stops it from running. Nothing is deleted. "
+                          + "Switch it on again from the Disabled list. Core parts of Android are never shown."));
+                  final ChipGroup g = new ChipGroup(act);
+                  g.setSingleSelection(true);
+                  g.setSelectionRequired(true);
+                  final Chip c0 = chip(g, "Suggested", bloatMode == 0);
+                  final Chip c1 = chip(g, "All safe", bloatMode == 1);
+                  final Chip c2 = chip(g, "Risky too", bloatMode == 2);
+                  final Chip c3 = chip(g, "Disabled", bloatMode == 3);
+                  box.addView(g);
+                  final LinearLayout list = new LinearLayout(act);
+                  list.setOrientation(LinearLayout.VERTICAL);
+                  box.addView(list);
+                  final MaterialButton act1 = button("", false, null);
+                  box.addView(act1);
+                  final Runnable[] load = new Runnable[1];
+                  g.setOnCheckedStateChangeListener((grp, ids) -> {
+                      int id = grp.getCheckedChipId();
+                      bloatMode = id == c0.getId() ? 0 : (id == c1.getId() ? 1 : (id == c2.getId() ? 2 : 3));
+                      bloatPick.clear();
+                      load[0].run();
+                  });
+                  load[0] = () -> {
+                      list.removeAllViews();
+                      list.addView(body("Loading..."));
+                      act1.setVisibility(View.GONE);
+                      final int mode = bloatMode;
+                      async(() -> mode == 3 ? Tools.disabled(act) : Tools.bloat(act), (List<Tools.AppRef> all) -> {
+                          list.removeAllViews();
+                          int shown = 0;
+                          for (final Tools.AppRef r : all) {
+                              if (mode == 0 && (r.tier != 0 || r.disabled)) {
+                                  continue;
+                              }
+                              if (mode == 1 && (r.tier > 1 || r.disabled)) {
+                                  continue;
+                              }
+                              if (mode == 2 && r.disabled) {
+                                  continue;
+                              }
+                              shown++;
+                              final MaterialCheckBox cb = new MaterialCheckBox(act);
+                              cb.setText(r.label + (r.tier == 2 && mode != 3 ? "  (risky)" : "") + "\n" + r.pkg);
+                              cb.setOnCheckedChangeListener((b, on) -> {
+                                  if (on) {
+                                      bloatPick.add(r.pkg);
+                                  } else {
+                                      bloatPick.remove(r.pkg);
+                                  }
+                                  act1.setText((mode == 3 ? "Enable selected (" : "Disable selected (") + bloatPick.size() + ")");
+                              });
+                              list.addView(cb);
+                          }
+                          if (shown == 0) {
+                              list.addView(body(mode == 3 ? "No disabled apps." : "Nothing to show here."));
+                              return;
+                          }
+                          act1.setText((mode == 3 ? "Enable selected (" : "Disable selected (") + "0)");
+                          act1.setVisibility(View.VISIBLE);
+                          act1.setOnClickListener(v -> confirmBloat(mode == 3, mode == 2, all, load[0]));
+                      });
+                  };
+                  load[0].run();
+              }
+
+              private void confirmBloat(final boolean enable, final boolean risky, List<Tools.AppRef> all, final Runnable reload) {
+                  if (bloatPick.isEmpty()) {
+                      toast("Tick some apps first");
+                      return;
+                  }
+                  final ArrayList<String> pk = new ArrayList<>(bloatPick);
+                  String msg = (enable ? "Enable " : "Disable ") + pk.size() + " apps?"
+                          + (enable ? "" : (risky ? "\n\nRisky apps can break ColorOS features such as battery management, "
+                          + "themes or the camera. If something stops working, come back here and enable it again."
+                          : "\n\nYou can enable them again from the Disabled list."));
+                  new MaterialAlertDialogBuilder(act)
+                          .setTitle(enable ? "Enable apps" : "Disable apps")
+                          .setMessage(msg)
+                          .setPositiveButton(enable ? "Enable" : "Disable", (d, w) -> {
+                              toast("Working...");
+                              async(() -> {
+                                  StringBuilder err = new StringBuilder();
+                                  int ok = 0;
+                                  for (String p : pk) {
+                                      String e = Tools.setEnabled(act, p, enable);
+                                      if (e == null) {
+                                          ok++;
+                                      } else {
+                                          err.append(p).append(": ").append(e).append('\n');
+                                      }
+                                  }
+                                  return ok + "|" + err;
+                              }, (String r) -> {
+                                  int bar = r.indexOf('|');
+                                  toast((enable ? "Enabled " : "Disabled ") + r.substring(0, bar) + " of " + pk.size());
+                                  if (bar + 1 < r.length()) {
+                                      lastRaw = r.substring(bar + 1);
+                                      new MaterialAlertDialogBuilder(act).setTitle("Some apps failed")
+                                              .setMessage(lastRaw).setPositiveButton("OK", null).show();
+                                  }
+                                  bloatPick.clear();
+                                  reload.run();
+                              });
+                          })
+                          .setNegativeButton("Cancel", null)
+                          .show();
+              }
+
+              // ---------- permissions ----------
+
+              private void permsPicker() {
+                  picker("Choose an app", true, this::permScreen);
+              }
+
+              private void permScreen(final Tools.AppRef r) {
+                  screen = 3;
+                  final LinearLayout box = clear(r.label, true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  box.addView(body(r.pkg));
+                  final LinearLayout list = new LinearLayout(act);
+                  list.setOrientation(LinearLayout.VERTICAL);
+                  box.addView(list);
+                  list.addView(body("Loading..."));
+                  async(() -> {
+                      Object[] o = new Object[2];
+                      o[0] = Tools.permissions(r.pkg, r.user);
+                      o[1] = Tools.ops(r.pkg, r.user);
+                      return o;
+                  }, (Object[] o) -> {
+                      list.removeAllViews();
+                      @SuppressWarnings("unchecked")
+                      List<Tools.Perm> perms = (List<Tools.Perm>) o[0];
+                      Tools.LinkedMap ops = (Tools.LinkedMap) o[1];
+                      list.addView(section("Permissions"));
+                      if (perms.isEmpty()) {
+                          list.addView(body("This app has no permissions that can be changed here."));
+                      }
+                      for (final Tools.Perm p : perms) {
+                          String nm = p.name.startsWith("android.permission.") ? p.name.substring(19) : p.name;
+                          addSwitch(list, nm.replace('_', ' ').toLowerCase(Locale.US) + (p.fixed ? "  (fixed)" : ""),
+                                  p.granted, !p.fixed, on -> Tools.setPermission(r.pkg, r.user, p.name, on));
+                      }
+                      list.addView(section("Background and other app settings"));
+                      for (final String op : ops.keys) {
+                          addSwitch(list, op.replace('_', ' ').toLowerCase(Locale.US), ops.vals.get(op), true,
+                                  on -> Tools.setOp(r.pkg, r.user, op, on));
+                      }
+                      list.addView(body("Turning off RUN IN BACKGROUND or WAKE LOCK can stop notifications or music of that app."));
+                  });
+              }
+
+              private interface Setter {
+                  String set(boolean on);
+              }
+
+              // A switch that runs a command; when the command fails the switch goes back and the error is shown.
+              private void addSwitch(LinearLayout parent, String text, boolean checked, boolean enabled, final Setter s) {
+                  final MaterialSwitch sw = new MaterialSwitch(act);
+                  sw.setText(text);
+                  sw.setChecked(checked);
+                  sw.setEnabled(enabled);
+                  sw.setPadding(dp(10), dp(6), dp(10), dp(6));
+                  final CompoundButton.OnCheckedChangeListener[] self = new CompoundButton.OnCheckedChangeListener[1];
+                  self[0] = new CompoundButton.OnCheckedChangeListener() {
+                      @Override
+                      public void onCheckedChanged(final CompoundButton b, final boolean on) {
+                          b.setEnabled(false);
+                          async(() -> s.set(on), (String err) -> {
+                              b.setEnabled(true);
+                              if (err != null) {
+                                  toast(err);
+                                  b.setOnCheckedChangeListener(null);
+                                  b.setChecked(!on);
+                                  b.setOnCheckedChangeListener(self[0]);
+                              }
+                          });
+                      }
+                  };
+                  sw.setOnCheckedChangeListener(self[0]);
+                  parent.addView(sw);
+              }
+
+              // ---------- app control ----------
+
+              private void appPicker() {
+                  picker("Choose an app", true, this::appScreen);
+              }
+
+              private void appScreen(final Tools.AppRef r) {
+                  screen = 4;
+                  final LinearLayout box = clear(r.label, true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  final Drain.Item item = itemOf(r);
+                  box.addView(body(r.pkg + (item.canStop ? "" : "\nThis is a protected app. It cannot be stopped or restricted.")));
+                  final LinearLayout c = card(box);
+                  c.addView(tv("Standby bucket", com.google.android.material.R.style.TextAppearance_Material3_TitleMedium,
+                          com.google.android.material.R.attr.colorOnSurface));
+                  final TextView cur = body("Reading...");
+                  c.addView(cur);
+                  final ChipGroup g = new ChipGroup(act);
+                  g.setSingleSelection(true);
+                  final String[] names = {"Active", "Working set", "Frequent", "Rare", "Restricted"};
+                  final Chip[] chips = new Chip[5];
+                  for (int i = 0; i < 5; i++) {
+                      chips[i] = chip(g, names[i], false);
+                      final int idx = i;
+                      chips[i].setOnClickListener(v -> {
+                          if (!item.canStop) {
+                              toast("Protected app");
+                              return;
+                          }
+                          async(() -> Tools.setBucket(r.pkg, r.user, Tools.BUCKETS[idx]), (String err) -> {
+                              toast(err == null ? "Set to " + names[idx] : err);
+                          });
+                      });
+                  }
+                  c.addView(g);
+                  c.addView(body("Restricted apps get almost no background time. Rare and Frequent limit jobs and alarms."));
+                  async(() -> Tools.getBucket(r.pkg, r.user), (String b) -> {
+                      cur.setText(b.isEmpty() ? "Unknown" : "Now: " + b.replace('_', ' '));
+                      for (int i = 0; i < 5; i++) {
+                          chips[i].setChecked(Tools.BUCKETS[i].equals(b));
+                      }
+                  });
+
+                  final LinearLayout c2 = card(box);
+                  c2.addView(button("Stop now", false, v -> {
+                      if (!item.canStop) {
+                          toast("Protected app");
+                          return;
+                      }
+                      async(() -> Drain.stop(item, false), (String m) -> toast(m));
+                  }));
+                  final Set<String> restr = prefs.getStringSet("restricted", new HashSet<String>());
+                  boolean isRestr = restr.contains(r.user + ":" + r.pkg);
+                  addSwitch(c2, "Keep stopped (block background activity)", isRestr, item.canStop,
+                          on -> {
+                              String m = Drain.restrict(act, prefs, item, on);
+                              return m.startsWith("This app is protected") ? m : null;
+                          });
+                  final HashSet<String> never = new HashSet<>(prefs.getStringSet("neverStop", new HashSet<String>()));
+                  addSwitch(c2, "Never stop (skip it in the stop-many buttons)", never.contains(r.pkg), true, on -> {
+                      HashSet<String> n = new HashSet<>(prefs.getStringSet("neverStop", new HashSet<String>()));
+                      if (on) {
+                          n.add(r.pkg);
+                      } else {
+                          n.remove(r.pkg);
+                      }
+                      prefs.edit().putStringSet("neverStop", n).apply();
+                      return null;
+                  });
+                  final LinearLayout wlBox = new LinearLayout(act);
+                  wlBox.setOrientation(LinearLayout.VERTICAL);
+                  c2.addView(wlBox);
+                  async(() -> Tools.ops(r.pkg, r.user), (Tools.LinkedMap ops) -> {
+                      Boolean w = ops.vals.get("WAKE_LOCK");
+                      addSwitch(wlBox, "Allow wakelocks (turn off to block them)", w == null || w, item.canStop,
+                              on -> Tools.setOp(r.pkg, r.user, "WAKE_LOCK", on));
+                  });
+                  c2.addView(button("Permissions", true, v -> permScreen(r)));
+                  if (r.user == 0) {
+                      c2.addView(button("Open app info", true, v -> {
+                          try {
+                              act.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                      Uri.parse("package:" + r.pkg)));
+                          } catch (Throwable t) {
+                              toast("Could not open app info");
+                          }
+                      }));
+                  }
+              }
+
+              // ---------- never-stop list ----------
+
+              private void neverScreen() {
+                  screen = 5;
+                  final LinearLayout box = clear("Never-stop list", true);
+                  box.addView(body("Apps on this list are skipped by Stop high-drain apps and Stop all background apps. "
+                          + "You can still stop them one by one."));
+                  final Set<String> cur = new HashSet<>(prefs.getStringSet("neverStop", new HashSet<String>()));
+                  ArrayList<String> sorted = new ArrayList<>(cur);
+                  java.util.Collections.sort(sorted);
+                  if (sorted.isEmpty()) {
+                      box.addView(body("The list is empty."));
+                  }
+                  for (final String p : sorted) {
+                      ArrayList<String> one = new ArrayList<>();
+                      one.add(p);
+                      box.addView(kv(Drain.label(act, one), "remove", () -> {
+                          HashSet<String> n = new HashSet<>(prefs.getStringSet("neverStop", new HashSet<String>()));
+                          n.remove(p);
+                          prefs.edit().putStringSet("neverStop", n).apply();
+                          neverScreen();
+                      }));
+                  }
+                  box.addView(button("Add an app", false, v -> {
+                      if (!Bg.shizukuReady()) {
+                          toast("Start Shizuku first (the app list comes from it)");
+                          return;
+                      }
+                      picker("Add to the never-stop list", false, r -> {
+                          HashSet<String> n = new HashSet<>(prefs.getStringSet("neverStop", new HashSet<String>()));
+                          n.add(r.pkg);
+                          prefs.edit().putStringSet("neverStop", n).apply();
+                          neverScreen();
+                      });
+                  }));
+              }
+
+              // ---------- wakelocks and alarms ----------
+
+              private int wakeMode = 0;
+
+              private void wakeScreen() {
+                  screen = 6;
+                  final LinearLayout box = clear("Wakelocks and alarms", true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  box.addView(body("The apps at the top keep the phone awake the longest (wakelocks) or wake it up most often (alarms). "
+                          + "Tap an app to control it. Numbers are since the last full charge."));
+                  final ChipGroup g = new ChipGroup(act);
+                  g.setSingleSelection(true);
+                  g.setSelectionRequired(true);
+                  final Chip w0 = chip(g, "App wakelocks", wakeMode == 0);
+                  final Chip w1 = chip(g, "System wakelocks", wakeMode == 1);
+                  final Chip w2 = chip(g, "Alarms", wakeMode == 2);
+                  box.addView(g);
+                  final LinearLayout list = new LinearLayout(act);
+                  list.setOrientation(LinearLayout.VERTICAL);
+                  box.addView(list);
+                  final Runnable[] load = new Runnable[1];
+                  g.setOnCheckedStateChangeListener((grp, ids) -> {
+                      int id = grp.getCheckedChipId();
+                      wakeMode = id == w0.getId() ? 0 : (id == w1.getId() ? 1 : 2);
+                      load[0].run();
+                  });
+                  box.addView(button("Refresh", true, v -> load[0].run()));
+                  box.addView(button("Copy raw data", true, v -> copy(lastRaw.isEmpty() ? "nothing yet" : lastRaw)));
+                  load[0] = () -> {
+                      list.removeAllViews();
+                      list.addView(body("Reading... this can take some seconds."));
+                      final int mode = wakeMode;
+                      async(() -> {
+                          Object[] o = new Object[2];
+                          if (mode == 2) {
+                              String raw = Tools.alarmDump();
+                              o[0] = raw;
+                              o[1] = Tools.parseAlarms(raw);
+                          } else {
+                              String raw = Tools.wakelockDump();
+                              o[0] = raw;
+                              o[1] = mode == 0 ? Tools.parseWakelocks(raw, Drain.env(false)) : Tools.parseKernelWakelocks(raw);
+                          }
+                          return o;
+                      }, (Object[] o) -> {
+                          list.removeAllViews();
+                          lastRaw = String.valueOf(o[0]);
+                          int shown = 0;
+                          if (mode == 2) {
+                              @SuppressWarnings("unchecked")
+                              List<Tools.Alarm> al = (List<Tools.Alarm>) o[1];
+                              for (final Tools.Alarm a : al) {
+                                  if (shown++ >= 40) {
+                                      break;
+                                  }
+                                  ArrayList<String> one = new ArrayList<>();
+                                  one.add(a.pkg);
+                                  final int user = a.uid >= 0 ? a.uid / 100000 : 0;
+                                  list.addView(kv(Drain.label(act, one), a.wakeups + " wakeups", () -> appScreen(refOf(a.pkg, user))));
+                              }
+                          } else {
+                              @SuppressWarnings("unchecked")
+                              List<Tools.Wake> wl = (List<Tools.Wake>) o[1];
+                              for (final Tools.Wake w : wl) {
+                                  if (shown++ >= 40) {
+                                      break;
+                                  }
+                                  String name;
+                                  Runnable click = null;
+                                  if (mode == 0 && !w.pkg.isEmpty()) {
+                                      ArrayList<String> one = new ArrayList<>();
+                                      one.add(w.pkg);
+                                      name = Drain.label(act, one) + "\n" + w.tag;
+                                      final int user = w.uid / 100000;
+                                      click = () -> appScreen(refOf(w.pkg, user));
+                                  } else {
+                                      name = (mode == 0 ? w.who + "\n" : "") + w.tag;
+                                  }
+                                  list.addView(kv(name, Tools.fmtDur(w.ms) + " (" + w.times + "x)", click));
+                              }
+                          }
+                          if (shown == 0) {
+                              list.addView(body("Nothing was found. Some phones do not share this list. "
+                                      + "Use Copy raw data and send it if you want it supported."));
+                          }
+                      });
+                  };
+                  load[0].run();
+              }
+
+              // ---------- battery stats ----------
+
+              private void statsScreen() {
+                  screen = 7;
+                  final LinearLayout box = clear("Battery stats", true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  final LinearLayout list = new LinearLayout(act);
+                  list.setOrientation(LinearLayout.VERTICAL);
+                  box.addView(list);
+                  list.addView(body("Reading..."));
+                  async(Tools::batteryStatsDump, (String raw) -> {
+                      lastRaw = raw == null ? "" : raw;
+                      list.removeAllViews();
+                      List<String[]> rows = Tools.parseBatteryStats(raw);
+                      if (rows.isEmpty()) {
+                          list.addView(body("The phone did not share these numbers. Use Copy raw data below."));
+                      } else {
+                          LinearLayout rb = new LinearLayout(act);
+                          rb.setOrientation(LinearLayout.VERTICAL);
+                          list.addView(rb);
+                          Ui.rows(act, rb, rows);
+                      }
+                  });
+                  box.addView(button("Copy raw data", true, v -> copy(lastRaw)));
+                  box.addView(button("Reset battery stats", true, v -> new MaterialAlertDialogBuilder(act)
+                          .setTitle("Reset battery stats?")
+                          .setMessage("This clears the numbers Android collected since the last charge, including the per-app "
+                                  + "battery use. Do it after a full charge to start a clean measurement.")
+                          .setPositiveButton("Reset", (d, w) -> async(() -> Bg.sh("dumpsys batterystats --reset", 15000L),
+                                  (String r) -> {
+                                      toast("Battery stats reset");
+                                      statsScreen();
+                                  }))
+                          .setNegativeButton("Cancel", null)
+                          .show()));
+              }
+
+              // ---------- Doze and battery saver ----------
+
+              private void dozeScreen() {
+                  screen = 8;
+                  final LinearLayout box = clear("Doze and battery saver", true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  box.addView(body("Doze puts the phone into deep sleep when it is still. Forcing it shows how much that saves. "
+                          + "The phone leaves Doze by itself when you move it or turn the screen on."));
+                  final LinearLayout st = new LinearLayout(act);
+                  st.setOrientation(LinearLayout.VERTICAL);
+                  box.addView(st);
+                  final Runnable[] refresh = new Runnable[1];
+                  refresh[0] = () -> async(() -> {
+                      String[] r = new String[3];
+                      r[0] = Tools.dozeState("deep");
+                      r[1] = Tools.dozeState("light");
+                      r[2] = Tools.getSetting("global", "low_power");
+                      return r;
+                  }, (String[] r) -> {
+                      ArrayList<String[]> rows = new ArrayList<>();
+                      rows.add(new String[]{"Deep Doze", r[0]});
+                      rows.add(new String[]{"Light Doze", r[1]});
+                      rows.add(new String[]{"Battery saver", "1".equals(r[2]) ? "On" : ("0".equals(r[2]) ? "Off" : r[2])});
+                      Ui.rows(act, st, rows);
+                  });
+                  refresh[0].run();
+                  box.addView(button("Force deep Doze now", false, v -> async(() -> Tools.forceDoze(true), (String m) -> {
+                      toast(m.isEmpty() ? "Done" : m);
+                      refresh[0].run();
+                  })));
+                  box.addView(button("Leave Doze", true, v -> async(() -> Tools.forceDoze(false), (String m) -> {
+                      toast(m.isEmpty() ? "Done" : m);
+                      refresh[0].run();
+                  })));
+                  box.addView(button("Battery saver on", true, v -> async(() -> {
+                      Tools.putSetting("global", "low_power", "1");
+                      return "";
+                  }, (String m) -> refresh[0].run())));
+                  box.addView(button("Battery saver off", true, v -> async(() -> {
+                      Tools.putSetting("global", "low_power", "0");
+                      return "";
+                  }, (String m) -> refresh[0].run())));
+                  box.addView(section("Apps that are allowed to ignore Doze"));
+                  final LinearLayout wl = new LinearLayout(act);
+                  wl.setOrientation(LinearLayout.VERTICAL);
+                  box.addView(wl);
+                  final Runnable[] loadWl = new Runnable[1];
+                  loadWl[0] = () -> async(Tools::dozeWhitelist, (List<String> l) -> {
+                      wl.removeAllViews();
+                      if (l.isEmpty()) {
+                          wl.addView(body("No apps added by you or by the system whitelist."));
+                      }
+                      for (final String p : l) {
+                          ArrayList<String> one = new ArrayList<>();
+                          one.add(p);
+                          wl.addView(kv(Drain.label(act, one), "remove", () -> async(() -> Tools.doze(p, false),
+                                  (String m) -> loadWl[0].run())));
+                      }
+                  });
+                  loadWl[0].run();
+                  box.addView(button("Add an app to the list", true, v -> picker("Add to the Doze whitelist", false, r -> {
+                      async(() -> Tools.doze(r.pkg, true), (String m) -> {
+                          toast("Added " + r.label);
+                          dozeScreen();
+                      });
+                  })));
+              }
+
+              // ---------- saver profile ----------
+
+              private void profileScreen() {
+                  screen = 9;
+                  final LinearLayout box = clear("Saver profile", true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  box.addView(body("Choose what the saver profile does. The old values are saved so Restore can put them back."));
+                  final MaterialCheckBox a1 = new MaterialCheckBox(act);
+                  a1.setText("Battery saver on");
+                  a1.setChecked(true);
+                  final MaterialCheckBox a2 = new MaterialCheckBox(act);
+                  a2.setText("60 Hz screen (ColorOS may ignore this)");
+                  a2.setChecked(true);
+                  final MaterialCheckBox a3 = new MaterialCheckBox(act);
+                  a3.setText("Faster animations (0.5x)");
+                  a3.setChecked(true);
+                  final MaterialCheckBox a4 = new MaterialCheckBox(act);
+                  a4.setText("Close cached background processes");
+                  a4.setChecked(true);
+                  box.addView(a1);
+                  box.addView(a2);
+                  box.addView(a3);
+                  box.addView(a4);
+                  final TextView state = body(prefs.getBoolean("profileOn", false) ? "The saver profile is on." : "Not applied.");
+                  box.addView(state);
+                  box.addView(button("Apply saver profile", false, v -> async(() -> {
+                      SharedPreferences.Editor e = prefs.edit();
+                      if (!prefs.getBoolean("profileOn", false)) {
+                          e.putString("orig_low_power", Tools.getSetting("global", "low_power"));
+                          e.putString("orig_peak", Tools.getSetting("system", "peak_refresh_rate"));
+                          e.putString("orig_min", Tools.getSetting("system", "min_refresh_rate"));
+                          e.putString("orig_win", Tools.getSetting("global", "window_animation_scale"));
+                          e.putString("orig_tra", Tools.getSetting("global", "transition_animation_scale"));
+                          e.putString("orig_ani", Tools.getSetting("global", "animator_duration_scale"));
+                      }
+                      e.putBoolean("profileOn", true).apply();
+                      if (a1.isChecked()) {
+                          Tools.putSetting("global", "low_power", "1");
+                      }
+                      if (a2.isChecked()) {
+                          Tools.setRefresh("60");
+                      }
+                      if (a3.isChecked()) {
+                          Tools.setAnimations("0.5");
+                      }
+                      if (a4.isChecked()) {
+                          Bg.sh("am kill-all", 10000L);
+                      }
+                      return "Saver profile applied";
+                  }, (String m) -> {
+                      toast(m);
+                      state.setText("The saver profile is on.");
+                  })));
+                  box.addView(button("Restore the old values", true, v -> async(() -> {
+                      if (!prefs.getBoolean("profileOn", false)) {
+                          return "Nothing to restore";
+                      }
+                      Tools.putSetting("global", "low_power", prefs.getString("orig_low_power", "0"));
+                      Tools.putSetting("system", "peak_refresh_rate", prefs.getString("orig_peak", "null"));
+                      Tools.putSetting("system", "min_refresh_rate", prefs.getString("orig_min", "null"));
+                      Tools.putSetting("global", "window_animation_scale", prefs.getString("orig_win", "null"));
+                      Tools.putSetting("global", "transition_animation_scale", prefs.getString("orig_tra", "null"));
+                      Tools.putSetting("global", "animator_duration_scale", prefs.getString("orig_ani", "null"));
+                      prefs.edit().putBoolean("profileOn", false).apply();
+                      return "Old values restored";
+                  }, (String m) -> {
+                      toast(m);
+                      state.setText("Not applied.");
+                  })));
+              }
+
+              // ---------- CPU and GPU ----------
+
+              private void cpuScreen() {
+                  screen = 10;
+                  final LinearLayout box = clear("CPU and GPU live", true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  final LinearLayout list = new LinearLayout(act);
+                  list.setOrientation(LinearLayout.VERTICAL);
+                  box.addView(list);
+                  box.addView(body("Updates every 2 seconds while this page is open. If a core runs far below its top speed "
+                          + "while the load is high, the phone is slowing it down (throttling), usually because of heat."));
+                  cpuPrev = null;
+                  cpuRun = true;
+                  final int g = gen;
+                  final Runnable[] tick = new Runnable[1];
+                  tick[0] = () -> {
+                      if (!cpuRun || g != gen) {
+                          return;
+                      }
+                      io.execute(() -> {
+                          String out = Bg.sh(Tools.CMD_CPU, 6000L);
+                          final Tools.CpuInfo ci = Tools.parseCpu(out, cpuPrev);
+                          cpuPrev = ci;
+                          act.runOnUiThread(() -> {
+                              if (!cpuRun || g != gen) {
+                                  return;
+                              }
+                              ArrayList<String[]> rows = new ArrayList<>();
+                              if (!Double.isNaN(ci.totalLoad)) {
+                                  rows.add(new String[]{"CPU load", String.format(Locale.US, "%.0f %%", ci.totalLoad)});
+                              }
+                              for (Tools.Core c : ci.cores) {
+                                  String v;
+                                  String lvl = "";
+                                  if (!c.online) {
+                                      v = "offline";
+                                  } else {
+                                      v = String.format(Locale.US, "%d / %d MHz", c.cur / 1000, c.max / 1000);
+                                      if (!Double.isNaN(c.load)) {
+                                          v += String.format(Locale.US, "  %.0f %%", c.load);
+                                          if (c.max > 0 && c.cur < 0.6 * c.max && c.load > 70) {
+                                              lvl = "warn";
+                                          }
+                                      }
+                                  }
+                                  rows.add(new String[]{"Core " + c.n + (c.gov.isEmpty() ? "" : " (" + c.gov + ")"), v, lvl});
+                              }
+                              if (!Double.isNaN(ci.gpuMhz)) {
+                                  String v = String.format(Locale.US, "%.0f MHz", ci.gpuMhz);
+                                  if (!Double.isNaN(ci.gpuMaxMhz)) {
+                                      v = String.format(Locale.US, "%.0f / %.0f MHz", ci.gpuMhz, ci.gpuMaxMhz);
+                                  }
+                                  if (!Double.isNaN(ci.gpuBusy)) {
+                                      v += String.format(Locale.US, "  %.0f %%", ci.gpuBusy);
+                                  }
+                                  rows.add(new String[]{"GPU", v});
+                              } else {
+                                  rows.add(new String[]{"GPU", "not readable on this phone"});
+                              }
+                              if (rows.size() <= 1) {
+                                  rows.add(0, new String[]{"CPU", "not readable on this phone", "warn"});
+                              }
+                              Ui.rows(act, list, rows);
+                              ui.postDelayed(tick[0], 2000L);
+                          });
+                      });
+                  };
+                  tick[0].run();
+              }
+
+              // ---------- display ----------
+
+              private void displayScreen() {
+                  screen = 11;
+                  final LinearLayout box = clear("Display", true);
+                  if (needShizuku(box)) {
+                      return;
+                  }
+                  final LinearLayout st = new LinearLayout(act);
+                  st.setOrientation(LinearLayout.VERTICAL);
+                  box.addView(st);
+                  final Runnable[] refresh = new Runnable[1];
+                  refresh[0] = () -> async(() -> {
+                      String[] r = new String[4];
+                      String[] sz = Tools.wmValues(Bg.sh("wm size", 6000L));
+                      String[] dn = Tools.wmValues(Bg.sh("wm density", 6000L));
+                      r[0] = sz[1].isEmpty() ? sz[0] : sz[1] + " (set)";
+                      r[1] = dn[1].isEmpty() ? dn[0] : dn[1] + " (set)";
+                      r[2] = Tools.refreshSetting();
+                      r[3] = Tools.animationScale();
+                      return r;
+                  }, (String[] r) -> {
+                      ArrayList<String[]> rows = new ArrayList<>();
+                      rows.add(new String[]{"Screen size", r[0]});
+                      rows.add(new String[]{"Density (dpi)", r[1]});
+                      rows.add(new String[]{"Refresh rate (peak / min)", r[2]});
+                      rows.add(new String[]{"Animation scale", r[3]});
+                      Ui.rows(act, st, rows);
+                  });
+                  refresh[0].run();
+
+                  box.addView(section("Refresh rate"));
+                  box.addView(body("Sets the refresh rate limits of Android. ColorOS can ignore this on some phones."));
+                  final ChipGroup rg = new ChipGroup(act);
+                  final String[] rn = {"Auto", "60 Hz", "90 Hz", "120 Hz"};
+                  final String[] rv = {"auto", "60", "90", "120"};
+                  for (int i = 0; i < rn.length; i++) {
+                      Chip c = chip(rg, rn[i], false);
+                      c.setCheckable(false);
+                      final int idx = i;
+                      c.setOnClickListener(v -> async(() -> {
+                          Tools.setRefresh(rv[idx]);
+                          return "";
+                      }, (String m) -> {
+                          toast("Refresh rate set to " + rn[idx]);
+                          refresh[0].run();
+                      }));
+                  }
+                  box.addView(rg);
+
+                  box.addView(section("Animation speed"));
+                  final ChipGroup ag = new ChipGroup(act);
+                  final String[] an = {"Off", "0.5x (fast)", "1x (normal)"};
+                  final String[] av = {"0", "0.5", "1"};
+                  for (int i = 0; i < an.length; i++) {
+                      Chip c = chip(ag, an[i], false);
+                      c.setCheckable(false);
+                      final int idx = i;
+                      c.setOnClickListener(v -> async(() -> {
+                          Tools.setAnimations(av[idx]);
+                          return "";
+                      }, (String m) -> {
+                          toast("Animations: " + an[idx]);
+                          refresh[0].run();
+                      }));
+                  }
+                  box.addView(ag);
+
+                  box.addView(section("Display size"));
+                  box.addView(body("Smaller makes everything smaller so more fits on the screen. You get 10 seconds to keep a change, "
+                          + "otherwise it goes back by itself."));
+                  box.addView(button("Smaller (-10%)", true, v -> changeDensity(0.9, refresh[0])));
+                  box.addView(button("Larger (+10%)", true, v -> changeDensity(1.1, refresh[0])));
+                  box.addView(button("Reset display size", true, v -> async(() -> {
+                      Tools.resetDensity();
+                      return "";
+                  }, (String m) -> {
+                      toast("Display size reset");
+                      refresh[0].run();
+                  })));
+              }
+
+              private void changeDensity(final double factor, final Runnable refresh) {
+                  async(() -> {
+                      int cur = Tools.currentDensity();
+                      if (cur <= 0) {
+                          return -1;
+                      }
+                      int next = (int) Math.round(cur * factor);
+                      Tools.setDensity(next);
+                      return cur;
+                  }, (Integer old) -> {
+                      if (old < 0) {
+                          toast("Could not read the display size");
+                          return;
+                      }
+                      densityKept = false;
+                      final int oldDpi = old;
+                      // safety net that works even if this page is closed
+                      safety.postDelayed(() -> {
+                          if (!densityKept) {
+                              try {
+                                  io.execute(() -> Tools.setDensity(oldDpi));
+                              } catch (Throwable ignored) {
+                              }
+                          }
+                      }, 11000L);
+                      final AlertDialog d = new MaterialAlertDialogBuilder(act)
+                              .setTitle("Keep this display size?")
+                              .setMessage("Going back in 10 seconds")
+                              .setCancelable(false)
+                              .setPositiveButton("Keep", (dd, w) -> densityKept = true)
+                              .setNegativeButton("Go back", (dd, w) -> {
+                                  densityKept = true;
+                                  try {
+                                      io.execute(() -> Tools.setDensity(oldDpi));
+                                  } catch (Throwable ignored) {
+                                  }
+                              })
+                              .show();
+                      final int[] left = {10};
+                      final Runnable[] t = new Runnable[1];
+                      t[0] = () -> {
+                          if (!d.isShowing()) {
+                              refresh.run();
+                              return;
+                          }
+                          left[0]--;
+                          if (left[0] <= 0) {
+                              d.dismiss();
+                              refresh.run();
+                              return;
+                          }
+                          d.setMessage("Going back in " + left[0] + " seconds");
+                          safety.postDelayed(t[0], 1000L);
+                      };
+                      safety.postDelayed(t[0], 1000L);
+                  });
               }
           }
           EOF
