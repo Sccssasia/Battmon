@@ -6,7 +6,7 @@ It shows live charging power in watts, battery level, temperature, thermal statu
 
 
 - Application ID: `com.battmon.sccss`
-- Version: 4.0
+- Version: 4.2
 - Minimum Android: 8.0 (API 26)
 - Target Android: 14 (API 34)
 - Language: Java, Material Components for Android
@@ -23,6 +23,17 @@ It shows live charging power in watts, battery level, temperature, thermal statu
   - Tap an app to **Stop now** (force stop), **Keep stopped** (also blocks background activity, can be undone) or open **Info**. **Stop high-drain apps** stops several at once after you confirm the list.
   - Protected apps (Android core, system UI, phone, Settings, your keyboard and launcher, Shizuku and this app) cannot be stopped from here.
   - Reading and updating happen only while the tab is open on screen. Nothing runs in the background for it.
+- **Tools tab** (new in 4.2, needs Shizuku): power-user tools that run only while the tab is open. No network tools.
+  - **Bloat apps**: lists removable system and vendor apps (Suggested, All safe, Risky too, Disabled). Apps are *disabled* for the main user (`pm disable-user`), not uninstalled, so you can turn them back on at any time. Core Android, Google and ColorOS parts are never listed.
+  - **Permissions**: pick an app and switch its runtime permissions and app operations (background run, wake lock, boot start and more) on or off.
+  - **App control**: standby bucket, stop now, keep stopped, never-stop list, wakelock block, permissions and app info for one app.
+  - **Never-stop list**: apps that the Drain tab stop-many buttons always skip.
+  - **Wakelocks and alarms**: which apps keep the phone awake or wake it often, from `dumpsys batterystats` and `dumpsys alarm`. Has a Copy raw data button.
+  - **Battery stats**: time on battery, screen-off drain and estimated capacity, with a reset button.
+  - **Doze and battery saver**: Doze state, force Doze, Doze whitelist and battery saver.
+  - **Saver profile**: one switch that applies a set of battery-saving settings and restores your original values when turned off.
+  - **CPU and GPU live**: frequency and load per core and GPU load, updated every 2 seconds while the screen is open.
+  - **Display**: refresh rate, animation scale and screen density (with an automatic 10 second revert if you do not confirm).
 - **Chart tab**: live line chart with Watts, Current, Temperature and Battery % series.
 - **Cool tab**: Cool down closes background apps, turns on battery saver, dims the screen, limits the display to 60 Hz and can turn on airplane mode. It stops by itself at 36 C and restores your settings. Needs Shizuku.
 - **History tab**:
@@ -31,7 +42,8 @@ It shows live charging power in watts, battery level, temperature, thermal statu
   - **Session history**: the last sessions with time, battery %, watts and temperature. Tap a charge session to name its charger.
   - **Export CSV** saves all sessions to a file you choose. **Delete history** clears them.
 - **Settings tab**: theme (System, Light, Dark, AMOLED black), update interval (1 to 30 seconds), hot alert, background logging, keep the screen on (optional), Drain tab update time (5 to 60 seconds), Shizuku, battery cells (Auto, 1 cell, 2 cells) and Diagnostics buttons.
-- **Hot alert with sound**: a notification with sound and vibration when the battery reaches your chosen temperature (35 to 55 C). Optional loud alarm sound and a Test button.
+- **Hot alert with sound**: a notification with sound and vibration when the battery reaches your chosen temperature (35 to 55 C). The default is a built-in rising two-second sweep (500 to 1500 Hz, pulsed) that follows the timing and frequency guidance of ISO 7731 danger signals but is much softer than a siren. It is generated when the app is built, so it adds no audio file to the repository. In Settings you can tap a sound to hear it before choosing: the built-in sweep, the phone notification sound, silent, or any sound from the phone. There is also a switch to use the alarm volume, and a Test button.
+- **This phone card** (Live tab): device, Android version and patch, kernel, RAM used, free storage, uptime and Shizuku state. A banner at the top of the Live tab tells you when Shizuku is not connected.
 - **Background logging**: sessions keep being recorded when the app is closed, with no notification (see below).
 - **Home screen widget**: percentage, state, power, current, temperature and voltage. Customize it: background (6 colors), opacity, text color, text size and which values to show.
 - **Material 3 design**: dynamic colors, light / dark mode, AMOLED black, themed icon.
@@ -157,6 +169,10 @@ app/src/main/java/com/example/battmon/MainActivity.java   UI, sampling, Shizuku 
 app/src/main/java/com/example/battmon/Sessions.java       sessions, history, charger comparison, CSV
 app/src/main/java/com/example/battmon/Drain.java          battery statistics parsing, users, stop and keep-stopped actions
 app/src/main/java/com/example/battmon/DrainUi.java        the Drain tab screen
+app/src/main/java/com/example/battmon/Tools.java          shell commands and parsers for the Tools tab
+app/src/main/java/com/example/battmon/ToolsUi.java        the Tools tab screens
+app/src/main/java/com/example/battmon/Thermal.java        thermal sensors and thermal level
+app/src/main/res/raw/alert_sweep.wav                       generated by the workflow (python3), not stored in the repository
 app/src/main/java/com/example/battmon/LogJobService.java  background logging jobs
 app/src/main/java/com/example/battmon/Alerts.java         hot alert notifications
 app/src/main/java/com/example/battmon/Health.java         battery health report
@@ -198,6 +214,6 @@ The Java package is `com.example.battmon`, while the installed application ID is
 
 ## Credits
 
-- Developed with GitHub by Danidu.
+
 - [Material Components for Android](https://github.com/material-components/material-components-android) (Apache License 2.0).
 - [Shizuku](https://github.com/RikkaApps/Shizuku-API) API by RikkaApps (Apache License 2.0).
