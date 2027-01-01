@@ -6,7 +6,7 @@ It shows live charging power in watts, battery level, temperature, thermal statu
 
 
 - Application ID: `com.battmon.sccss`
-- Version: 4.2
+- Version: 4.4
 - Minimum Android: 8.0 (API 26)
 - Target Android: 14 (API 34)
 - Language: Java, Material Components for Android
@@ -23,6 +23,14 @@ It shows live charging power in watts, battery level, temperature, thermal statu
   - Tap an app to **Stop now** (force stop), **Keep stopped** (also blocks background activity, can be undone) or open **Info**. **Stop high-drain apps** stops several at once after you confirm the list.
   - Protected apps (Android core, system UI, phone, Settings, your keyboard and launcher, Shizuku and this app) cannot be stopped from here.
   - Reading and updating happen only while the tab is open on screen. Nothing runs in the background for it.
+- **Doze tab** (new in 4.4, needs Shizuku): everything about Doze in one place. It runs only while the tab is open.
+  - **Right now**: Deep Doze and Light Doze in plain words (Awake, Screen off waiting, Getting ready to doze, Dozing, Maintenance window, Forced by you), battery saver state, and the time spent in Doze since the last charge (read from `dumpsys batterystats`, shown as the phone words it).
+  - **Force deep Doze now** and **Leave Doze**.
+  - **Why is it not dozing?**: reads `dumpsys deviceidle` and lists what blocks Doze (screen on, charger connected, Doze switched off, movement). Has a Copy raw data button.
+  - **Doze speed (experimental)**: Faster, Fastest (for testing) and Default presets that change the Doze timers with `device_config`. Some Android builds ignore this, and messages can arrive later when Doze starts sooner. Default removes the changes.
+  - **Battery saver settings**: saver switch, automatic start level (Off, 15, 20, 30, 50%), Adaptive battery and App standby switches.
+  - **Doze whitelist**: apps that ignore Doze, with names. Apps added by you can be removed. System entries stay.
+  - **Doze killers** (wakelocks and alarms), **Battery stats** and **Saver profile** (one switch that applies a set of battery-saving settings and restores your original values when turned off).
 - **Tools tab** (new in 4.2, needs Shizuku): power-user tools that run only while the tab is open. No network tools.
   - **Bloat apps**: lists removable system and vendor apps (Suggested, All safe, Risky too, Disabled). Apps are *disabled* for the main user (`pm disable-user`), not uninstalled, so you can turn them back on at any time. Core Android, Google and ColorOS parts are never listed.
   - **Permissions**: pick an app and switch its runtime permissions and app operations (background run, wake lock, boot start and more) on or off.
@@ -30,8 +38,6 @@ It shows live charging power in watts, battery level, temperature, thermal statu
   - **Never-stop list**: apps that the Drain tab stop-many buttons always skip.
   - **Wakelocks and alarms**: which apps keep the phone awake or wake it often, from `dumpsys batterystats` and `dumpsys alarm`. Has a Copy raw data button.
   - **Battery stats**: time on battery, screen-off drain and estimated capacity, with a reset button.
-  - **Doze and battery saver**: Doze state, force Doze, Doze whitelist and battery saver.
-  - **Saver profile**: one switch that applies a set of battery-saving settings and restores your original values when turned off.
   - **CPU and GPU live**: frequency and load per core and GPU load, updated every 2 seconds while the screen is open.
   - **Display**: refresh rate, animation scale and screen density (with an automatic 10 second revert if you do not confirm).
 - **Chart tab**: live line chart with Watts, Current, Temperature and Battery % series.
@@ -41,7 +47,7 @@ It shows live charging power in watts, battery level, temperature, thermal statu
   - **Charger comparison**: compares your chargers and cables by average and peak watts, temperature and charging speed (% per minute).
   - **Session history**: the last sessions with time, battery %, watts and temperature. Tap a charge session to name its charger.
   - **Export CSV** saves all sessions to a file you choose. **Delete history** clears them.
-- **Settings tab**: theme (System, Light, Dark, AMOLED black), update interval (1 to 30 seconds), hot alert, background logging, keep the screen on (optional), Drain tab update time (5 to 60 seconds), Shizuku, battery cells (Auto, 1 cell, 2 cells) and Diagnostics buttons.
+- **Settings tab**: theme (System, Light, Dark, AMOLED black), update interval (1 to 30 seconds), hot alert, background logging, keep the screen on (optional), Drain tab update time (5 to 60 seconds), Shizuku, battery cells (Auto, 1 cell, 2 cells), charger rating and Diagnostics buttons.
 - **Hot alert with sound**: a notification with sound and vibration when the battery reaches your chosen temperature (35 to 55 C). The default is a built-in rising two-second sweep (500 to 1500 Hz, pulsed) that follows the timing and frequency guidance of ISO 7731 danger signals but is much softer than a siren. It is generated when the app is built, so it adds no audio file to the repository. In Settings you can tap a sound to hear it before choosing: the built-in sweep, the phone notification sound, silent, or any sound from the phone. There is also a switch to use the alarm volume, and a Test button.
 - **This phone card** (Live tab): device, Android version and patch, kernel, RAM used, free storage, uptime and Shizuku state. A banner at the top of the Live tab tells you when Shizuku is not connected.
 - **Background logging**: sessions keep being recorded when the app is closed, with no notification (see below).
@@ -93,7 +99,7 @@ The app has two data paths and picks the best one automatically.
 
 **Power calculation.** Watts are always the power going into (or out of) the battery: battery pack voltage x battery current. While charging, the Live tab also shows the charger voltage. Charger voltage x battery current is not used, because on phones with a 2:1 charge pump the charger side carries half the current, so that product would show about twice the real power.
 
-**Dual-cell (2S) detection.** Some phones use two battery cells in series. Auto mode also looks for two separate cell voltage fields in `dumpsys battery`. It only reports **Dual-cell: CONFIRMED** on conclusive evidence: (0) the phone reports two separate cell voltages (cell 1 and cell 2) in `dumpsys battery`, (1) Android reports a battery voltage above 5.5 V, (2) battery energy divided by charge is a 2-cell voltage, or (3) with the charger unplugged for over a minute, the OPPO voltage field keeps reading about twice the battery voltage (it has to repeat for at least 30 seconds, so a stale value right after unplugging is ignored). A charger voltage of about twice the battery voltage while charging is NOT evidence, because single-cell phones with a 2:1 charge pump behave the same way. If nothing is conclusive, the app says **Not confirmed** and assumes 1 cell. That is not proof of a single cell. If you know your battery is dual-cell, choose **2 cells** manually. Tap **Re-test** to clear a stored result.
+**Dual-cell (2S) detection.** Some phones use two battery cells in series. Auto mode also looks for two separate cell voltage fields in `dumpsys battery`. It only reports **Dual-cell: CONFIRMED** on conclusive evidence: (0) the phone reports two separate cell voltages (cell 1 and cell 2) in `dumpsys battery`, (1) Android reports a battery voltage above 5.5 V, (2) battery energy divided by charge is a 2-cell voltage, or (3) with the charger unplugged for over a minute, the OPPO voltage field keeps reading about twice the battery voltage (it has to repeat for at least 30 seconds, so a stale value right after unplugging is ignored). A charger voltage of about twice the battery voltage while charging is NOT evidence, because single-cell phones with a 2:1 charge pump behave the same way. If nothing is conclusive, the app says **Not confirmed** and assumes 1 cell. That is not proof of a single cell. If you know your battery is dual-cell, choose **2 cells** manually. In 4.4 the result needs evidence in 3 samples in a row, and a sample without evidence starts the count again. Tap **Re-test cell detection** to clear everything stored: it runs a test straight away and shows a clear result (evidence found, or no evidence so 1 cell stays). Set the **Charger rating (W)** (for example 45) and the app compares the peak charging power below 60% with it: if the peak is at least 60% of the rating, 1 cell fits (a 2-cell pack would need more than the charger can give). A peak near half suggests 2 cells, but it is only a hint and never confirms anything. It works on any phone.
 
 The **Cool** tab runs Shizuku shell commands (`cmd activity kill-all`, `settings put global low_power 1`, screen brightness and refresh-rate settings, optionally airplane mode). Your previous values are saved and restored when cool-down stops.
 
@@ -214,6 +220,6 @@ The Java package is `com.example.battmon`, while the installed application ID is
 
 ## Credits
 
-
+- Developed with GitHub by Danidu.
 - [Material Components for Android](https://github.com/material-components/material-components-android) (Apache License 2.0).
 - [Shizuku](https://github.com/RikkaApps/Shizuku-API) API by RikkaApps (Apache License 2.0).
